@@ -1,0 +1,57 @@
+# Game rules — geometry prototype 0.1
+
+## Meaning of the layers
+
+1. **GPS track:** the imported path, shown as a continuous line within each valid segment.
+2. **Visited cells:** H3 cells traversed by the sampled path, shown with a stronger fill.
+3. **Loop influence:** cells inside a recognized loop, shown with a weaker fill. These are not permanent ownership or a competitive score.
+
+Visited and influenced sets are disjoint within both an activity and the personal aggregate. Actual passage takes visual precedence over indirect influence. Area uses the actual H3 cell area, not a hard-coded area-per-cell approximation.
+
+## Current algorithm
+
+- Internal coordinates are WGS84 longitude/latitude.
+- Grid resolution: H3 11.
+- Segments are densified to intervals no greater than 15 m for footprint approximation.
+- Loop return tolerance: 30 m.
+- Minimum loop travel distance: 400 m.
+- Minimum loop area: 10,000 m² (0.01 km²).
+- Maximum processed face area: 25 km²; oversized faces are skipped with a warning.
+- Loop interior membership uses H3 cell centers.
+- Visited cells are removed from the interior set.
+- Repeated loops are recognized separately but their cell sets are unioned.
+- A recognized loop resets the earliest eligible return point, so the same traversal is not repeatedly scored as many rings.
+
+The algorithm searches spatial buckets for a return to a previous part of the same segment, then decomposes the candidate polygon where possible. This supports ordinary loops and out-and-back stems. It is a **heuristic**, not complete planar face extraction: an exact geometric crossing without nearby recorded/interpolated points, a complex figure-eight, noisy hairpins, or nearly collinear GPS drift may need further work. A return tolerance may close a final gap of up to 30 m; the user must be able to inspect the preview.
+
+## Data quality limits
+
+- GPX files: up to 10 MB and 50,000 points.
+- Usable distance: 30 m to 150 km.
+- Supported latitude range: −85° to +85°.
+- Explicit track segments stay separate.
+- Missing/invalid coordinates split a segment.
+- Jumps greater than 500 m split a segment.
+- A time gap greater than 120 seconds with displacement over 100 m splits a segment.
+- A timed jump over 50 m at more than 15 m/s splits a segment.
+
+These thresholds prevent common false polygons. They are not proof that an activity is authentic running. Sparse valid tracks can lose sections under these conservative rules and must display a warning. GPX dates use the importing device's local calendar date; original timestamps remain in the track.
+
+## Identity and repeat runs
+
+A SHA-256 fingerprint uses normalized cleaned track coordinates (five decimal places) and the first valid track timestamp. Renaming the file does not change its identity. Running the same route at another time yields another activity. When timestamps are absent, the user-entered date becomes the identity's time component.
+
+This detects exact normalized duplicates, not every cross-platform re-export or every adversarial file edit. There is no public competitive outcome in this version.
+
+## Future control rules — not active
+
+The long-term design separates historical personal footprints from temporary competitive control.
+
+- Actual passage should supply stronger local control than merely surrounding a region.
+- A large loop should distribute an activity's limited influence budget over more cells.
+- Repeated local running should be able to claim a smaller pocket inside another runner's larger loop.
+- A proposed rolling 30-day control window and a separate 90-day route title need simulation and pilot evidence.
+- Route, area, and place assets may coexist; running, cycling, and hiking should not compete in one unadjusted scoring pool.
+- Personal activity can later project to small-team or shoe-brand layers without duplicating the underlying run.
+
+There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.1. Those are unresolved design decisions rather than implied shipped features.

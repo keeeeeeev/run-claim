@@ -1,0 +1,59 @@
+# Design QA — v0.1.0
+
+Final result: passed
+
+This result covers the desktop implementation and responsive layout. It is not a claim that phone installation, offline recovery on physical devices, or real-world GPS accuracy has been validated.
+
+## Visual truth and evidence
+
+- Source: `docs/design/light-reference.png` and `docs/design/dark-reference.png` (1487 × 1058 pixels).
+- Implementation: `http://localhost:4188/` (production build), with interaction testing on `http://localhost:4187/`.
+- Desktop viewport: 1440 × 1024 CSS pixels. Captures: 1440 × 1024 pixels, normalized density 1:1.
+- Source normalized to the same 1440 × 1024 canvas; the source's aspect ratio differs by less than 0.1%.
+- State: Simplified Chinese, first synthetic forest run selected, separate light and dark themes, no modal.
+- Final browser screenshots: `artifacts/qa/desktop-light-final.jpg`, `artifacts/qa/desktop-dark-final.jpg`.
+- Combined same-input comparisons, reference on the left: `artifacts/qa/compare-light-final.png`, `artifacts/qa/compare-dark-final.png`.
+- Additional evidence: `artifacts/qa/mobile-light.jpg`, `artifacts/qa/mobile-dark.jpg`, `artifacts/qa/import-dialog.jpg`, and `artifacts/qa/history.jpg`.
+- Mobile viewport: 390 × 844 CSS pixels; captures at the same pixel dimensions. No horizontal overflow (document width and scroll width both 390).
+- Evidence lives locally in the ignored `artifacts/qa` directory. Only synthetic activity data was used. The README screenshot is a copy of the final light capture.
+
+## Comparison history
+
+1. Initial light comparison (`artifacts/qa/compare-light.png`) found P2 drift: the route list was too narrow, type hierarchy was undersized, the footer fell below the intended frame, and the basemap water/park colors were too gray. Result at that point: blocked.
+2. Widened the sidebar to 408 px, adjusted heading and route type sizes, reduced vertical space and map height, and applied corresponding light/dark water, land, and building colors to real vector layers.
+3. Re-captured and inspected both final combined comparisons. The main proportions, header/list/map hierarchy, selected-row anatomy, spacing, theme contrast, and footer now preserve the selected direction. No remaining actionable P0/P1/P2 visual findings.
+
+The earlier blank-map issue was separately fixed by using an explicit MapLibre worker asset and rebuilding the dependency cache; it is runtime troubleshooting, not counted as a visual QA iteration.
+
+## Required fidelity surfaces
+
+| Surface                 | Assessment                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography              | DM Sans and Noto Sans SC with system fallbacks maintain the selected sans-serif hierarchy. Chinese title wraps to two lines on mobile; desktop title stays on one line. Long record names truncate in the list and remain available in details. Exact generated letterforms and antialiasing remain a P3 difference. |
+| Spacing and layout      | Desktop uses the chosen list-left/map-right arrangement. Header, selection accent, statistics divider, map legend, and footer are present. Mobile places the map first and exposes a persistent bottom navigation.                                                                                                   |
+| Colors and tokens       | White/blue light theme and navy/blue dark theme share semantic tokens. Actual map water and land colors change with the app. Deep visited cells and lighter loop influence remain distinct.                                                                                                                          |
+| Image and asset quality | A live vector basemap and computed H3 geometry replace the mock's illustrative map. Phosphor supplies icons. No screenshot is used as interactive UI. Geometry is intentionally synthetic and clearly labeled.                                                                                                       |
+| Copy and content        | Core headings and route names follow the selected direction. Distances and cells are calculated (5.02 km, 131 visited, 729 influenced), replacing the mock's illustrative numbers. Account-free/local-storage explanations and working settings are product-required additions.                                      |
+
+The reference's exact lake outline, route silhouette, map labels, and cell count cannot be ground truth for the geometry engine. Actual provider geography, zoom-dependent label density, and H3 resolution determine these details. This is an explicit functional adaptation, not a pixel-identical map claim. Full-view combined comparisons were sufficient; the reviewed issues were composition and map treatment rather than unresolved detail defects.
+
+## Functional verification
+
+- GPX file chooser → preview → save succeeded using `public/samples/forest-loop.gpx` (4.02 km, 117 visited cells, 729 influence cells).
+- Reload preserved the saved record; sample data remained separate.
+- Re-importing the same file displayed the duplicate warning.
+- Backup restore preview identified one new activity and merged it while preserving the original activity.
+- History navigation and deletion confirmation/cancel worked. Actual database deletion and resulting map union were verified in an IndexedDB test.
+- Language and theme selectors, map layer toggle, fit control, route selection, out-and-back metrics, rules modal, and mobile navigation were exercised.
+- A fresh production origin selected Chinese automatically and followed the system's dark appearance; explicit light selection changed the app and map together.
+- Production map rendered without console warnings or errors in the inspected log.
+- `npm test`: 22 tests passed, including geometry, parsing, identity, backup recomputation, and persistent storage lifecycle.
+- `npm run build`: passed, including TypeScript and generated PWA assets.
+- `npm run test:sites`: 4 tests passed.
+
+## Remaining release checks
+
+- Export invokes a browser download, but the in-app browser did not deliver its download event or a verifiable saved file. Serialization is unit tested; verify the actual downloaded file in Safari/Chrome before relying on backups for a pilot.
+- Test installation, service-worker activation, offline reopening, and storage pressure on actual iOS/Android devices over HTTPS. Manifest, icons, worker bundling, and app-shell precache were build-verified only.
+- Test real watch-exported GPX and network access from intended users' locations. Current geometry is a documented loop heuristic.
+- GitHub authentication and push status are reported separately; they do not determine visual acceptance.

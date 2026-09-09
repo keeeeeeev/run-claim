@@ -1,0 +1,58 @@
+# Architecture and data model
+
+## Application boundary
+
+A React/TypeScript application runs in the browser, built with Vite. MapLibre renders the online vector basemap and local GeoJSON layers. H3 indexes the grid; Turf supplies polygon area and candidate polygon decomposition. IndexedDB stores personal activities through `idb`.
+
+No application server, activity API, login, or automatic third-party integration is present. An optional Sites worker serves the static bundle only.
+
+## Modules
+
+- `src/App.tsx`: primary flows, view state, theme/language preferences, import preview, and history.
+- `src/MapView.tsx`: map lifecycle, online style loading, GeoJSON sources, fitting, and layer controls.
+- `src/importer.ts`: GPX XML parsing, metadata, normalization, and activity fingerprint.
+- `src/engine.ts`: segmentation, distance, sampling, loop recognition, cell unions, and geometry conversion.
+- `src/storage.ts`: IndexedDB, backup validation, reconstruction, and merge writes.
+- `src/i18n.ts`: complete English/Chinese message dictionaries and browser language matching.
+- `src/samples.ts`: explicitly synthetic activity fixtures. Their statistics are calculated by the same engine.
+
+## Activity record
+
+| Field                   | Meaning                                                          |
+| ----------------------- | ---------------------------------------------------------------- |
+| `id`                    | Local UUID                                                       |
+| `fingerprint`           | Normalized geometry/time identity                                |
+| `name`, `date`          | User-visible metadata                                            |
+| `source`                | `gpx` or transient `sample`                                      |
+| `activityType`          | `running` in v0.1                                                |
+| `tracks`                | Separate arrays of WGS84 points and optional original timestamps |
+| `distanceKm`            | Calculated distance along retained segments                      |
+| `visited`, `influenced` | Disjoint H3 cell ID sets                                         |
+| `loops`                 | Number of detected traversals, not unique territories            |
+| `warnings`              | Data-quality and geometry messages                               |
+| `createdAt`             | Local import timestamp                                           |
+| `rulesVersion`          | `0.1`                                                            |
+
+The aggregate is derived from activity cell sets and is not stored as a second source of truth. Deleting an activity immediately changes derived coverage. A restore recalculates all geometry and fingerprints rather than trusting cell IDs or metrics in uploaded JSON.
+
+## Persistence and backup
+
+Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. Theme/language use small localStorage values and remain usable if preference persistence fails.
+
+A JSON backup has `format: "run-claim"`, `version: 1`, an export timestamp, and an activity array. Restore is limited to 30 MB, 200 activities, and 150,000 points in total. Valid records are shown for confirmation and merged in one database transaction. Exact identities are skipped.
+
+The first version is intended for one active app tab. Simultaneous imports in multiple tabs, database migrations across future rule versions, and large-history indexing need further work.
+
+## Coordinate discipline
+
+All stored points and game calculations stay in WGS84. MapLibre's basemap uses compatible geographic input. No GCJ-02 conversion is applied. If a later provider requires GCJ-02, implement a separate display adapter and never silently rewrite stored coordinates or H3 identities. GPX files exported in another coordinate system require explicit normalization before being supported.
+
+## PWA
+
+`vite-plugin-pwa` generates install metadata and a service worker for production. Application assets are precached; map tiles are not bulk-downloaded. Installation requires a supported browser and a secure origin (localhost is suitable for local testing). A LAN HTTP address is useful for layout review but should not be presented as a complete phone installation test.
+
+## Security and scope
+
+XML external entities and doctypes are rejected. Imported text is rendered by React rather than injected as HTML. File sizes, point counts, activity counts, and geometry bounds are checked. These are prototype guardrails, not a competitive anti-cheat or a complete untrusted-geospatial-processing sandbox.
+
+Browser clearing, storage eviction, or use of another origin can make local records unavailable. Backup export is the recovery path. Production hosting needs provider access review, device testing, and a decision about future private location storage before multiplayer is introduced.

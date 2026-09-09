@@ -1,0 +1,19 @@
+# Prototype Instructions
+
+Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
+
+Before making substantial visual changes, use the Product Design plugin's `get-context` skill when the visual source is unclear or no longer matches the current goal. When the user gives durable prototype-specific design feedback, preferences, or decisions, record them in `AGENTS.md`.
+
+When implementing from a selected generated mock, treat that image as the source of truth for layout, component anatomy, density, spacing, color, typography, visible content, and hierarchy.
+
+Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts/prepare-sites-build.mjs`, and `tests/sites-worker.test.mjs` intact so the same local prototype can be handed to Sites. Before a Sites handoff, run `npm run build` and `npm run test:sites`; the build must leave `dist/client/index.html`, `dist/server/index.js`, and `dist/.openai/hosting.json`.
+
+## Run & Claim decisions
+
+- Use the selected Familiar routes layout, with `docs/design/light-reference.png` and `docs/design/dark-reference.png` as visual references.
+- Product UI: Simplified Chinese and English. Default to the first supported browser language; remember manual choices.
+- Theme: light, dark, or system (default). Both the map and interface must switch together.
+- All repository documentation, descriptions, release notes, and commit messages use English.
+- v0.1 is a personal GPX-powered map. Do not imply multiplayer control, scores, automatic watch sync, or permanent property ownership.
+- Keep sample data separate from personal records. Never commit private GPX/FIT/TCX files.
+- Validate geometry, duplicate import, persistence, and backup behavior when changing core data logic.
