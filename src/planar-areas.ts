@@ -6,15 +6,14 @@ import type { Polygon } from "geojson";
 import type { Track } from "./types";
 
 // Node intersections and dissolve retraced edges before extracting every bounded
-// face. The full continuous segment remains available even after a smaller loop.
-export function enclosedFaces(track: Track): Polygon[] {
-  const coordinates = track.map((p) => [
-    Number(p.lon.toFixed(8)),
-    Number(p.lat.toFixed(8)),
-  ]);
+// face across the recorded sections of one activity, without joining separate runs.
+export function enclosedFaces(tracks: Track[]): Polygon[] {
+  const coordinates = tracks.map((track) =>
+    track.map((p) => [Number(p.lon.toFixed(8)), Number(p.lat.toFixed(8))]),
+  );
   const reader = new GeoJSONReader();
   const noded = UnaryUnionOp.union(
-    reader.read({ type: "LineString", coordinates }),
+    reader.read({ type: "MultiLineString", coordinates }),
   );
   const polygonizer = new Polygonizer();
   polygonizer.add(noded);

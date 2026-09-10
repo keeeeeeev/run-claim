@@ -28,5 +28,6 @@ export type Activity = Analysis & {
   activityType: "running";
   tracks: Track[];
   createdAt: string;
-  rulesVersion: "0.1" | "0.2" | "0.3";
+  deletedAt?: string;
+  rulesVersion: "0.1" | "0.2" | "0.3" | "0.4";
 };

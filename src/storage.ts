@@ -2,7 +2,7 @@ import { openDB } from "idb";
 import type { Activity, Track } from "./types";
 import { analyze, cleanTracks, TrackError } from "./engine";
 import { inferCity } from "./cities";
-import { fingerprint } from "./importer";
+import { fingerprint, sameActivity } from "./importer";
 const database = () =>
   openDB("run-claim", 1, {
     upgrade(db) {
@@ -10,16 +10,17 @@ const database = () =>
     },
   });
 export async function loadActivities(): Promise<Activity[]> {
-  const records: Activity[] = await (await database()).getAll("activities");
+  const all: Activity[] = await (await database()).getAll("activities");
+  const records = all.filter((a) => !a.deletedAt);
   const updated = records
-    .filter((a) => a.rulesVersion !== "0.3" || !a.city)
+    .filter((a) => a.rulesVersion !== "0.4" || !a.city)
     .map((a) => {
       const metrics = analyze(a.tracks);
       return {
         ...a,
         ...metrics,
         city: a.city ?? inferCity(a.tracks),
-        rulesVersion: "0.3" as const,
+        rulesVersion: "0.4" as const,
         warnings: [
           ...new Set([
             ...a.warnings.filter(
@@ -39,7 +40,40 @@ export async function saveActivity(activity: Activity) {
   await (await database()).put("activities", activity);
 }
 export async function removeActivity(id: string) {
-  await (await database()).delete("activities", id);
+  await removeActivities([id]);
+}
+export async function loadDeletedActivities(): Promise<Activity[]> {
+  const all: Activity[] = await (await database()).getAll("activities");
+  return all
+    .filter((a) => a.deletedAt)
+    .sort((a, b) => b.deletedAt!.localeCompare(a.deletedAt!));
+}
+export async function removeActivities(ids: string[]) {
+  const db = await database(),
+    tx = db.transaction("activities", "readwrite");
+  for (const id of new Set(ids)) {
+    const record: Activity | undefined = await tx.store.get(id);
+    if (record && !record.deletedAt)
+      await tx.store.put({ ...record, deletedAt: new Date().toISOString() });
+  }
+  await tx.done;
+}
+export async function restoreActivities(ids: string[]) {
+  const db = await database(),
+    tx = db.transaction("activities", "readwrite");
+  const all: Activity[] = await tx.store.getAll();
+  const active = all.filter((a) => !a.deletedAt),
+    wanted = new Set(ids);
+  let restored = 0;
+  for (const record of all.filter((a) => a.deletedAt && wanted.has(a.id))) {
+    if (active.some((a) => sameActivity(a, record))) continue;
+    const { deletedAt, ...run } = record;
+    await tx.store.put(run);
+    active.push(run);
+    restored++;
+  }
+  await tx.done;
+  return restored;
 }
 export async function saveBatch(activities: Activity[]) {
   const db = await database(),
@@ -130,7 +164,7 @@ export async function readBackup(text: string): Promise<Activity[]> {
       activityType: "running",
       tracks,
       createdAt: new Date().toISOString(),
-      rulesVersion: "0.3" as const,
+      rulesVersion: "0.4" as const,
       warnings: [
         ...new Set([
           ...warnings,

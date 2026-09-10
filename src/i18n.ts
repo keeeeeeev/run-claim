@@ -1,9 +1,24 @@
 import type { Locale } from "./types";
 export const messages = {
   en: {
+    confirmDelete: "Confirm deletion",
+    manageRuns: "Select runs",
+    doneSelecting: "Done",
+    selectVisible: "Select all in this city filter",
+    selectedRuns: "selected",
+    selectRun: "Select run",
+    deleteSelected: "Delete selected",
+    recentlyDeleted: "Recently deleted",
+    trashHint:
+      "Deleted runs no longer count toward your map. You can restore them here in this browser; clearing site data also clears this recovery list. Existing duplicates are skipped on restore.",
+    recoverAll: "Restore all",
+    recoverRun: "Restore run",
+    recovered: "Runs restored. Your map has been recalculated.",
+    emptyTrash: "No deleted runs.",
+
     trackBreak: "Recording break",
     recordingBreaks:
-      "Orange rings mark recording breaks. Areas are not filled across these breaks.",
+      "This recording has multiple sections. Small gaps are handled automatically; larger missing stretches are kept separate.",
     city: "City",
     allCities: "All cities",
     cityScope: "Map and activities follow this selection.",
@@ -12,7 +27,7 @@ export const messages = {
     saveCity: "Save city",
     citySaved: "City updated.",
     enclosureHint:
-      "An area fills when one continuous run encloses it. Separate runs and GPS gaps are not joined together.",
+      "An area fills when the routes within one run surround it. Small gaps up to about 30 m are handled automatically; large missing stretches are not invented.",
     batchReview: "Review your runs",
     batchHint:
       "Check names and dates before saving. Duplicates and unreadable files are skipped; your other runs can still be saved.",
@@ -58,7 +73,7 @@ export const messages = {
     influenceLayer: "Enclosed area",
     rules: "How claiming works",
     local: "Saved in this browser",
-    version: "First playable · v0.3",
+    version: "First playable · v0.4",
     samples: "Try sample runs",
     yourMap: "Open my map",
     sampleNote: "Example route · not navigation",
@@ -89,10 +104,10 @@ export const messages = {
     duplicate:
       "This run is already saved or matches another file in this batch.",
     delete: "Delete run",
-    deleteTitle: "Delete this run?",
+    deleteTitle: "Delete these runs?",
     deleteText:
-      "It will be removed from this browser. Your map will be recalculated from the remaining runs.",
-    deleted: "Run deleted. Your map has been recalculated.",
+      "Selected runs move to Recently deleted and are removed from your map. You can restore them later.",
+    deleted: "Runs moved to Recently deleted. Your map has been recalculated.",
     backup: "Export backup",
     restore: "Restore backup",
     exported: "Backup exported.",
@@ -149,7 +164,7 @@ export const messages = {
       "Blue marks where you ran. A short run or an out-and-back adds to your map too.",
     rule2Title: "Run around a place. Color it in.",
     rule2:
-      "Within one continuous run, enclosed areas are shaded, including adjacent loops that share a boundary and crossing routes. Separate runs and GPS gaps are not joined to invent an area. Very small or excessively large areas may be skipped.",
+      "The routes within one run can surround an area together, including shared boundaries and file segments. Small gaps up to about 30 m are handled automatically. We do not invent long missing routes or combine different runs into new enclosures.",
     rule3Title: "Discover more, one run at a time.",
     rule3:
       "Area explored combines the places along your route and inside your loops. Overlap counts once, so running the same loop again keeps the memory without multiplying the area.",
@@ -175,7 +190,7 @@ export const messages = {
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     noLoop:
-      "An out-and-back counts too. Your route adds to the places you have explored.",
+      "No enclosed area was found. Your recorded route still adds to the places you have explored.",
     notReal: "Sample",
     backupMerge:
       "Restoring adds records and skips duplicates. It never replaces existing runs.",
@@ -185,8 +200,24 @@ export const messages = {
     loading: "Loading your map…",
   },
   zh: {
+    confirmDelete: "确认删除",
+    manageRuns: "批量管理",
+    doneSelecting: "完成选择",
+    selectVisible: "全选当前筛选结果",
+    selectedRuns: "条已选",
+    selectRun: "选择记录",
+    deleteSelected: "删除所选记录",
+    recentlyDeleted: "最近删除",
+    trashHint:
+      "已删除记录不再计入地图，可在这里恢复。记录保留在当前浏览器，清除网站数据也会清除此恢复列表。恢复时会跳过已有的重复记录。",
+    recoverAll: "全部恢复",
+    recoverRun: "恢复记录",
+    recovered: "已恢复记录，地图已重新计算。",
+    emptyTrash: "暂无已删除记录。",
+
     trackBreak: "记录断点",
-    recordingBreaks: "橙色圆环标出记录断开的地方，填色不会跨过这些断点。",
+    recordingBreaks:
+      "这条记录包含多个片段。小间隔会自动处理，较大的缺失路段会保留。",
     city: "城市",
     allCities: "全部城市",
     cityScope: "地图和运动记录按所选城市显示。",
@@ -194,7 +225,7 @@ export const messages = {
     saveCity: "保存城市",
     citySaved: "城市已更新。",
     enclosureHint:
-      "同一次连续跑步围出的区域会填色；不同记录和 GPS 断点不会强行拼接。",
+      "同一次跑步的轨迹共同围出的区域会填色；约 30 米内的小间隔会自动衔接，较大的缺失路段不会强行补画。",
     batchReview: "检查待导入的跑步记录",
     batchHint:
       "保存前检查名称和日期。重复或无法读取的文件会跳过，不影响其他记录保存。",
@@ -237,7 +268,7 @@ export const messages = {
     influenceLayer: "圈出的区域",
     rules: "了解圈地规则",
     local: "记录保存在当前浏览器",
-    version: "首个可玩版本 · v0.3",
+    version: "首个可玩版本 · v0.4",
     samples: "体验示例轨迹",
     yourMap: "回到我的地图",
     sampleNote: "示例路线 · 不用于导航",
@@ -265,9 +296,10 @@ export const messages = {
     saved: "已保存，这一跑留在你的地图上了。",
     duplicate: "这条跑步记录已保存，或与本批其他文件重复。",
     delete: "删除记录",
-    deleteTitle: "删除这条跑步记录？",
-    deleteText: "记录将从当前浏览器移除，地图会根据剩余记录重新计算。",
-    deleted: "已删除记录，地图已重新计算。",
+    deleteTitle: "删除所选跑步记录？",
+    deleteText:
+      "所选记录将移至最近删除，地图会根据剩余记录重新计算。可以在最近删除中恢复。",
+    deleted: "记录已移至最近删除，地图已重新计算。",
     backup: "导出备份",
     restore: "恢复备份",
     exported: "备份已导出。",
@@ -316,7 +348,7 @@ export const messages = {
     rule1: "蓝色标出你跑过的地方。跑得短一点、原路折返，也一样能留下记录。",
     rule2Title: "绕一圈，把里面点亮。",
     rule2:
-      "同一次连续跑步围出的区域会铺上浅蓝色，共用边界或路线交叉形成的圈也会识别。不同记录和 GPS 断点不会强行拼接，过小或过大的区域可能会跳过。",
+      "同一次跑步的轨迹可以共同围出区域，包含共用边界和文件分段。约 30 米内的小间隔会自动衔接；较大的缺失路段不会补画，也不会把不同跑步记录拼成新的围合区域。",
     rule3Title: "去新的地方，让地图变大。",
     rule3:
       "探索面积包括跑过的路和绕出的区域，重叠部分只算一次。同一条路线再跑一次，会留下新的运动记录，但不会把面积翻倍。",
@@ -340,7 +372,7 @@ export const messages = {
     fit: "适配轨迹",
     zoomIn: "放大",
     zoomOut: "缩小",
-    noLoop: "直线折返也有意义，跑过的路都会加入你的探索足迹。",
+    noLoop: "暂未识别到围合区域，跑过的路仍会加入你的探索足迹。",
     notReal: "示例",
     backupMerge: "恢复会添加记录并跳过重复项，不会覆盖已有跑步记录。",
     confirmRestore: "恢复这些记录",

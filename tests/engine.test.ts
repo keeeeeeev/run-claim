@@ -31,7 +31,7 @@ describe("territory geometry", () => {
       expect(result.influenced).toContain(latLngToCell(39.9975, 116.015, 11));
     }
   });
-  it("does not combine separate runs or disconnected segments into a new enclosure", () => {
+  it("uses existing edges across file segments of one activity", () => {
     const a = [
       { lat: 40, lon: 116 },
       { lat: 40, lon: 116.01 },
@@ -42,7 +42,14 @@ describe("territory geometry", () => {
       { lat: 40.005, lon: 116 },
       { lat: 40, lon: 116 },
     ];
-    expect(analyze([a, b]).influenced).toHaveLength(0);
+    expect(analyze([a, b]).influenced).toContain(
+      latLngToCell(40.0025, 116.005, 11),
+    );
+    const separate = union([
+      { ...samples[0], ...analyze([a]) },
+      { ...samples[0], ...analyze([b]) },
+    ]);
+    expect(separate.influenced).toHaveLength(0);
   });
   it("out-and-back earns visits but no loop influence", () => {
     const r = analyze(samples[1].tracks);
@@ -65,10 +72,10 @@ describe("territory geometry", () => {
     expect(new Set(twice.influenced)).toEqual(new Set(once.influenced));
     expect(twice.loops).toBe(2);
   });
-  it("does not close a track across GPX segment boundaries", () => {
+  it("closes small gaps across GPX segment boundaries within one run", () => {
     const split = Math.floor(loop.length / 2);
     const r = analyze([loop.slice(0, split), loop.slice(split)]);
-    expect(r.influenced).toHaveLength(0);
+    expect(r.influenced.length).toBeGreaterThan(20);
   });
   it("splits coordinate jumps rather than drawing false routes", () => {
     const cleaned = cleanTracks([

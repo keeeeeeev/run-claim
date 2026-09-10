@@ -13,6 +13,7 @@ No application server, activity API, login, or automatic third-party integration
 - `src/importer.ts`: GPX/TCX XML parsing, FIT SDK decoding, metadata, normalization, and activity identity.
 - `src/batch-import.ts`: combined-size validation, sequential processing/progress, isolated errors and duplicate review.
 - `src/engine.ts`: segmentation, distance, sampling, loop recognition, cell unions, and geometry conversion.
+- `src/route-geometry.ts`: derived endpoint repair across activity sections, with a 30 m bound and preserved raw points.
 - `src/planar-areas.ts`: route intersection noding, repeated-edge union and bounded face extraction.
 - `src/cities.ts` and `src/CityField.tsx`: local city suggestions, city grouping/defaults and editable labels.
 - `src/storage.ts`: IndexedDB, backup validation, reconstruction, and merge writes.
@@ -27,14 +28,14 @@ No application server, activity API, login, or automatic third-party integration
 | `fingerprint`           | Normalized geometry/time identity                                |
 | `name`, `date`          | User-visible metadata                                            |
 | `source`                | `gpx`, `fit`, `tcx` or transient `sample`                        |
-| `activityType`          | `running` in v0.3                                                |
+| `activityType`          | `running` in v0.4                                                |
 | `tracks`                | Separate arrays of WGS84 points and optional original timestamps |
 | `distanceKm`            | Calculated distance along retained segments                      |
 | `visited`, `influenced` | Disjoint H3 cell ID sets                                         |
 | `loops`                 | Diagnostic loop/face count, not a territory score                |
 | `warnings`              | Data-quality and geometry messages                               |
 | `createdAt`             | Local import timestamp                                           |
-| `rulesVersion`          | `0.3`                                                            |
+| `rulesVersion`          | `0.4`                                                            |
 
 The aggregate is derived from activity cell sets and is not stored as a second source of truth. Deleting an activity immediately changes derived coverage. A restore recalculates all geometry and fingerprints rather than trusting cell IDs or metrics in uploaded JSON.
 
@@ -42,11 +43,13 @@ City metadata stores a stable catalog/custom ID and bilingual display names. The
 
 ## Persistence and backup
 
-Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. Theme/language/city selection use small localStorage values and remain usable if preference persistence fails.
+Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. A `deletedAt` timestamp excludes soft-deleted records from active queries, map unions and backup export. Batch deletion and recovery use atomic transactions; recovery skips duplicate active records. Recently deleted remains available after reload and has no automatic purge.
+
+Theme/language/city selection use small localStorage values and remain usable if preference persistence fails.
 
 A JSON backup has `format: "run-claim"`, `version: 1`, an export timestamp, and an activity array. Restore is limited to 50 MB and 1,000,000 points in total, without an activity-count cap. Valid records are shown for confirmation and merged in one database transaction. Exact identities are skipped.
 
-Existing v0.1/v0.2 records have derived geometry refreshed on load, preserving IDs, metadata and fingerprints. Missing cities are inferred locally; corrected cities survive backup and restore.
+Existing v0.1/v0.2/v0.3 records have derived geometry refreshed on load, preserving IDs, metadata and fingerprints. Missing cities are inferred locally; corrected cities survive backup and restore.
 
 The first version is intended for one active app tab. Simultaneous imports in multiple tabs, database migrations across future rule versions, and large-history indexing need further work.
 

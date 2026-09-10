@@ -33,7 +33,9 @@ import {
   backupData,
   loadActivities,
   saveActivity,
-  removeActivity,
+  removeActivities,
+  restoreActivities,
+  loadDeletedActivities,
   readBackup,
   saveBatch,
 } from "./storage";
@@ -50,6 +52,7 @@ import {
   defaultCity,
   newestRunFirst,
 } from "./cities";
+import { routeLinework } from "./route-geometry";
 import { MapView } from "./MapView";
 
 function preference(key: string, fallback: string) {
@@ -155,6 +158,7 @@ export function App() {
     | "upload"
     | "rules"
     | "settings"
+    | "trash"
     | "delete"
     | "details"
     | "install"
@@ -173,6 +177,11 @@ export function App() {
     preference("rc-city", "latest"),
   );
   const [sampleCityPreference, setSampleCityPreference] = useState("latest");
+  const [manageRuns, setManageRuns] = useState(false);
+  const [checkedRuns, setCheckedRuns] = useState<string[]>([]);
+  const [deleteTargets, setDeleteTargets] = useState<string[]>([]);
+  const [deletedRecords, setDeletedRecords] = useState<Activity[]>([]);
+  const deletionRecords = records.filter((a) => deleteTargets.includes(a.id));
   const [cityEdit, setCityEdit] = useState<City | null>(null);
   const [cityError, setCityError] = useState(false);
   const [batchEntries, setBatchEntries] = useState<ImportEntry[]>([]);
@@ -196,6 +205,7 @@ export function App() {
   );
   const historyRecords = page === "history" ? active : sorted;
   function selectCity(value: string) {
+    setCheckedRuns([]);
     if (demo && page === "map") setSampleCityPreference(value);
     else {
       setCityPreference(value);
@@ -228,8 +238,8 @@ export function App() {
   const shownTracks = useMemo(
     () =>
       all && !preview
-        ? active.flatMap((a) => a.tracks)
-        : (selected?.tracks ?? []),
+        ? active.flatMap((a) => routeLinework(a.tracks))
+        : routeLinework(selected?.tracks ?? []),
     [all, preview, active, selected],
   );
   const name = (a: Activity) =>
@@ -248,8 +258,9 @@ export function App() {
     }).format(new Date(value + "T12:00:00Z"));
   useEffect(() => {
     let alive = true;
-    loadActivities()
-      .then((data) => {
+    Promise.all([loadActivities(), loadDeletedActivities()])
+      .then(([data, deleted]) => {
+        setDeletedRecords(deleted);
         if (!alive) return;
         setRecords(data);
         if (data.length) {
@@ -403,15 +414,39 @@ export function App() {
       setBusy(false);
     }
   }
+  function requestDelete(ids: string[]) {
+    if (busy) return;
+    setDeleteTargets(ids);
+    setImportError(null);
+    setModal("delete");
+  }
   async function deleteSelected() {
-    if (!selected || selected.source === "sample" || busy) return;
+    if (!deletionRecords.length || busy) return;
     setBusy(true);
     try {
-      await removeActivity(selected.id);
-      setRecords((old) => old.filter((a) => a.id !== selected.id));
+      await removeActivities(deleteTargets);
+      setRecords((old) => old.filter((a) => !deleteTargets.includes(a.id)));
+      setDeletedRecords(await loadDeletedActivities());
+      setCheckedRuns([]);
+      setManageRuns(false);
       setSelectedId("");
       setModal(null);
+      setDeleteTargets([]);
       setToast({ key: "deleted" });
+    } catch {
+      setImportError("storageError");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function recoverRuns(ids: string[]) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const count = await restoreActivities(ids);
+      setRecords(await loadActivities());
+      setDeletedRecords(await loadDeletedActivities());
+      setToast({ key: count ? "recovered" : "duplicate" });
     } catch {
       setToast({ key: "storageError", error: true });
     } finally {
@@ -792,6 +827,15 @@ export function App() {
                       {t(all ? "total" : "details")}
                       <ArrowRight size={19} />
                     </button>
+                    {!demo && !all && selected && (
+                      <button
+                        className="danger-text map-delete"
+                        onClick={() => requestDelete([selected.id])}
+                      >
+                        <Trash size={17} />
+                        {t("delete")}
+                      </button>
+                    )}
                   </section>
                   <button
                     className={`all-runs ${all ? "is-selected" : ""}`}
@@ -826,19 +870,6 @@ export function App() {
             </aside>
             <MapView
               tracks={shownTracks}
-              breaks={(all && !preview
-                ? active
-                : selected
-                  ? [selected]
-                  : []
-              ).flatMap((a) =>
-                a.tracks
-                  .slice(1)
-                  .flatMap((track, index) => [
-                    a.tracks[index].at(-1)!,
-                    track[0],
-                  ]),
-              )}
               visited={shownCells.visited}
               influenced={shownCells.influenced}
               dark={dark}
@@ -855,6 +886,24 @@ export function App() {
                 {number(historyRecords.length)} {t("runs")}
               </span>
               <div>
+                <button
+                  className="secondary"
+                  disabled={busy || !historyRecords.length}
+                  onClick={() => {
+                    setManageRuns(!manageRuns);
+                    setCheckedRuns([]);
+                  }}
+                >
+                  {t(manageRuns ? "doneSelecting" : "manageRuns")}
+                </button>
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => setModal("trash")}
+                >
+                  <Trash size={18} />
+                  {t("recentlyDeleted")} ({deletedRecords.length})
+                </button>
                 <button className="secondary" onClick={exportBackup}>
                   <DownloadSimple size={18} />
                   {t("backup")}
@@ -869,13 +918,58 @@ export function App() {
                 </button>
               </div>
             </div>
+            {manageRuns && historyRecords.length > 0 && (
+              <div className="selection-toolbar">
+                <label>
+                  <input
+                    type="checkbox"
+                    disabled={busy}
+                    checked={checkedRuns.length === historyRecords.length}
+                    onChange={(e) =>
+                      setCheckedRuns(
+                        e.target.checked ? historyRecords.map((a) => a.id) : [],
+                      )
+                    }
+                  />
+                  {t("selectVisible")}
+                </label>
+                <span>
+                  {checkedRuns.length} {t("selectedRuns")}
+                </span>
+                <button
+                  className="danger"
+                  disabled={busy || !checkedRuns.length}
+                  onClick={() => requestDelete(checkedRuns)}
+                >
+                  <Trash size={17} />
+                  {t("deleteSelected")}
+                </button>
+              </div>
+            )}
             {historyRecords.length ? (
               <div className="history-list">
                 {historyRecords.map((activity) => (
                   <div className="history-row" key={activity.id}>
-                    <span className="history-icon">
-                      <PersonSimpleRun size={25} />
-                    </span>
+                    {manageRuns ? (
+                      <input
+                        className="run-checkbox"
+                        type="checkbox"
+                        disabled={busy}
+                        aria-label={`${t("selectRun")}: ${name(activity)}`}
+                        checked={checkedRuns.includes(activity.id)}
+                        onChange={(e) =>
+                          setCheckedRuns((old) =>
+                            e.target.checked
+                              ? [...old, activity.id]
+                              : old.filter((id) => id !== activity.id),
+                          )
+                        }
+                      />
+                    ) : (
+                      <span className="history-icon">
+                        <PersonSimpleRun size={25} />
+                      </span>
+                    )}
                     <button
                       className="history-title"
                       onClick={() => {
@@ -902,7 +996,7 @@ export function App() {
                       onClick={() => {
                         setDemo(false);
                         setSelectedId(activity.id);
-                        setModal("delete");
+                        requestDelete([activity.id]);
                       }}
                     >
                       <Trash size={19} />
@@ -931,7 +1025,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.3</span>
+            <span>v0.4</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -1322,7 +1416,7 @@ export function App() {
             !all && (
               <button
                 className="danger-text"
-                onClick={() => setModal("delete")}
+                onClick={() => requestDelete([selected.id])}
               >
                 <Trash size={17} />
                 {t("delete")}
@@ -1332,9 +1426,21 @@ export function App() {
         </Dialog>
       )}
       {modal === "delete" && (
-        <Dialog title={t("deleteTitle")} onClose={closeModal}>
+        <Dialog
+          title={`${t("deleteTitle")} · ${deletionRecords.length}`}
+          onClose={closeModal}
+        >
           <p className="dialog-intro">{t("deleteText")}</p>
-          <p className="delete-name">{selected && name(selected)}</p>
+          <ul className="deletion-list">
+            {deletionRecords.map((a) => (
+              <li key={a.id}>
+                {name(a)}{" "}
+                <span>
+                  {date(a.date)} · {cityName(activityCity(a), locale)}
+                </span>
+              </li>
+            ))}
+          </ul>
           {importError && (
             <p className="error-message" role="alert">
               {t(importError)}
@@ -1344,11 +1450,52 @@ export function App() {
             <button className="secondary" disabled={busy} onClick={closeModal}>
               {t("cancel")}
             </button>
-            <button className="danger" disabled={busy} onClick={deleteSelected}>
+            <button
+              className="danger"
+              disabled={busy || !deletionRecords.length}
+              onClick={deleteSelected}
+            >
               <Trash size={18} />
-              {t("delete")}
+              {t("confirmDelete")}
             </button>
           </div>
+        </Dialog>
+      )}
+      {modal === "trash" && (
+        <Dialog title={t("recentlyDeleted")} onClose={closeModal} wide>
+          <p className="dialog-intro">{t("trashHint")}</p>
+          {deletedRecords.length ? (
+            <>
+              <button
+                className="secondary"
+                disabled={busy}
+                onClick={() => recoverRuns(deletedRecords.map((a) => a.id))}
+              >
+                {t("recoverAll")} ({deletedRecords.length})
+              </button>
+              <div className="trash-list">
+                {deletedRecords.map((a) => (
+                  <div className="trash-row" key={a.id}>
+                    <div>
+                      <strong>{name(a)}</strong>
+                      <span>
+                        {date(a.date)} · {cityName(activityCity(a), locale)}
+                      </span>
+                    </div>
+                    <button
+                      className="secondary"
+                      disabled={busy}
+                      onClick={() => recoverRuns([a.id])}
+                    >
+                      {t("recoverRun")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>{t("emptyTrash")}</p>
+          )}
         </Dialog>
       )}
       {modal === "restore" && (

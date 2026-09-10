@@ -67,7 +67,7 @@ async function activity(
     activityType: "running",
     tracks,
     createdAt: new Date().toISOString(),
-    rulesVersion: "0.3",
+    rulesVersion: "0.4",
     city: inferCity(tracks),
     warnings: [
       ...new Set([

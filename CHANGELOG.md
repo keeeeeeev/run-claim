@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0] — 2026-09-10
+
+### Changed
+
+- Evaluate enclosed areas across all recorded sections of one activity instead of treating every file segment as a separate run. Existing shared edges can complete a boundary.
+- Automatically connect endpoint gaps up to approximately 30 m to nearby recorded sections, without changing raw GPS, timestamps, recorded distance or duplicate identity. Larger missing stretches remain unconnected.
+- Remove recording-break markers from the primary map and keep useful recording-quality explanations in details.
+- Recalculate earlier saved geometry on load.
+
+### Added
+
+- Direct deletion from a selected run on the map.
+- City-scoped multi-selection and batch deletion with a count/name confirmation.
+- Persistent Recently deleted recovery, with map recalculation and duplicate-safe restore.
+
+### Validation
+
+- Regression coverage for short gaps, large gaps, boundaries supplied by other sections, original-point preservation, old-record migration, batch deletion, recovery and duplicates.
+- Desktop/mobile browser checks and production packaging validation.
+
 ## [0.3.0] — 2026-09-10
 
 ### Added

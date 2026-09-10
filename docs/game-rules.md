@@ -1,4 +1,4 @@
-# Game rules — geometry prototype 0.3
+# Game rules — geometry prototype 0.4
 
 ## Meaning of the layers
 
@@ -20,19 +20,19 @@ Visited and influenced sets are disjoint within both an activity and the persona
 - Loop interior membership uses H3 cell centers.
 - Visited cells are removed from the interior set.
 - Repeated loops are recognized separately but their cell sets are unioned.
-- Each continuous track is noded at intersections and retraced edges are dissolved before all bounded faces are extracted. Shared boundaries remain available to adjacent loops.
+- All sections within one activity are noded at intersections and retraced edges are dissolved before all bounded faces are extracted. Shared boundaries remain available to adjacent loops.
 - A supplementary near-return pass allows GPS closure gaps up to 30 m; its traversal chain resets after an accepted loop.
 
-JSTS UnaryUnionOp and Polygonizer extract exact planar faces from the complete continuous track. A spatial-bucket near-return heuristic supplements this for imperfect GPS closure, with Turf decomposing candidate rings. No face is assembled across separate track segments or activities. Tiny, oversized or numerically invalid faces remain excluded. Noisy hairpins and nearly collinear GPS drift still need real-world validation; a visible shape in a screenshot alone does not establish a continuous recorded boundary.
+JSTS UnaryUnionOp and Polygonizer extract exact planar faces from the complete recorded line network of one activity. A spatial-bucket near-return heuristic supplements this for imperfect GPS closure, with Turf decomposing candidate rings. File sections may jointly enclose an area. Endpoint gaps up to approximately 30 m may connect to another recorded section; existing edges supply the remaining boundary. Different activities are never combined to invent a new enclosure. Tiny, oversized or numerically invalid faces remain excluded. Noisy hairpins and nearly collinear GPS drift still need real-world validation; a visible shape in a screenshot alone does not establish a continuous recorded boundary.
 
-The user-facing rule is: **areas enclosed during one continuous run receive a lighter fill**. Orange rings mark recording breaks. The route footprint can remain visible even when an interior cannot be filled. Existing saved activities are recalculated with these rules on load.
+The user-facing rule is: **areas surrounded by the routes within one activity receive a lighter fill**. Small gaps are handled automatically, and the primary map has no recording-break markers. The route footprint can remain visible even when an interior cannot be filled. Existing saved activities are recalculated with these rules on load.
 
 ## Data quality limits
 
 - GPX/FIT/TCX imports: no file-count cap, 50 MB combined per batch, 50,000 points per activity.
 - Usable distance: 30 m to 150 km.
 - Supported latitude range: −85° to +85°.
-- Explicit track segments stay separate.
+- Original file segments remain unchanged in storage. Display and enclosure geometry may add endpoint connectors up to approximately 30 m within one activity; recorded distance and identity still use original cleaned points.
 - Missing/invalid coordinates split a segment.
 - Jumps greater than 500 m split a segment.
 - A time gap greater than 120 seconds with displacement over 100 m splits a segment.
@@ -57,8 +57,12 @@ The long-term design separates historical personal footprints from temporary com
 - Route, area, and place assets may coexist; running, cycling, and hiking should not compete in one unadjusted scoring pool.
 - Personal activity can later project to small-team or shoe-brand layers without duplicating the underlying run.
 
-There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.3. Those are unresolved design decisions rather than implied shipped features.
+There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.4. Those are unresolved design decisions rather than implied shipped features.
 
-## User-facing terminology in v0.3
+## User-facing terminology in v0.4
 
 The main UI shows Distance and Area explored. The Running route toggle controls the route and its footprint together; Enclosed area controls the loop fill. Explored area uses the unique union of both sets, expressed in square kilometers. H3 cells stay internal. Exact repeated vertices are decomposed before polygonization so a shared connector does not hide an outer loop or create area from a retraced edge.
+
+## Recovery
+
+Single and batch deletion move records to Recently deleted in the same browser. They stop contributing to map coverage and active backups immediately. Recovery preserves raw tracks and skips activities already present. There is no automatic purge; clearing site data removes both active and deleted records.

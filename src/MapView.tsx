@@ -9,17 +9,15 @@ import {
   Hexagon,
   Path,
   ArrowClockwise,
-  PauseCircle,
 } from "@phosphor-icons/react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { cellsGeoJSON, tracksGeoJSON } from "./engine";
 import { copy } from "./i18n";
-import type { Locale, Point, Track } from "./types";
+import type { Locale, Track } from "./types";
 maplibregl.setWorkerUrl(workerUrl);
 
 type Props = {
   tracks: Track[];
-  breaks: Point[];
   visited: string[];
   influenced: string[];
   dark: boolean;
@@ -67,14 +65,6 @@ export function MapView(props: Props) {
     (m.getSource("run-influence") as GeoJSONSource).setData(
       cellsGeoJSON(p.influenced),
     );
-    (m.getSource("run-breaks") as GeoJSONSource).setData({
-      type: "FeatureCollection",
-      features: p.breaks.map((point) => ({
-        type: "Feature",
-        properties: {},
-        geometry: { type: "Point", coordinates: [point.lon, point.lat] },
-      })),
-    });
     const start = p.tracks[0]?.[0];
     (m.getSource("run-start") as GeoJSONSource).setData({
       type: "FeatureCollection",
@@ -138,7 +128,6 @@ export function MapView(props: Props) {
         "run-visited",
         "run-influence",
         "run-start",
-        "run-breaks",
       ])
         m.addSource(id, { type: "geojson", data: empty });
       const blue = latest.current.dark ? "#6b9cff" : "#2870ef";
@@ -204,17 +193,6 @@ export function MapView(props: Props) {
           "circle-color": blue,
           "circle-stroke-color": "#fff",
           "circle-stroke-width": 2.5,
-        },
-      });
-      m.addLayer({
-        id: "route-breaks",
-        source: "run-breaks",
-        type: "circle",
-        paint: {
-          "circle-radius": 6,
-          "circle-color": latest.current.dark ? "#152130" : "#ffffff",
-          "circle-stroke-color": "#db8a28",
-          "circle-stroke-width": 3,
         },
       });
       updateData();
@@ -314,7 +292,6 @@ export function MapView(props: Props) {
         "route-halo",
         "route-line",
         "route-start",
-        "route-breaks",
         "visited-fill",
         "visited-border",
       ],
@@ -360,15 +337,6 @@ export function MapView(props: Props) {
                 <span>{t(label)}</span>
               </button>
             ))}
-            {props.breaks.length > 0 && (
-              <div
-                className="legend-item break-key"
-                title={t("recordingBreaks")}
-              >
-                <PauseCircle size={23} />
-                <span>{t("trackBreak")}</span>
-              </div>
-            )}
           </div>
           <div className="map-controls">
             <button

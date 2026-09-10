@@ -54,7 +54,7 @@ export const samples: Activity[] = source.map((s) => {
     source: "sample",
     activityType: "running",
     createdAt: s.date,
-    rulesVersion: "0.3",
+    rulesVersion: "0.4",
     city: inferCity(tracks),
   };
 });

@@ -1688,14 +1688,6 @@ legend {
     max-width: 240px;
   }
 }
-.break-key {
-  color: var(--muted);
-  cursor: default;
-}
-.break-key svg {
-  color: #db8a28;
-}
-
 @media (min-width: 821px) {
   .run-list {
     max-height: 308px;
@@ -1720,5 +1712,88 @@ legend {
   }
   .all-runs {
     margin-top: 22px;
+  }
+}
+
+.selection-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.selection-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.selection-toolbar > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.selection-toolbar .danger {
+  margin-left: auto;
+}
+.run-checkbox,
+.selection-toolbar input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.map-delete {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.deletion-list {
+  max-height: 250px;
+  overflow: auto;
+  padding: 0 0 0 20px;
+}
+.deletion-list li {
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.deletion-list span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.trash-list {
+  margin-top: 16px;
+}
+.trash-row {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.trash-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trash-row span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+.trash-row button {
+  flex-shrink: 0;
+}
+.history-toolbar > div {
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .history-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .selection-toolbar {
+    font-size: 13px;
   }
 }

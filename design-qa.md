@@ -1,4 +1,18 @@
-# Design QA — v0.3.0
+# Design QA — v0.4.0
+
+Reviewed result: passed for the tested geometry and deletion flows. The original user activity was not available; screenshot-specific geometry is not claimed as verified.
+
+## v0.4 verification — 2026-09-10
+
+- User-directed change: remove recording-break markers, tolerate small gaps, count boundaries supplied by multiple file sections of one run, and add direct/batch deletion.
+- Compared the English desktop sample against both selected references in the same input (`artifacts/qa/v04-compare-light.png` and `v04-compare-dark.png`). Captures are 1440 × 1024 and use the public Olympic Forest Park South + North route. City selection and everyday area labels remain intentional reference adaptations. The list/map composition, footer, theme colors and complete route remain intact; no new actionable P0/P1/P2 visual findings.
+- Updated both README screenshots to v0.4. The existing segmented-rectangle fixture now displays 0.53 km² explored area, versus 0.12 km² in v0.3, with its interior filled and no recording-break markers. Recorded distance remains 2.82 km. Evidence: `artifacts/qa/v04-segmented-fill.jpg`. The preview was cancelled.
+- Browser batch selection selected two named Beijing test runs, reviewed an explicit two-record confirmation, and moved them to Recently deleted. Beijing counts changed from five to three. After reload, both records remained recoverable; Restore all restored them and emptied the recovery list.
+- Mobile bulk selection was reviewed at 390 × 844. Document and scroll widths both equal 390. Select all selected the five Beijing records; switching to Shanghai cleared selection and disabled deletion with zero selected. Evidence: `artifacts/qa/v04-mobile-bulk.jpg`. No real user records were removed.
+- 45 tests pass, including 10 m repairs, unbridged 100 m gaps, boundaries covered by other recorded sections, unchanged raw geometry/distance/identity, v0.3 migration, batch deletion, recovery and duplicate-safe restore. TypeScript, production build and four Sites packaging checks pass.
+- Remaining limits: approximate endpoint repair can differ from a runner's actual path; no map matching is claimed. Separate activities do not create new joint enclosures. Deleted records stay in local storage until site data is cleared; active backups exclude them. Real watch exports, physical-device PWA behavior and the user's original screenshot case remain pilot checks.
+
+## Archived v0.3 verification
 
 Reviewed result: passed for the tested desktop/mobile flows. The user's original activity was not available; its exact missing-fill cause is not confirmed from the screenshot alone.
 
