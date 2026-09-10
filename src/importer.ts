@@ -1,3 +1,4 @@
+import { suggestedName, runNames } from "./activity-names";
 import { inferCity } from "./cities";
 import { analyze, cleanTracks, meters, TrackError } from "./engine";
 import type { Activity, Track, Point } from "./types";
@@ -43,7 +44,6 @@ function xml(text: string, root: string, error: string) {
 }
 async function activity(
   raw: Track[],
-  name: string,
   source: ActivityFormat,
 ): Promise<Activity> {
   if (raw.reduce((n, t) => n + t.length, 0) > 50000)
@@ -57,11 +57,13 @@ async function activity(
     ? `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, "0")}-${String(local.getDate()).padStart(2, "0")}`
     : "";
   const metrics = analyze(tracks);
+  const automaticName = suggestedName(tracks);
   return {
     ...metrics,
     id: crypto.randomUUID(),
     fingerprint: await fingerprint(tracks, firstTime ?? ""),
-    name: name.trim().slice(0, 100) || "Run",
+    name: runNames[automaticName].en,
+    automaticName,
     date,
     source,
     activityType: "running",
@@ -93,12 +95,7 @@ export async function parseGPX(
       time: content(n, "time"),
     })),
   );
-  const name = elements(doc, "trk")[0];
-  return activity(
-    raw,
-    (name && content(name, "name")) || filename.replace(/\.gpx$/i, ""),
-    "gpx",
-  );
+  return activity(raw, "gpx");
 }
 export async function parseTCX(
   text: string,
@@ -143,7 +140,7 @@ export async function parseTCX(
       else tracks.push(points);
     }
   }
-  return activity(tracks, filename.replace(/\.tcx$/i, ""), "tcx");
+  return activity(tracks, "tcx");
 }
 export async function parseFIT(
   buffer: ArrayBuffer,
@@ -209,7 +206,7 @@ export async function parseFIT(
       )
     )
       throw new TrackError("notRunning");
-    return await activity(tracks, filename.replace(/\.fit$/i, ""), "fit");
+    return await activity(tracks, "fit");
   } catch (error) {
     if (error instanceof TrackError) throw error;
     throw new TrackError("invalidFIT");

@@ -1,3 +1,4 @@
+import { isAutomaticName, withCustomName } from "./activity-names";
 import { openDB } from "idb";
 import type { Activity, Track } from "./types";
 import { analyze, cleanTracks, TrackError } from "./engine";
@@ -38,6 +39,19 @@ export async function loadActivities(): Promise<Activity[]> {
 }
 export async function saveActivity(activity: Activity) {
   await (await database()).put("activities", activity);
+}
+export async function renameActivity(
+  id: string,
+  name: string,
+): Promise<Activity> {
+  const db = await database(),
+    tx = db.transaction("activities", "readwrite");
+  const record: Activity | undefined = await tx.store.get(id);
+  if (!record || record.deletedAt) throw new Error("recordUnavailable");
+  const updated = withCustomName(record, name);
+  await tx.store.put(updated);
+  await tx.done;
+  return updated;
 }
 export async function removeActivity(id: string) {
   await removeActivities([id]);
@@ -148,6 +162,13 @@ export async function readBackup(text: string): Promise<Activity[]> {
       id: crypto.randomUUID(),
       fingerprint: await fingerprint(tracks, firstTime ?? value.date),
       name: value.name.slice(0, 100),
+      nameEn:
+        typeof value.nameEn === "string"
+          ? value.nameEn.slice(0, 100)
+          : undefined,
+      automaticName: isAutomaticName(value.automaticName)
+        ? value.automaticName
+        : undefined,
       date: value.date,
       source: value.source,
       city:

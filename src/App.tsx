@@ -23,6 +23,7 @@ import {
   DeviceMobile,
   Plus,
   FloppyDisk,
+  PencilSimple,
 } from "@phosphor-icons/react";
 import type { Activity, City, Locale, Theme } from "./types";
 import { copy, detectLocale, type MessageKey } from "./i18n";
@@ -33,6 +34,7 @@ import {
   backupData,
   loadActivities,
   saveActivity,
+  renameActivity,
   removeActivities,
   restoreActivities,
   loadDeletedActivities,
@@ -52,6 +54,7 @@ import {
   defaultCity,
   newestRunFirst,
 } from "./cities";
+import { activityName } from "./activity-names";
 import { routeLinework } from "./route-geometry";
 import { MapView } from "./MapView";
 
@@ -158,6 +161,7 @@ export function App() {
     | "upload"
     | "rules"
     | "settings"
+    | "rename"
     | "trash"
     | "delete"
     | "details"
@@ -177,6 +181,9 @@ export function App() {
     preference("rc-city", "latest"),
   );
   const [sampleCityPreference, setSampleCityPreference] = useState("latest");
+  const [renameId, setRenameId] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
   const [manageRuns, setManageRuns] = useState(false);
   const [checkedRuns, setCheckedRuns] = useState<string[]>([]);
   const [deleteTargets, setDeleteTargets] = useState<string[]>([]);
@@ -242,8 +249,7 @@ export function App() {
         : routeLinework(selected?.tracks ?? []),
     [all, preview, active, selected],
   );
-  const name = (a: Activity) =>
-    locale === "en" ? (a.nameEn ?? a.name) : a.name;
+  const name = (a: Activity) => activityName(a, locale);
   const number = (n: number, digits = 0) =>
     new Intl.NumberFormat(locale === "zh" ? "zh-CN" : "en-US", {
       maximumFractionDigits: digits,
@@ -410,6 +416,34 @@ export function App() {
       setToast({ key: "saved" });
     } catch {
       setToast({ key: "storageError", error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+  function openRename(activity: Activity) {
+    setRenameId(activity.id);
+    setNameDraft(name(activity));
+    setNameError(null);
+    setModal("rename");
+  }
+  async function saveName() {
+    if (!renameId || busy) return;
+    if (!nameDraft.trim() || nameDraft.trim().length > 100) {
+      setNameError("invalidRunName");
+      return;
+    }
+    setBusy(true);
+    try {
+      const updated = await renameActivity(renameId, nameDraft);
+      setRecords((old) => old.map((a) => (a.id === updated.id ? updated : a)));
+      setModal(null);
+      setToast({ key: "renamed" });
+    } catch (error) {
+      setNameError(
+        error instanceof Error && error.message === "recordUnavailable"
+          ? "recordUnavailable"
+          : "storageError",
+      );
     } finally {
       setBusy(false);
     }
@@ -694,10 +728,15 @@ export function App() {
                   <label className="field-label">
                     {t("runName")}
                     <input
-                      value={preview.name}
+                      value={name(preview)}
                       maxLength={100}
                       onChange={(e) =>
-                        setPreview({ ...preview, name: e.target.value })
+                        setPreview({
+                          ...preview,
+                          name: e.target.value,
+                          nameEn: undefined,
+                          automaticName: undefined,
+                        })
                       }
                     />
                   </label>
@@ -718,6 +757,7 @@ export function App() {
                     onChange={(city) => setPreview({ ...preview, city })}
                   />
                   <p className="help-text">{t("cityHint")}</p>
+                  <p className="help-text">{t("automaticNameHint")}</p>
                   <div className="preview-distance">
                     {number(preview.distanceKm, 2)}
                     <span>km</span>
@@ -828,13 +868,22 @@ export function App() {
                       <ArrowRight size={19} />
                     </button>
                     {!demo && !all && selected && (
-                      <button
-                        className="danger-text map-delete"
-                        onClick={() => requestDelete([selected.id])}
-                      >
-                        <Trash size={17} />
-                        {t("delete")}
-                      </button>
+                      <div className="run-actions">
+                        <button
+                          className="inline-link"
+                          onClick={() => openRename(selected)}
+                        >
+                          <PencilSimple size={17} />
+                          {t("renameRun")}
+                        </button>
+                        <button
+                          className="danger-text map-delete"
+                          onClick={() => requestDelete([selected.id])}
+                        >
+                          <Trash size={17} />
+                          {t("delete")}
+                        </button>
+                      </div>
                     )}
                   </section>
                   <button
@@ -1025,7 +1074,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.4</span>
+            <span>v0.5</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -1135,6 +1184,7 @@ export function App() {
       {modal === "batch" && (
         <Dialog title={t("batchReview")} onClose={closeModal} wide>
           <p className="dialog-intro">{t("batchHint")}</p>
+          <p className="help-text">{t("automaticNameHint")}</p>
           <p className="batch-summary" role="status">
             {t("ready")}: {batchEntries.filter((e) => e.activity).length} ·{" "}
             {t("duplicates")}:{" "}
@@ -1161,7 +1211,7 @@ export function App() {
                         <input
                           disabled={busy}
                           maxLength={100}
-                          value={entry.activity.name}
+                          value={name(entry.activity)}
                           onChange={(e) =>
                             setBatchEntries((old) =>
                               old.map((row, i) =>
@@ -1171,6 +1221,8 @@ export function App() {
                                       activity: {
                                         ...row.activity!,
                                         name: e.target.value,
+                                        nameEn: undefined,
+                                        automaticName: undefined,
                                       },
                                     }
                                   : row,
@@ -1388,6 +1440,13 @@ export function App() {
             ))}
           {!all && selected.source !== "sample" && (
             <div className="city-edit">
+              <button
+                className="secondary"
+                onClick={() => openRename(selected)}
+              >
+                <PencilSimple size={17} />
+                {t("renameRun")}
+              </button>
               <CityField
                 key={`${selected.id}-${locale}`}
                 value={activityCity(selected)}
@@ -1423,6 +1482,49 @@ export function App() {
               </button>
             )
           )}
+        </Dialog>
+      )}
+      {modal === "rename" && (
+        <Dialog title={t("renameRun")} onClose={closeModal}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveName();
+            }}
+          >
+            <label className="field-label">
+              {t("runName")}
+              <input
+                autoFocus
+                value={nameDraft}
+                maxLength={100}
+                disabled={busy}
+                onChange={(e) => {
+                  setNameDraft(e.target.value);
+                  setNameError(null);
+                }}
+              />
+            </label>
+            <p className="help-text">{t("nameHint")}</p>
+            {nameError && (
+              <p role="alert" className="error-message">
+                {t(nameError)}
+              </p>
+            )}
+            <div className="dialog-actions">
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={closeModal}
+              >
+                {t("cancel")}
+              </button>
+              <button type="submit" className="primary" disabled={busy}>
+                {t("saveName")}
+              </button>
+            </div>
+          </form>
         </Dialog>
       )}
       {modal === "delete" && (

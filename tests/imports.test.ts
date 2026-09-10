@@ -31,6 +31,8 @@ describe("watch formats", () => {
     ]);
     for (const activity of activities) {
       expect(activity.distanceKm).toBeCloseTo(10.77, 1);
+      expect(activity.automaticName).toBeDefined();
+      expect(activity.automaticName).toBe(activities[0].automaticName);
       expect(activity.loops).toBeGreaterThanOrEqual(2);
       expect(activity.warnings).not.toContain("complexLoop");
     }
@@ -39,6 +41,7 @@ describe("watch formats", () => {
     for (const a of activities) {
       const [restored] = await readBackup(backupData([a]));
       expect(restored.source).toBe(a.source);
+      expect(restored.automaticName).toBe(a.automaticName);
       expect(restored.fingerprint).toBe(a.fingerprint);
       expect(restored.influenced).toEqual(a.influenced);
     }

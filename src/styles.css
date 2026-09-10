@@ -1797,3 +1797,18 @@ legend {
     font-size: 13px;
   }
 }
+
+.run-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 14px;
+}
+.run-actions .map-delete {
+  margin: 0;
+}
+.run-actions .inline-link {
+  font-size: 13px;
+  gap: 7px;
+}

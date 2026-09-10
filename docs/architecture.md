@@ -16,26 +16,29 @@ No application server, activity API, login, or automatic third-party integration
 - `src/route-geometry.ts`: derived endpoint repair across activity sections, with a 30 m bound and preserved raw points.
 - `src/planar-areas.ts`: route intersection noding, repeated-edge union and bounded face extraction.
 - `src/cities.ts` and `src/CityField.tsx`: local city suggestions, city grouping/defaults and editable labels.
-- `src/storage.ts`: IndexedDB, backup validation, reconstruction, and merge writes.
+- `src/storage.ts`: IndexedDB, atomic rename/delete/recovery transactions, backup validation, reconstruction, and merge writes.
+- `src/activity-names.ts`: time-of-day categories, localized display names and custom-name validation.
 - `src/i18n.ts`: complete English/Chinese message dictionaries and browser language matching.
 - `src/samples.ts`: public-path example activity fixtures. Their statistics are calculated by the same engine.
 
 ## Activity record
 
-| Field                   | Meaning                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| `id`                    | Local UUID                                                       |
-| `fingerprint`           | Normalized geometry/time identity                                |
-| `name`, `date`          | User-visible metadata                                            |
-| `source`                | `gpx`, `fit`, `tcx` or transient `sample`                        |
-| `activityType`          | `running` in v0.4                                                |
-| `tracks`                | Separate arrays of WGS84 points and optional original timestamps |
-| `distanceKm`            | Calculated distance along retained segments                      |
-| `visited`, `influenced` | Disjoint H3 cell ID sets                                         |
-| `loops`                 | Diagnostic loop/face count, not a territory score                |
-| `warnings`              | Data-quality and geometry messages                               |
-| `createdAt`             | Local import timestamp                                           |
-| `rulesVersion`          | `0.4`                                                            |
+| Field                   | Meaning                                                                  |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `id`                    | Local UUID                                                               |
+| `fingerprint`           | Normalized geometry/time identity                                        |
+| `name`, `date`          | User-visible metadata                                                    |
+| `automaticName`         | Optional persisted time-of-day category; absent for legacy/custom titles |
+| `nameEn`                | Optional English translation for curated sample or legacy titles         |
+| `source`                | `gpx`, `fit`, `tcx` or transient `sample`                                |
+| `activityType`          | `running` in v0.5                                                        |
+| `tracks`                | Separate arrays of WGS84 points and optional original timestamps         |
+| `distanceKm`            | Calculated distance along retained segments                              |
+| `visited`, `influenced` | Disjoint H3 cell ID sets                                                 |
+| `loops`                 | Diagnostic loop/face count, not a territory score                        |
+| `warnings`              | Data-quality and geometry messages                                       |
+| `createdAt`             | Local import timestamp                                                   |
+| `rulesVersion`          | `0.4`                                                                    |
 
 The aggregate is derived from activity cell sets and is not stored as a second source of truth. Deleting an activity immediately changes derived coverage. A restore recalculates all geometry and fingerprints rather than trusting cell IDs or metrics in uploaded JSON.
 
@@ -44,6 +47,8 @@ City metadata stores a stable catalog/custom ID and bilingual display names. The
 ## Persistence and backup
 
 Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. A `deletedAt` timestamp excludes soft-deleted records from active queries, map unions and backup export. Batch deletion and recovery use atomic transactions; recovery skips duplicate active records. Recently deleted remains available after reload and has no automatic purge.
+
+Renaming reads and writes only the selected active record in one transaction, preserving its activity identity and geometry. Custom names clear automatic-name and translated-name metadata. Automatic categories are selected at import using the first valid track timestamp in the device timezone; display localization never recomputes that category. Backup validation accepts only known categories, and legacy names remain unchanged.
 
 Theme/language/city selection use small localStorage values and remain usable if preference persistence fails.
 

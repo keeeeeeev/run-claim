@@ -1,6 +1,16 @@
 import type { Locale } from "./types";
 export const messages = {
   en: {
+    renameRun: "Rename run",
+    saveName: "Save name",
+    renamed: "Run renamed.",
+    invalidRunName: "Enter a name of 1–100 characters.",
+    recordUnavailable:
+      "This run is no longer available. Close this dialog and refresh your records.",
+    nameHint: "Your custom name stays the same when switching languages.",
+    automaticNameHint:
+      "New runs are named from their start time in this device’s time zone. You can change the name.",
+
     confirmDelete: "Confirm deletion",
     manageRuns: "Select runs",
     doneSelecting: "Done",
@@ -73,7 +83,7 @@ export const messages = {
     influenceLayer: "Enclosed area",
     rules: "How claiming works",
     local: "Saved in this browser",
-    version: "First playable · v0.4",
+    version: "First playable · v0.5",
     samples: "Try sample runs",
     yourMap: "Open my map",
     sampleNote: "Example route · not navigation",
@@ -200,6 +210,15 @@ export const messages = {
     loading: "Loading your map…",
   },
   zh: {
+    renameRun: "重命名",
+    saveName: "保存名称",
+    renamed: "名称已更新。",
+    invalidRunName: "请输入 1–100 个字符的名称。",
+    recordUnavailable: "这条记录已不可用，请关闭窗口并刷新记录。",
+    nameHint: "自定义名称会保留，切换语言不会改变它。",
+    automaticNameHint:
+      "根据跑步开始时间和当前设备时区生成默认名称，可自行修改。",
+
     confirmDelete: "确认删除",
     manageRuns: "批量管理",
     doneSelecting: "完成选择",
@@ -268,7 +287,7 @@ export const messages = {
     influenceLayer: "圈出的区域",
     rules: "了解圈地规则",
     local: "记录保存在当前浏览器",
-    version: "首个可玩版本 · v0.4",
+    version: "首个可玩版本 · v0.5",
     samples: "体验示例轨迹",
     yourMap: "回到我的地图",
     sampleNote: "示例路线 · 不用于导航",

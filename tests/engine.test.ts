@@ -102,7 +102,7 @@ describe("territory geometry", () => {
 describe("GPX import", () => {
   it("reads namespaced GPX and calculates distance", async () => {
     const a = await parseGPX(gpx(loop), "run.gpx");
-    expect(a.name).toBe("Morning run");
+    expect(a.automaticName).toBeDefined();
     expect(a.date).toBe("2026-09-09");
     expect(a.loops).toBe(1);
     expect(a.distanceKm).toBeGreaterThan(3);

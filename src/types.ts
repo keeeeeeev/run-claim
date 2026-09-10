@@ -22,6 +22,7 @@ export type Activity = Analysis & {
   fingerprint: string;
   name: string;
   nameEn?: string;
+  automaticName?: import("./activity-names").AutomaticName;
   date: string;
   city?: City;
   source: "gpx" | "fit" | "tcx" | "sample";

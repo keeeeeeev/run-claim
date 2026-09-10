@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.4.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
+**Status:** v0.5.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
 
@@ -25,13 +25,14 @@ _Public Olympic Forest Park path geometry with example activity data. [Route sou
 
 The interface supports Simplified Chinese and English, selected from the browser's ordered language preferences. A manual selection takes priority. Light, dark, and system themes change both the interface and basemap. Settings persist in the current browser.
 
-## What v0.4 includes
+## What v0.5 includes
 
 - Responsive map and activity history for desktop and mobile browsers.
 - City selection defaults to the latest run’s city, remembers your selection, and includes All cities. City suggestions are calculated locally and can be corrected before or after saving.
 - Shared-boundary and crossing loops use the full route network of each activity. Small endpoint gaps up to about 30 m are repaired automatically; larger missing stretches are preserved.
 - MapLibre vector basemap, pan/zoom, fit-to-track, and running-route and enclosed-area layers.
 - GPX, FIT and TCX import with distance, explored area, and editable names/dates.
+- Rename saved runs from the map or run details. New imports receive localized time-of-day names; custom and existing names remain unchanged.
 - Batch imports with no file-count cap and a 50 MB combined limit (50 × 1024 × 1024 bytes). Mixed formats are accepted. Duplicates and unreadable files are skipped; valid runs can be saved together.
 - Per-activity processing limits: 50,000 GPS points and 150 km. FIT/TCX files must contain one recorded running activity.
 - Explored area counts overlapping places once; H3 resolution 11 is an internal implementation detail.
@@ -42,6 +43,20 @@ The interface supports Simplified Chinese and English, selected from the browser
 - Public-path Olympic Forest Park examples, isolated from saved personal activities.
 
 The game does not record runs, read Apple Health, or automatically synchronize a watch. Multiplayer, dynamic control scores, 30-day decay, 90-day route titles, teams, and shoe brands remain future work.
+
+## Run names
+
+New imports use the first valid GPS timestamp, interpreted in the importing device’s local timezone. The chosen period is stored, so changing the device timezone later does not rename the run. Filenames and embedded watch titles do not override the default.
+
+| Local start time   | English       | Simplified Chinese |
+| ------------------ | ------------- | ------------------ |
+| 05:00–11:59        | Morning Run   | 晨跑               |
+| 12:00–16:59        | Afternoon Run | 午后跑             |
+| 17:00–21:59        | Evening Run   | 夜跑               |
+| 22:00–04:59        | Night Run     | 深夜跑             |
+| No valid timestamp | Run           | 跑步               |
+
+Automatic names follow the interface language. A manually edited name stays as entered and accepts 1–100 characters after trimming whitespace. Existing saved titles are preserved. Renaming does not change activity identity, recorded distance or explored area; names survive reload, backup and recovery. The current version uses the importing device timezone rather than looking up the route’s timezone.
 
 ## Run locally
 

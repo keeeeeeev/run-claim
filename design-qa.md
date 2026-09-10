@@ -1,4 +1,18 @@
-# Design QA — v0.4.0
+# Design QA — v0.5.0
+
+Reviewed result: passed for the tested naming flows.
+
+## v0.5 verification — 2026-09-11
+
+- Renamed a synthetic saved record, verified blank-name validation, refreshed the page and confirmed the new title persisted. Switched English to Chinese and confirmed the custom title stayed verbatim. Restored the fixture's original title afterward; no real user activity was edited.
+- Imported two synthetic GPX fixtures in one batch, starting at 06:30 and 18:30 in the device timezone. Chinese review showed 晨跑 and 夜跑. Saved both, switched to English, refreshed and confirmed Morning Run and Evening Run. Existing record titles remained unchanged.
+- Reviewed the Chinese rename dialog at 390 × 844. Input, explanation and both actions fit; document and scroll widths both equal 390. Evidence: `artifacts/qa/v05-mobile-rename.png`.
+- Compared the English public Olympic Forest Park South + North sample with both selected references in the same input, using `artifacts/qa/v05-compare-light.png` and `v05-compare-dark.png` at 1440 × 1024 per side. City selection, English copy and real route geometry remain intentional adaptations. List/map composition, footer visibility, complete route and both themes remain intact; no new actionable P0/P1/P2 visual findings.
+- Updated both README screenshots using the English v0.5 interface and public sample data.
+- 51 automated tests pass, covering naming boundaries, missing timestamps, GPX/FIT/TCX defaults, legacy/custom names, rename persistence, unchanged identity/geometry, deletion/recovery and backups, alongside existing import and geometry checks. TypeScript, production build and all four Sites packaging checks pass.
+- Verified v0.5 on the production preview after the service worker update. The existing large-bundle warning remains. Time-of-day defaults use the importing device timezone, not a geographical lookup of the run's timezone; real watch exports and physical-device PWA behavior remain pilot checks.
+
+## Archived v0.4 verification
 
 Reviewed result: passed for the tested geometry and deletion flows. The original user activity was not available; screenshot-specific geometry is not claimed as verified.
 

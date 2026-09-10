@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.5.0] — 2026-09-11
+
+### Added
+
+- Rename saved runs from the selected map activity or run details, with whitespace trimming and 1–100 character validation.
+- Localized Morning Run, Afternoon Run, Evening Run and Night Run defaults for new GPX/FIT/TCX imports, including batch review. Missing timestamps use Run.
+- Preserve automatic-name categories and custom titles through backups and Recently deleted recovery.
+
+### Behavior
+
+- Use the first valid GPS timestamp in the importing device’s local timezone, and persist its time-of-day category.
+- Automatic titles follow the UI language; custom and previously saved titles retain their text.
+- Renaming preserves IDs, timestamps, duplicate identity, raw routes and derived geometry. Geometry rules remain at version 0.4.
+
+### Validation
+
+- Automated coverage for period boundaries, missing timestamps, localization, all import formats, rename persistence, duplicate identity, recovery and backup compatibility.
+- Browser checks for validation, refresh persistence, language switching, mobile layout and batch default titles.
+
 ## [0.4.0] — 2026-09-10
 
 ### Changed
