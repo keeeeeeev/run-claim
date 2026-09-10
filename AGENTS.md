@@ -23,3 +23,6 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - Support GPX, FIT, and TCX imports, including persistence, deletion, backups, and clear format-specific errors.
 
 - Allow multi-file GPX/FIT/TCX import with no file-count cap and a 50 MiB (50 × 1024 × 1024 bytes) combined limit per batch. Review individual failures and duplicates before saving valid runs.
+
+- City filtering applies to the map, visible totals and activity history. Default to the most recent run's city; remember manual city/all-city selection. Keep sample and personal preferences separate. Infer cities locally from public data, allow correction, and preserve city metadata in backups.
+- Enclosed areas from one continuous run must not depend on traversal order. Recognize adjacent/shared-boundary and crossing loops; do not join separate records or GPS gaps into invented enclosures. Explain the fill rule in ordinary language and recompute older saved geometry on version upgrades.

@@ -1,6 +1,18 @@
 import type { Locale } from "./types";
 export const messages = {
   en: {
+    trackBreak: "Recording break",
+    recordingBreaks:
+      "Orange rings mark recording breaks. Areas are not filled across these breaks.",
+    city: "City",
+    allCities: "All cities",
+    cityScope: "Map and activities follow this selection.",
+    cityHint:
+      "City is suggested on this device from the start of your run. You can correct it or enter another city.",
+    saveCity: "Save city",
+    citySaved: "City updated.",
+    enclosureHint:
+      "An area fills when one continuous run encloses it. Separate runs and GPS gaps are not joined together.",
     batchReview: "Review your runs",
     batchHint:
       "Check names and dates before saving. Duplicates and unreadable files are skipped; your other runs can still be saved.",
@@ -46,7 +58,7 @@ export const messages = {
     influenceLayer: "Enclosed area",
     rules: "How claiming works",
     local: "Saved in this browser",
-    version: "First playable · v0.2",
+    version: "First playable · v0.3",
     samples: "Try sample runs",
     yourMap: "Open my map",
     sampleNote: "Example route · not navigation",
@@ -137,7 +149,7 @@ export const messages = {
       "Blue marks where you ran. A short run or an out-and-back adds to your map too.",
     rule2Title: "Run around a place. Color it in.",
     rule2:
-      "When your route forms a loop, the area inside is shaded. You can show or hide this layer on the map. Gaps in GPS are never joined to invent an area.",
+      "Within one continuous run, enclosed areas are shaded, including adjacent loops that share a boundary and crossing routes. Separate runs and GPS gaps are not joined to invent an area. Very small or excessively large areas may be skipped.",
     rule3Title: "Discover more, one run at a time.",
     rule3:
       "Area explored combines the places along your route and inside your loops. Overlap counts once, so running the same loop again keeps the memory without multiplying the area.",
@@ -173,6 +185,16 @@ export const messages = {
     loading: "Loading your map…",
   },
   zh: {
+    trackBreak: "记录断点",
+    recordingBreaks: "橙色圆环标出记录断开的地方，填色不会跨过这些断点。",
+    city: "城市",
+    allCities: "全部城市",
+    cityScope: "地图和运动记录按所选城市显示。",
+    cityHint: "根据跑步起点在本机匹配城市，可修改或填写其他城市。",
+    saveCity: "保存城市",
+    citySaved: "城市已更新。",
+    enclosureHint:
+      "同一次连续跑步围出的区域会填色；不同记录和 GPS 断点不会强行拼接。",
     batchReview: "检查待导入的跑步记录",
     batchHint:
       "保存前检查名称和日期。重复或无法读取的文件会跳过，不影响其他记录保存。",
@@ -215,7 +237,7 @@ export const messages = {
     influenceLayer: "圈出的区域",
     rules: "了解圈地规则",
     local: "记录保存在当前浏览器",
-    version: "首个可玩版本 · v0.2",
+    version: "首个可玩版本 · v0.3",
     samples: "体验示例轨迹",
     yourMap: "回到我的地图",
     sampleNote: "示例路线 · 不用于导航",
@@ -294,7 +316,7 @@ export const messages = {
     rule1: "蓝色标出你跑过的地方。跑得短一点、原路折返，也一样能留下记录。",
     rule2Title: "绕一圈，把里面点亮。",
     rule2:
-      "跑步路线形成一个圈时，里面的区域会铺上浅蓝色。你可以在地图上显示或隐藏它；GPS 断点不会被强行接起来。",
+      "同一次连续跑步围出的区域会铺上浅蓝色，共用边界或路线交叉形成的圈也会识别。不同记录和 GPS 断点不会强行拼接，过小或过大的区域可能会跳过。",
     rule3Title: "去新的地方，让地图变大。",
     rule3:
       "探索面积包括跑过的路和绕出的区域，重叠部分只算一次。同一条路线再跑一次，会留下新的运动记录，但不会把面积翻倍。",

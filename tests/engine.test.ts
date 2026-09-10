@@ -1,3 +1,4 @@
+import { latLngToCell } from "h3-js";
 import { describe, it, expect } from "vitest";
 import { analyze, cleanTracks, union } from "../src/engine";
 import { parseGPX } from "../src/importer";
@@ -12,6 +13,37 @@ const gpx = (
 ) =>
   `<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Morning run</name><trkseg>${points.map((p, i) => `<trkpt lat="${p.lat}" lon="${p.lon}">${date ? `<time>${new Date(Date.parse(date) + i * 10000).toISOString()}</time>` : ""}</trkpt>`).join("")}</trkseg></trk></gpx>`;
 describe("territory geometry", () => {
+  it("fills adjacent loops sharing an already traversed boundary in either direction", () => {
+    const points = [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [2, -1],
+      [1, -1],
+      [1, 0],
+      [0, 0],
+      [0, -1],
+      [1, -1],
+    ].map(([x, y]) => ({ lon: 116 + x * 0.01, lat: 40 + y * 0.005 }));
+    for (const track of [points, [...points].reverse()]) {
+      const result = analyze([track]);
+      expect(result.influenced).toContain(latLngToCell(39.9975, 116.005, 11));
+      expect(result.influenced).toContain(latLngToCell(39.9975, 116.015, 11));
+    }
+  });
+  it("does not combine separate runs or disconnected segments into a new enclosure", () => {
+    const a = [
+      { lat: 40, lon: 116 },
+      { lat: 40, lon: 116.01 },
+      { lat: 40.005, lon: 116.01 },
+    ];
+    const b = [
+      { lat: 40.005, lon: 116.01 },
+      { lat: 40.005, lon: 116 },
+      { lat: 40, lon: 116 },
+    ];
+    expect(analyze([a, b]).influenced).toHaveLength(0);
+  });
   it("out-and-back earns visits but no loop influence", () => {
     const r = analyze(samples[1].tracks);
     expect(r.visited.length).toBeGreaterThan(20);

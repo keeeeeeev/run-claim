@@ -9,15 +9,24 @@ export type Analysis = {
   loops: number;
   warnings: string[];
 };
+export type City = {
+  id: string;
+  name: string;
+  nameEn: string;
+  country?: string;
+  lat?: number;
+  lon?: number;
+};
 export type Activity = Analysis & {
   id: string;
   fingerprint: string;
   name: string;
   nameEn?: string;
   date: string;
+  city?: City;
   source: "gpx" | "fit" | "tcx" | "sample";
   activityType: "running";
   tracks: Track[];
   createdAt: string;
-  rulesVersion: "0.1" | "0.2";
+  rulesVersion: "0.1" | "0.2" | "0.3";
 };

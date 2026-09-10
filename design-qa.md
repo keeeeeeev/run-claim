@@ -1,4 +1,19 @@
-# Design QA — v0.2.0
+# Design QA — v0.3.0
+
+Reviewed result: passed for the tested desktop/mobile flows. The user's original activity was not available; its exact missing-fill cause is not confirmed from the screenshot alone.
+
+## v0.3 verification — 2026-09-10
+
+- Added the requested city selector while preserving the Familiar routes composition and semantic theme tokens. The city row is an intentional addition to the selected reference.
+- Compared each reference and implementation together in `artifacts/qa/v03-compare-light.png` and `v03-compare-dark.png`, normalized to equal canvases. English desktop captures are 1440 × 1024; public Olympic Forest Park South + North remains the lead example. Initial comparison showed the footer outside the frame. Reduced desktop list/summary spacing and bounded the list height; final footer bottom is 1016.6 px and both themes fit. No remaining actionable P0/P1/P2 visual findings in these comparisons.
+- Updated `docs/design/preview-light.jpg` and `preview-dark.jpg` from the working application. Mobile 390 × 844 checks found document and scroll widths both 390. Evidence: `artifacts/qa/v03-mobile-light.jpg` and `v03-mobile-dark.jpg`.
+- Imported synthetic Beijing and Shanghai GPX files together. Both cities were suggested correctly; saving opened the later Shanghai activity's city. Beijing filtered five saved activities; All cities showed six in history. A manual Beijing selection survived reload, and changing Shanghai to a custom city survived reload. Selecting a record now preserves the current filter instead of unexpectedly narrowing All cities.
+- The synthetic shared-boundary regression fills both adjacent interiors (1.06 km² combined explored area). Evidence: `artifacts/qa/v03-shared-boundary.jpg`. Tests also cover reverse traversal and segment isolation.
+- A two-segment rectangle preview shows route coverage only, orange recording-break markers and an explanation; it does not invent an enclosure across the break. Evidence: `artifacts/qa/v03-recording-break.jpg`. The preview was cancelled.
+- 38 automated tests pass, including all prior import/batch/persistence checks and new city/default/time-order/backup/geometry cases. TypeScript and production build pass; four Sites packaging tests pass. The main bundle still triggers Vite's size warning; city matching is local and adds catalog weight.
+- No private activity files were used or committed. Actual GPS drift, the user's original track, physical phone installation and native backup downloads remain pilot validation items.
+
+## Archived v0.2 verification
 
 Final result: passed for the reviewed desktop and mobile UI.
 

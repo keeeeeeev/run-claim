@@ -1,3 +1,4 @@
+import { inferCity } from "./cities";
 import olympic from "./data/olympic-forest.json";
 import type { Activity, Point } from "./types";
 import { analyze, meters } from "./engine";
@@ -53,6 +54,7 @@ export const samples: Activity[] = source.map((s) => {
     source: "sample",
     activityType: "running",
     createdAt: s.date,
-    rulesVersion: "0.2",
+    rulesVersion: "0.3",
+    city: inferCity(tracks),
   };
 });

@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.2.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
+**Status:** v0.3.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
 
@@ -25,9 +25,11 @@ _Public Olympic Forest Park path geometry with example activity data. [Route sou
 
 The interface supports Simplified Chinese and English, selected from the browser's ordered language preferences. A manual selection takes priority. Light, dark, and system themes change both the interface and basemap. Settings persist in the current browser.
 
-## What v0.2 includes
+## What v0.3 includes
 
 - Responsive map and activity history for desktop and mobile browsers.
+- City selection defaults to the latest run’s city, remembers your selection, and includes All cities. City suggestions are calculated locally and can be corrected before or after saving.
+- Shared-boundary and crossing loops retain every enclosed face within one continuous recording; orange markers explain recording breaks.
 - MapLibre vector basemap, pan/zoom, fit-to-track, and running-route and enclosed-area layers.
 - GPX, FIT and TCX import with distance, explored area, and editable names/dates.
 - Batch imports with no file-count cap and a 50 MB combined limit (50 × 1024 × 1024 bytes). Mixed formats are accepted. Duplicates and unreadable files are skipped; valid runs can be saved together.
@@ -85,6 +87,8 @@ The examples use public mapped paths and fictional activity times; they are **no
 
 - [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) renders the map.
 - [Garmin FIT SDK](https://github.com/garmin/fit-javascript-sdk) decodes recorded FIT activities locally under its FIT Protocol License.
+- [GeoNames](https://www.geonames.org/) supplies the local city catalog under CC BY 4.0. [Data derivation and limitations](docs/city-data.md).
+- [JSTS](https://github.com/bjornharrtell/jsts) nodes route intersections and extracts enclosed faces.
 - [H3](https://h3geo.org/docs/) supplies the spatial grid.
 - [CARTO basemaps](https://docs.carto.com/faqs/carto-basemaps) use OpenStreetMap data. Attribution stays visible. The prototype uses the documented vector styles; review provider access and API-key requirements before broader distribution.
 - [Phosphor Icons](https://phosphoricons.com/) supplies interface icons and the app's running symbol.

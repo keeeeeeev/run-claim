@@ -2,7 +2,7 @@
 
 ## Application boundary
 
-A React/TypeScript application runs in the browser, built with Vite. MapLibre renders the online vector basemap and local GeoJSON layers. H3 indexes the grid; Turf supplies polygon area and candidate polygon decomposition. IndexedDB stores personal activities through `idb`.
+A React/TypeScript application runs in the browser, built with Vite. MapLibre renders the online vector basemap and local GeoJSON layers. H3 indexes the grid; JSTS extracts planar faces; Turf supplies polygon area and candidate polygon decomposition. IndexedDB stores personal activities through `idb`.
 
 No application server, activity API, login, or automatic third-party integration is present. An optional Sites worker serves the static bundle only.
 
@@ -13,6 +13,8 @@ No application server, activity API, login, or automatic third-party integration
 - `src/importer.ts`: GPX/TCX XML parsing, FIT SDK decoding, metadata, normalization, and activity identity.
 - `src/batch-import.ts`: combined-size validation, sequential processing/progress, isolated errors and duplicate review.
 - `src/engine.ts`: segmentation, distance, sampling, loop recognition, cell unions, and geometry conversion.
+- `src/planar-areas.ts`: route intersection noding, repeated-edge union and bounded face extraction.
+- `src/cities.ts` and `src/CityField.tsx`: local city suggestions, city grouping/defaults and editable labels.
 - `src/storage.ts`: IndexedDB, backup validation, reconstruction, and merge writes.
 - `src/i18n.ts`: complete English/Chinese message dictionaries and browser language matching.
 - `src/samples.ts`: public-path example activity fixtures. Their statistics are calculated by the same engine.
@@ -25,24 +27,26 @@ No application server, activity API, login, or automatic third-party integration
 | `fingerprint`           | Normalized geometry/time identity                                |
 | `name`, `date`          | User-visible metadata                                            |
 | `source`                | `gpx`, `fit`, `tcx` or transient `sample`                        |
-| `activityType`          | `running` in v0.2                                                |
+| `activityType`          | `running` in v0.3                                                |
 | `tracks`                | Separate arrays of WGS84 points and optional original timestamps |
 | `distanceKm`            | Calculated distance along retained segments                      |
 | `visited`, `influenced` | Disjoint H3 cell ID sets                                         |
-| `loops`                 | Number of detected traversals, not unique territories            |
+| `loops`                 | Diagnostic loop/face count, not a territory score                |
 | `warnings`              | Data-quality and geometry messages                               |
 | `createdAt`             | Local import timestamp                                           |
-| `rulesVersion`          | `0.2`                                                            |
+| `rulesVersion`          | `0.3`                                                            |
 
 The aggregate is derived from activity cell sets and is not stored as a second source of truth. Deleting an activity immediately changes derived coverage. A restore recalculates all geometry and fingerprints rather than trusting cell IDs or metrics in uploaded JSON.
 
+City metadata stores a stable catalog/custom ID and bilingual display names. The initial default is the most recent run’s city (run date, then track time), with a remembered manual selection and an All cities option. A newly saved import opens its newest run’s city. See [city data](city-data.md) for attribution and inference limits.
+
 ## Persistence and backup
 
-Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. Theme/language use small localStorage values and remain usable if preference persistence fails.
+Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. Theme/language/city selection use small localStorage values and remain usable if preference persistence fails.
 
 A JSON backup has `format: "run-claim"`, `version: 1`, an export timestamp, and an activity array. Restore is limited to 50 MB and 1,000,000 points in total, without an activity-count cap. Valid records are shown for confirmation and merged in one database transaction. Exact identities are skipped.
 
-Existing v0.1 records have derived geometry refreshed on load, preserving IDs, metadata and fingerprints.
+Existing v0.1/v0.2 records have derived geometry refreshed on load, preserving IDs, metadata and fingerprints. Missing cities are inferred locally; corrected cities survive backup and restore.
 
 The first version is intended for one active app tab. Simultaneous imports in multiple tabs, database migrations across future rule versions, and large-history indexing need further work.
 

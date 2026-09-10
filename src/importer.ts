@@ -1,3 +1,4 @@
+import { inferCity } from "./cities";
 import { analyze, cleanTracks, meters, TrackError } from "./engine";
 import type { Activity, Track, Point } from "./types";
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -66,12 +67,14 @@ async function activity(
     activityType: "running",
     tracks,
     createdAt: new Date().toISOString(),
-    rulesVersion: "0.2",
+    rulesVersion: "0.3",
+    city: inferCity(tracks),
     warnings: [
       ...new Set([
         ...warnings,
         ...metrics.warnings,
         ...(!date ? ["noDate"] : []),
+        ...(tracks.length > 1 ? ["recordingBreaks"] : []),
       ]),
     ],
   };

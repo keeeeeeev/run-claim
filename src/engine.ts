@@ -5,6 +5,7 @@ import {
   cellArea,
   UNITS,
 } from "h3-js";
+import { enclosedFaces } from "./planar-areas";
 import area from "@turf/area";
 import { polygon } from "@turf/helpers";
 import unkinkPolygon from "@turf/unkink-polygon";
@@ -112,6 +113,44 @@ export function analyze(tracks: Track[]): Analysis {
     influenced = new Set<string>(),
     warnings = new Set<string>();
   for (const raw of tracks) {
+    const loopsBefore = loops;
+    let faceCount = 0;
+    try {
+      for (const geometry of enclosedFaces(raw)) {
+        const size = area(polygon(geometry.coordinates));
+        if (size < RULES.minAreaM2) continue;
+        if (size > RULES.maxAreaM2) {
+          warnings.add("largeLoop");
+          continue;
+        }
+        const boundary = geometry.coordinates[0].map(([lon, lat]) => ({
+          lon,
+          lat,
+        }));
+        const perimeter = boundary.reduce(
+          (sum, p, i) => sum + (i ? meters(boundary[i - 1], p) : 0),
+          0,
+        );
+        if (perimeter < RULES.minLoopM) continue;
+        const cells = polygonToCells(
+          geometry.coordinates,
+          RULES.resolution,
+          true,
+        );
+        if (
+          influenced.size + cells.filter((c) => !influenced.has(c)).length >
+          RULES.maxCells
+        ) {
+          warnings.add("largeLoop");
+          continue;
+        }
+        cells.forEach((c) => influenced.add(c));
+        faceCount++;
+      }
+    } catch {
+      warnings.add("complexLoop");
+    }
+
     const points = sample(raw),
       lengths = [0];
     const bins = new Map<string, number[]>();
@@ -224,6 +263,7 @@ export function analyze(tracks: Track[]): Analysis {
       bucket.push(i);
       bins.set(key, bucket);
     }
+    loops = Math.max(loops, loopsBefore + faceCount);
   }
   visited.forEach((c) => influenced.delete(c));
   return {

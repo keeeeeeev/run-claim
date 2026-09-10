@@ -1,6 +1,7 @@
 import { openDB } from "idb";
 import type { Activity, Track } from "./types";
 import { analyze, cleanTracks, TrackError } from "./engine";
+import { inferCity } from "./cities";
 import { fingerprint } from "./importer";
 const database = () =>
   openDB("run-claim", 1, {
@@ -11,19 +12,21 @@ const database = () =>
 export async function loadActivities(): Promise<Activity[]> {
   const records: Activity[] = await (await database()).getAll("activities");
   const updated = records
-    .filter((a) => a.rulesVersion === "0.1")
+    .filter((a) => a.rulesVersion !== "0.3" || !a.city)
     .map((a) => {
       const metrics = analyze(a.tracks);
       return {
         ...a,
         ...metrics,
-        rulesVersion: "0.2" as const,
+        city: a.city ?? inferCity(a.tracks),
+        rulesVersion: "0.3" as const,
         warnings: [
           ...new Set([
             ...a.warnings.filter(
               (w) => w !== "complexLoop" && w !== "largeLoop",
             ),
             ...metrics.warnings,
+            ...(a.tracks.length > 1 ? ["recordingBreaks"] : []),
           ]),
         ],
       };
@@ -113,14 +116,26 @@ export async function readBackup(text: string): Promise<Activity[]> {
       name: value.name.slice(0, 100),
       date: value.date,
       source: value.source,
+      city:
+        value.city &&
+        typeof value.city.id === "string" &&
+        typeof value.city.name === "string" &&
+        typeof value.city.nameEn === "string"
+          ? {
+              id: value.city.id.slice(0, 100),
+              name: value.city.name.slice(0, 80),
+              nameEn: value.city.nameEn.slice(0, 80),
+            }
+          : inferCity(tracks),
       activityType: "running",
       tracks,
       createdAt: new Date().toISOString(),
-      rulesVersion: "0.2" as const,
+      rulesVersion: "0.3" as const,
       warnings: [
         ...new Set([
           ...warnings,
           ...metrics.warnings,
+          ...(tracks.length > 1 ? ["recordingBreaks"] : []),
           ...(!firstTime ? ["noDate"] : []),
         ]),
       ],

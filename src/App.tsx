@@ -24,7 +24,7 @@ import {
   Plus,
   FloppyDisk,
 } from "@phosphor-icons/react";
-import type { Activity, Locale, Theme } from "./types";
+import type { Activity, City, Locale, Theme } from "./types";
 import { copy, detectLocale, type MessageKey } from "./i18n";
 import { samples } from "./samples";
 import { areaKm2, union, TrackError } from "./engine";
@@ -42,6 +42,14 @@ import {
   prepareBatch,
   type ImportEntry,
 } from "./batch-import";
+import { CityField } from "./CityField";
+import {
+  activityCity,
+  cityChoices,
+  cityName,
+  defaultCity,
+  newestRunFirst,
+} from "./cities";
 import { MapView } from "./MapView";
 
 function preference(key: string, fallback: string) {
@@ -161,21 +169,47 @@ export function App() {
     [importError, setImportError] = useState<string | null>(null),
     [dragging, setDragging] = useState(false),
     [all, setAll] = useState(false);
+  const [cityPreference, setCityPreference] = useState(() =>
+    preference("rc-city", "latest"),
+  );
+  const [sampleCityPreference, setSampleCityPreference] = useState("latest");
+  const [cityEdit, setCityEdit] = useState<City | null>(null);
+  const [cityError, setCityError] = useState(false);
   const [batchEntries, setBatchEntries] = useState<ImportEntry[]>([]);
   const [importProgress, setImportProgress] = useState({ done: 0, total: 0 });
   const fileInput = useRef<HTMLInputElement>(null),
     backupInput = useRef<HTMLInputElement>(null);
   const t = (key: MessageKey | string) => copy(locale, key);
-  const sorted = useMemo(
-    () =>
-      [...records].sort(
-        (a, b) =>
-          b.date.localeCompare(a.date) ||
-          b.createdAt.localeCompare(a.createdAt),
-      ),
-    [records],
+  const sorted = useMemo(() => [...records].sort(newestRunFirst), [records]);
+  const source = demo && page === "map" ? samples : sorted;
+  const cityOptions = useMemo(() => cityChoices(source), [source]);
+  const selectedCity = defaultCity(
+    source,
+    demo && page === "map" ? sampleCityPreference : cityPreference,
   );
-  const active = demo ? samples : sorted;
+  const active = useMemo(
+    () =>
+      source.filter(
+        (a) => selectedCity === "all" || activityCity(a).id === selectedCity,
+      ),
+    [source, selectedCity],
+  );
+  const historyRecords = page === "history" ? active : sorted;
+  function selectCity(value: string) {
+    if (demo && page === "map") setSampleCityPreference(value);
+    else {
+      setCityPreference(value);
+      storePreference("rc-city", value);
+    }
+    setSelectedId("");
+    setAll(true);
+  }
+  function showSavedCity(activities: Activity[]) {
+    const city = defaultCity(activities, "latest");
+    setCityPreference(city);
+    storePreference("rc-city", city);
+  }
+
   const selected =
     preview ?? active.find((a) => a.id === selectedId) ?? active[0];
   const allCells = useMemo(() => union(active), [active]),
@@ -220,9 +254,7 @@ export function App() {
         setRecords(data);
         if (data.length) {
           setDemo(false);
-          setSelectedId(
-            [...data].sort((a, b) => b.date.localeCompare(a.date))[0].id,
-          );
+          setSelectedId([...data].sort(newestRunFirst)[0].id);
         }
         setLoaded(true);
       })
@@ -316,6 +348,7 @@ export function App() {
       await saveBatch(activities);
       setRecords((old) => [...old, ...activities]);
       setDemo(false);
+      showSavedCity(activities);
       setPreview(null);
       setSelectedId(activities[0].id);
       setAll(true);
@@ -360,6 +393,7 @@ export function App() {
       await saveActivity(activity);
       setRecords((old) => [...old, activity]);
       setDemo(false);
+      showSavedCity([activity]);
       setSelectedId(activity.id);
       setPreview(null);
       setToast({ key: "saved" });
@@ -426,12 +460,32 @@ export function App() {
       await saveBatch(backupPreview);
       setRecords((old) => [...old, ...backupPreview]);
       setDemo(false);
+      if (backupPreview.length) showSavedCity(backupPreview);
       setSelectedId(backupPreview[0]?.id ?? "");
       setModal(null);
       setBackupPreview(null);
       setToast({ key: "restored" });
     } catch {
       setToast({ key: "storageError", error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function saveCityEdit() {
+    if (!selected || !cityEdit || busy) return;
+    setBusy(true);
+    setCityError(false);
+    try {
+      const updated = { ...selected, city: cityEdit };
+      await saveActivity(updated);
+      setRecords((old) => old.map((a) => (a.id === updated.id ? updated : a)));
+      showSavedCity([updated]);
+      setSelectedId(updated.id);
+      setCityEdit(null);
+      setModal(null);
+      setToast({ key: "citySaved" });
+    } catch {
+      setCityError(true);
     } finally {
       setBusy(false);
     }
@@ -564,6 +618,27 @@ export function App() {
             </div>
           </div>
         </section>
+        {!preview && (
+          <div className="city-toolbar">
+            <label>
+              {t("city")}
+              <select
+                aria-label={t("city")}
+                value={selectedCity}
+                disabled={!cityOptions.length || busy}
+                onChange={(e) => selectCity(e.target.value)}
+              >
+                <option value="all">{t("allCities")}</option>
+                {cityOptions.map(({ city, count }) => (
+                  <option value={city.id} key={city.id}>
+                    {cityName(city, locale)} · {count}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span>{t("cityScope")}</span>
+          </div>
+        )}
         {page === "map" ? (
           <div className="map-layout">
             <aside
@@ -601,6 +676,13 @@ export function App() {
                       }
                     />
                   </label>
+                  <CityField
+                    key={locale}
+                    value={activityCity(preview)}
+                    locale={locale}
+                    onChange={(city) => setPreview({ ...preview, city })}
+                  />
+                  <p className="help-text">{t("cityHint")}</p>
                   <div className="preview-distance">
                     {number(preview.distanceKm, 2)}
                     <span>km</span>
@@ -701,7 +783,11 @@ export function App() {
                     <p className="help-text">{t("repeat")}</p>
                     <button
                       className="inline-link details-link"
-                      onClick={() => setModal("details")}
+                      onClick={() => {
+                        setCityEdit(null);
+                        setCityError(false);
+                        setModal("details");
+                      }}
                     >
                       {t(all ? "total" : "details")}
                       <ArrowRight size={19} />
@@ -740,20 +826,33 @@ export function App() {
             </aside>
             <MapView
               tracks={shownTracks}
+              breaks={(all && !preview
+                ? active
+                : selected
+                  ? [selected]
+                  : []
+              ).flatMap((a) =>
+                a.tracks
+                  .slice(1)
+                  .flatMap((track, index) => [
+                    a.tracks[index].at(-1)!,
+                    track[0],
+                  ]),
+              )}
               visited={shownCells.visited}
               influenced={shownCells.influenced}
               dark={dark}
               locale={locale}
               label={all ? t("total") : selected ? name(selected) : t("map")}
               sample={demo && !preview}
-              focusKey={`${selected?.id ?? "empty"}-${all}`}
+              focusKey={`${selectedCity}-${selected?.id ?? "empty"}-${all}`}
             />
           </div>
         ) : (
           <section className="history-section">
             <div className="history-toolbar">
               <span>
-                {number(records.length)} {t("runs")}
+                {number(historyRecords.length)} {t("runs")}
               </span>
               <div>
                 <button className="secondary" onClick={exportBackup}>
@@ -770,9 +869,9 @@ export function App() {
                 </button>
               </div>
             </div>
-            {sorted.length ? (
+            {historyRecords.length ? (
               <div className="history-list">
-                {sorted.map((activity) => (
+                {historyRecords.map((activity) => (
                   <div className="history-row" key={activity.id}>
                     <span className="history-icon">
                       <PersonSimpleRun size={25} />
@@ -789,7 +888,8 @@ export function App() {
                       <strong>{name(activity)}</strong>
                       <span>
                         {date(activity.date, true)} ·{" "}
-                        {activity.source.toUpperCase()}
+                        {activity.source.toUpperCase()} ·{" "}
+                        {cityName(activityCity(activity), locale)}
                       </span>
                     </button>
                     <span className="history-distance">
@@ -831,7 +931,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.2</span>
+            <span>v0.3</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -1009,6 +1109,21 @@ export function App() {
                         />
                       </label>
                     </div>
+                    <CityField
+                      key={locale}
+                      value={activityCity(entry.activity)}
+                      locale={locale}
+                      disabled={busy}
+                      onChange={(city) =>
+                        setBatchEntries((old) =>
+                          old.map((row, i) =>
+                            i === index
+                              ? { ...row, activity: { ...row.activity!, city } }
+                              : row,
+                          ),
+                        )
+                      }
+                    />
                     {entry.activity.warnings.map((w) => (
                       <p className="batch-warning" key={w}>
                         {t(w)}
@@ -1170,7 +1285,37 @@ export function App() {
             </div>
           </div>
           <p className="help-text">{t("areaHint")}</p>
-          <p className="help-text">{t("repeat")}</p>
+          <p className="help-text">{t("enclosureHint")}</p>
+          {!all &&
+            selected.warnings.map((w) => (
+              <p className="warning-text" key={w}>
+                {t(w)}
+              </p>
+            ))}
+          {!all && selected.source !== "sample" && (
+            <div className="city-edit">
+              <CityField
+                key={`${selected.id}-${locale}`}
+                value={activityCity(selected)}
+                locale={locale}
+                onChange={setCityEdit}
+                disabled={busy}
+              />
+              <p className="help-text">{t("cityHint")}</p>
+              {cityError && (
+                <p role="alert" className="error-message">
+                  {t("storageError")}
+                </p>
+              )}
+              <button
+                className="secondary"
+                disabled={!cityEdit || busy}
+                onClick={saveCityEdit}
+              >
+                {t("saveCity")}
+              </button>
+            </div>
+          )}
           {demo ? (
             <p className="help-text">{t("undoSample")}</p>
           ) : (

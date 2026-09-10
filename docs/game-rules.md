@@ -1,4 +1,4 @@
-# Game rules — geometry prototype 0.2
+# Game rules — geometry prototype 0.3
 
 ## Meaning of the layers
 
@@ -20,9 +20,12 @@ Visited and influenced sets are disjoint within both an activity and the persona
 - Loop interior membership uses H3 cell centers.
 - Visited cells are removed from the interior set.
 - Repeated loops are recognized separately but their cell sets are unioned.
-- A recognized loop resets the earliest eligible return point, so the same traversal is not repeatedly scored as many rings.
+- Each continuous track is noded at intersections and retraced edges are dissolved before all bounded faces are extracted. Shared boundaries remain available to adjacent loops.
+- A supplementary near-return pass allows GPS closure gaps up to 30 m; its traversal chain resets after an accepted loop.
 
-The algorithm searches spatial buckets for a return to a previous part of the same segment, then decomposes the candidate polygon where possible. This supports ordinary loops and out-and-back stems. It is a **heuristic**, not complete planar face extraction: an exact geometric crossing without nearby recorded/interpolated points, a complex figure-eight, noisy hairpins, or nearly collinear GPS drift may need further work. A return tolerance may close a final gap of up to 30 m; the user must be able to inspect the preview.
+JSTS UnaryUnionOp and Polygonizer extract exact planar faces from the complete continuous track. A spatial-bucket near-return heuristic supplements this for imperfect GPS closure, with Turf decomposing candidate rings. No face is assembled across separate track segments or activities. Tiny, oversized or numerically invalid faces remain excluded. Noisy hairpins and nearly collinear GPS drift still need real-world validation; a visible shape in a screenshot alone does not establish a continuous recorded boundary.
+
+The user-facing rule is: **areas enclosed during one continuous run receive a lighter fill**. Orange rings mark recording breaks. The route footprint can remain visible even when an interior cannot be filled. Existing saved activities are recalculated with these rules on load.
 
 ## Data quality limits
 
@@ -54,8 +57,8 @@ The long-term design separates historical personal footprints from temporary com
 - Route, area, and place assets may coexist; running, cycling, and hiking should not compete in one unadjusted scoring pool.
 - Personal activity can later project to small-team or shoe-brand layers without duplicating the underlying run.
 
-There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.2. Those are unresolved design decisions rather than implied shipped features.
+There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.3. Those are unresolved design decisions rather than implied shipped features.
 
-## User-facing terminology in v0.2
+## User-facing terminology in v0.3
 
 The main UI shows Distance and Area explored. The Running route toggle controls the route and its footprint together; Enclosed area controls the loop fill. Explored area uses the unique union of both sets, expressed in square kilometers. H3 cells stay internal. Exact repeated vertices are decomposed before polygonization so a shared connector does not hide an outer loop or create area from a retraced edge.

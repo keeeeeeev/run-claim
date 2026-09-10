@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0] — 2026-09-10
+
+### Added
+
+- City filtering across the map, activity list and statistics. Start in the latest run’s city, remember manual choices, and offer All cities.
+- Offline GeoNames city suggestions and editable city labels during import and in saved activity details, preserved in backups.
+- Orange recording-break markers and clearer explanations of enclosed-area fill.
+
+### Fixed
+
+- Adjacent loops sharing a boundary could lose one interior after a smaller loop consumed part of the traversal chain. Extract all bounded faces from each complete continuous track before the near-return pass.
+- Recalculate older saved activities with v0.3 geometry without changing IDs or import fingerprints.
+
+### Validation
+
+- 38 automated tests cover city defaults, same-day run ordering, correction/backup, shared-boundary loops in both directions, segment isolation, imports, persistence and batch limits.
+- TypeScript, production build and four Sites packaging tests pass.
+
 ## 0.2.0 — 2026-09-10
 
 ### Added
