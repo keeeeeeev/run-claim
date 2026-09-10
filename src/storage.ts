@@ -9,7 +9,28 @@ const database = () =>
     },
   });
 export async function loadActivities(): Promise<Activity[]> {
-  return (await database()).getAll("activities");
+  const records: Activity[] = await (await database()).getAll("activities");
+  const updated = records
+    .filter((a) => a.rulesVersion === "0.1")
+    .map((a) => {
+      const metrics = analyze(a.tracks);
+      return {
+        ...a,
+        ...metrics,
+        rulesVersion: "0.2" as const,
+        warnings: [
+          ...new Set([
+            ...a.warnings.filter(
+              (w) => w !== "complexLoop" && w !== "largeLoop",
+            ),
+            ...metrics.warnings,
+          ]),
+        ],
+      };
+    });
+  if (updated.length) await saveBatch(updated);
+  const replacements = new Map(updated.map((a) => [a.id, a]));
+  return records.map((a) => replacements.get(a.id) ?? a);
 }
 export async function saveActivity(activity: Activity) {
   await (await database()).put("activities", activity);
@@ -36,7 +57,7 @@ export function backupData(activities: Activity[]) {
   );
 }
 export async function readBackup(text: string): Promise<Activity[]> {
-  if (text.length > 30 * 1024 * 1024) throw new TrackError("tooLarge");
+  if (text.length > 50 * 1024 * 1024) throw new TrackError("tooLarge");
   let data;
   try {
     data = JSON.parse(text);
@@ -46,15 +67,14 @@ export async function readBackup(text: string): Promise<Activity[]> {
   if (
     data?.format !== "run-claim" ||
     data.version !== 1 ||
-    !Array.isArray(data.activities) ||
-    data.activities.length > 200
+    !Array.isArray(data.activities)
   )
     throw new TrackError("invalidBackup");
   const result: Activity[] = [];
   let totalPoints = 0;
   for (const value of data.activities) {
     if (
-      value.source !== "gpx" ||
+      !["gpx", "fit", "tcx"].includes(value.source) ||
       !Array.isArray(value.tracks) ||
       !value.tracks.every(
         (t: unknown) =>
@@ -74,7 +94,7 @@ export async function readBackup(text: string): Promise<Activity[]> {
       0,
     );
     if (
-      totalPoints > 150000 ||
+      totalPoints > 1000000 ||
       typeof value.name !== "string" ||
       typeof value.date !== "string" ||
       !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
@@ -92,11 +112,11 @@ export async function readBackup(text: string): Promise<Activity[]> {
       fingerprint: await fingerprint(tracks, firstTime ?? value.date),
       name: value.name.slice(0, 100),
       date: value.date,
-      source: "gpx",
+      source: value.source,
       activityType: "running",
       tracks,
       createdAt: new Date().toISOString(),
-      rulesVersion: "0.1",
+      rulesVersion: "0.2" as const,
       warnings: [
         ...new Set([
           ...warnings,

@@ -29,12 +29,30 @@ describe("persistent activity lifecycle", () => {
     await removeActivity(second.id);
     expect(await loadActivities()).toHaveLength(0);
   });
+  it("updates legacy geometry without changing record identity", async () => {
+    const legacy = {
+      ...samples[0],
+      id: "legacy",
+      source: "fit" as const,
+      rulesVersion: "0.1",
+      visited: [],
+      influenced: [],
+      loops: 0,
+    };
+    await saveActivity(legacy);
+    const upgraded = (await loadActivities()).find((a) => a.id === "legacy")!;
+    expect(upgraded.rulesVersion).toBe("0.2");
+    expect(upgraded.fingerprint).toBe(legacy.fingerprint);
+    expect(upgraded.influenced).toEqual(samples[0].influenced);
+    expect(upgraded.source).toBe("fit");
+    await removeActivity(legacy.id);
+  });
   it("preserves a manually dated activity identity across backup restore", async () => {
     const original = {
       ...samples[2],
       source: "gpx" as const,
       warnings: ["noDate"],
-      fingerprint: await fingerprint(samples[2].tracks, "2026-09-05"),
+      fingerprint: await fingerprint(samples[2].tracks, samples[2].date),
     };
     const [restored] = await readBackup(backupData([original]));
     expect(restored.fingerprint).toBe(original.fingerprint);

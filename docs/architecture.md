@@ -10,11 +10,12 @@ No application server, activity API, login, or automatic third-party integration
 
 - `src/App.tsx`: primary flows, view state, theme/language preferences, import preview, and history.
 - `src/MapView.tsx`: map lifecycle, online style loading, GeoJSON sources, fitting, and layer controls.
-- `src/importer.ts`: GPX XML parsing, metadata, normalization, and activity fingerprint.
+- `src/importer.ts`: GPX/TCX XML parsing, FIT SDK decoding, metadata, normalization, and activity identity.
+- `src/batch-import.ts`: combined-size validation, sequential processing/progress, isolated errors and duplicate review.
 - `src/engine.ts`: segmentation, distance, sampling, loop recognition, cell unions, and geometry conversion.
 - `src/storage.ts`: IndexedDB, backup validation, reconstruction, and merge writes.
 - `src/i18n.ts`: complete English/Chinese message dictionaries and browser language matching.
-- `src/samples.ts`: explicitly synthetic activity fixtures. Their statistics are calculated by the same engine.
+- `src/samples.ts`: public-path example activity fixtures. Their statistics are calculated by the same engine.
 
 ## Activity record
 
@@ -23,15 +24,15 @@ No application server, activity API, login, or automatic third-party integration
 | `id`                    | Local UUID                                                       |
 | `fingerprint`           | Normalized geometry/time identity                                |
 | `name`, `date`          | User-visible metadata                                            |
-| `source`                | `gpx` or transient `sample`                                      |
-| `activityType`          | `running` in v0.1                                                |
+| `source`                | `gpx`, `fit`, `tcx` or transient `sample`                        |
+| `activityType`          | `running` in v0.2                                                |
 | `tracks`                | Separate arrays of WGS84 points and optional original timestamps |
 | `distanceKm`            | Calculated distance along retained segments                      |
 | `visited`, `influenced` | Disjoint H3 cell ID sets                                         |
 | `loops`                 | Number of detected traversals, not unique territories            |
 | `warnings`              | Data-quality and geometry messages                               |
 | `createdAt`             | Local import timestamp                                           |
-| `rulesVersion`          | `0.1`                                                            |
+| `rulesVersion`          | `0.2`                                                            |
 
 The aggregate is derived from activity cell sets and is not stored as a second source of truth. Deleting an activity immediately changes derived coverage. A restore recalculates all geometry and fingerprints rather than trusting cell IDs or metrics in uploaded JSON.
 
@@ -39,7 +40,9 @@ The aggregate is derived from activity cell sets and is not stored as a second s
 
 Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. Theme/language use small localStorage values and remain usable if preference persistence fails.
 
-A JSON backup has `format: "run-claim"`, `version: 1`, an export timestamp, and an activity array. Restore is limited to 30 MB, 200 activities, and 150,000 points in total. Valid records are shown for confirmation and merged in one database transaction. Exact identities are skipped.
+A JSON backup has `format: "run-claim"`, `version: 1`, an export timestamp, and an activity array. Restore is limited to 50 MB and 1,000,000 points in total, without an activity-count cap. Valid records are shown for confirmation and merged in one database transaction. Exact identities are skipped.
+
+Existing v0.1 records have derived geometry refreshed on load, preserving IDs, metadata and fingerprints.
 
 The first version is intended for one active app tab. Simultaneous imports in multiple tabs, database migrations across future rule versions, and large-history indexing need further work.
 
@@ -53,6 +56,6 @@ All stored points and game calculations stay in WGS84. MapLibre's basemap uses c
 
 ## Security and scope
 
-XML external entities and doctypes are rejected. Imported text is rendered by React rather than injected as HTML. File sizes, point counts, activity counts, and geometry bounds are checked. These are prototype guardrails, not a competitive anti-cheat or a complete untrusted-geospatial-processing sandbox.
+XML external entities and doctypes are rejected. Imported text is rendered by React rather than injected as HTML. Combined batch sizes, point counts, and geometry bounds are checked. These are prototype guardrails, not a competitive anti-cheat or a complete untrusted-geospatial-processing sandbox.
 
 Browser clearing, storage eviction, or use of another origin can make local records unavailable. Backup export is the recovery path. Production hosting needs provider access review, device testing, and a decision about future private location storage before multiplayer is introduced.

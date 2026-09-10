@@ -37,7 +37,6 @@ export function MapView(props: Props) {
     [retry, setRetry] = useState(0);
   const [layers, setLayers] = useState({
     route: true,
-    visited: true,
     influence: true,
   });
   const t = (k: string) => copy(props.locale, k);
@@ -260,7 +259,15 @@ export function MapView(props: Props) {
         stylePending = false;
         clearTimeout(timer);
       });
-    const resize = new ResizeObserver(() => m.resize());
+    let previousWidth = container.current.clientWidth;
+    const resize = new ResizeObserver(() => {
+      m.resize();
+      const width = container.current?.clientWidth ?? previousWidth;
+      if (width !== previousWidth) {
+        previousWidth = width;
+        fit(false);
+      }
+    });
     resize.observe(container.current);
     return () => {
       cancelled = true;
@@ -281,8 +288,13 @@ export function MapView(props: Props) {
     const m = map.current;
     if (!ready || !m) return;
     for (const [kind, ids] of Object.entries({
-      route: ["route-halo", "route-line", "route-start"],
-      visited: ["visited-fill", "visited-border"],
+      route: [
+        "route-halo",
+        "route-line",
+        "route-start",
+        "visited-fill",
+        "visited-border",
+      ],
       influence: ["influence-fill", "influence-border"],
     })) {
       for (const id of ids)
@@ -311,7 +323,7 @@ export function MapView(props: Props) {
             {(
               [
                 ["route", "line", Path],
-                ["visited", "visitedLayer", Hexagon],
+
                 ["influence", "influenceLayer", Hexagon],
               ] as const
             ).map(([key, label, Icon]) => (

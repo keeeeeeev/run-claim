@@ -1,0 +1,16 @@
+# Olympic Forest Park example route
+
+The lead example follows public path geometry around Beijing Olympic Forest Park's South and North Parks, linked through the ecological corridor. The route is approximately 10.76 km in the app. It illustrates the familiar two-park loop, with a South Park loop and an out-and-back example alongside it.
+
+This is an example assembled from mapped paths, **not a recorded personal run, surveyed course, or navigation instruction**. Dates and timestamps are fictional. Actual routes, distances, access and GPS recordings can differ.
+
+## Sources and attribution
+
+- [Beijing tourism: Olympic Forest Park running routes](https://mp.visitbeijing.com.cn/a1/48AKetvfWqa) describes the South Park and combined park running circuits.
+- Route coordinates: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
+- Public paths retrieved through Overpass on 2026-09-10, bounding box `(40.006, 116.365, 40.032, 116.400)` in south/west/north/east order. Running paths and connecting pedestrian/service paths were followed through the park network.
+- Derived coordinates are provided in `src/data/olympic-forest.json`. That data and the derived example tracks retain ODbL attribution; no license for the application code is implied.
+
+`public/samples/forest-loop.gpx`, `.tcx`, and `.fit` contain the same public example with artificial running timestamps. Reproduce those fixtures with `node scripts/generate-samples.mjs`. The FIT fixture is encoded using Garmin's official SDK. No personal activity exports are committed.
+
+OSM way IDs used: 93467809, 119980751, 119980755, 119980763, 120416878, 121163402, 121163403, 173491949, 173491953, 173491961, 355471680, 355471681, 495842059, 849487523, 849487524, 1350824882, 1350824884, 1389838319, 1389838322, 1389838323, 1447073755, 1466361069.

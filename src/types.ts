@@ -15,9 +15,9 @@ export type Activity = Analysis & {
   name: string;
   nameEn?: string;
   date: string;
-  source: "gpx" | "sample";
+  source: "gpx" | "fit" | "tcx" | "sample";
   activityType: "running";
   tracks: Track[];
   createdAt: string;
-  rulesVersion: "0.1";
+  rulesVersion: "0.1" | "0.2";
 };

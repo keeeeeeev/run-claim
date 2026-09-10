@@ -1,4 +1,22 @@
-# Design QA — v0.1.0
+# Design QA — v0.2.0
+
+Final result: passed for the reviewed desktop and mobile UI.
+
+## v0.2 verification — 2026-09-10
+
+- User-directed changes: English GitHub screenshots; public Olympic Forest Park South and North route; everyday route/area labels; GPX/FIT/TCX support; unlimited file-count batches with a combined 50 MB limit. These intentionally supersede the reference image's labels, example geometry and illustrative cell counts.
+- Compared the selected light and dark references alongside the new 1440 × 1024 implementation in `artifacts/qa/v02-compare-light.png` and `v02-compare-dark.png`. The original references were normalized from 1487 × 1058 to 1440 × 1024. Both sides show the first sample and no dialog; implementation copy is intentionally English.
+- Preserved the list-left/map-right composition, header and footer alignment, selected row, typography hierarchy and light/dark tokens. Full route names fit the desktop list. The real two-park outline and calculated 10.76 km / 2.65 km² replace illustrative map content. No remaining actionable P0/P1/P2 visual findings in these comparisons.
+- English screenshots: `docs/design/preview-light.jpg` and `preview-dark.jpg`. These were captured from the working UI, not generated mockups.
+- Mobile 390 × 844 checked in both themes. Document and scroll widths both equal 390. Fixed route fitting when layout width changes; the complete two-park loop fits after a desktop/mobile transition. Evidence: `artifacts/qa/v02-mobile-light.jpg`, `v02-mobile-dark.jpg`.
+- Mixed browser batch: FIT + duplicate GPX + a different-day TCX + broken TCX produced 2 ready / 1 duplicate / 1 unreadable. Saved the two valid records together, edited the FIT name, and verified both format labels and records after reload. Existing records remained intact.
+- Mobile batch with an undated GPX and broken TCX displayed per-file warnings. Attempting to save without a date kept the dialog open and showed the required-date error inside the dialog. Cancelling made no persistence change. Evidence: `artifacts/qa/v02-mobile-batch.jpg`.
+- `npm test`: 31 tests passed. Includes actual Garmin Encoder FIT bytes and CRC damage, TCX laps, pause boundaries, all-format backup reconstruction, 251 selected files, exact 50 MiB boundary and oversized-batch rejection before parsing, duplicate handling, undated records and legacy-geometry migration.
+- TypeScript/production build and the four Sites packaging tests passed. FIT is loaded separately; Vite still reports a large main map bundle, an existing performance limitation.
+- Production preview at `http://localhost:4188/` was updated from its previous cached release by leaving and reopening the origin after the new worker installed. The Chinese v0.2 interface and a binary FIT map preview were verified there.
+- One aborted basemap request was logged during rapid language/theme changes in development; the final maps rendered. Physical phone installation, offline recovery, real watch exports and native backup download completion remain pilot checks described below. No personal activity files were used.
+
+## Archived v0.1 verification
 
 Final result: passed
 

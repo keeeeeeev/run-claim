@@ -28,7 +28,7 @@ import type { Activity, Locale, Theme } from "./types";
 import { copy, detectLocale, type MessageKey } from "./i18n";
 import { samples } from "./samples";
 import { areaKm2, union, TrackError } from "./engine";
-import { parseGPX, MAX_FILE_BYTES, fingerprint } from "./importer";
+import { MAX_FILE_BYTES, fingerprint, sameActivity } from "./importer";
 import {
   backupData,
   loadActivities,
@@ -37,6 +37,11 @@ import {
   readBackup,
   saveBatch,
 } from "./storage";
+import {
+  readActivityBatch,
+  prepareBatch,
+  type ImportEntry,
+} from "./batch-import";
 import { MapView } from "./MapView";
 
 function preference(key: string, fallback: string) {
@@ -82,7 +87,10 @@ function Dialog({
     <dialog
       className={wide ? "dialog wide" : "dialog"}
       ref={ref}
-      onCancel={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           const r = e.currentTarget.getBoundingClientRect();
@@ -143,6 +151,7 @@ export function App() {
     | "details"
     | "install"
     | "restore"
+    | "batch"
     | null
   >(null);
   const [preview, setPreview] = useState<Activity | null>(null),
@@ -152,6 +161,8 @@ export function App() {
     [importError, setImportError] = useState<string | null>(null),
     [dragging, setDragging] = useState(false),
     [all, setAll] = useState(false);
+  const [batchEntries, setBatchEntries] = useState<ImportEntry[]>([]);
+  const [importProgress, setImportProgress] = useState({ done: 0, total: 0 });
   const fileInput = useRef<HTMLInputElement>(null),
     backupInput = useRef<HTMLInputElement>(null);
   const t = (key: MessageKey | string) => copy(locale, key);
@@ -171,6 +182,15 @@ export function App() {
     personalCells = useMemo(() => union(records), [records]);
   const shownCells =
     all && !preview ? allCells : (selected ?? { visited: [], influenced: [] });
+  const exploredArea = (cells: { visited: string[]; influenced: string[] }) =>
+    areaKm2([...new Set([...cells.visited, ...cells.influenced])]);
+  const shownDistance =
+    all && !preview
+      ? active.reduce((sum, a) => sum + a.distanceKm, 0)
+      : (selected?.distanceKm ?? 0);
+  const newArea = preview
+    ? exploredArea(union([...records, preview])) - exploredArea(personalCells)
+    : 0;
   const shownTracks = useMemo(
     () =>
       all && !preview
@@ -254,33 +274,59 @@ export function App() {
     setImportError(null);
     setModal("upload");
   }
-  async function importFile(file?: File) {
-    if (!file) return;
+  async function importFiles(files: File[]) {
+    if (!files.length || busy) return;
     setImportError(null);
-    if (!file.name.toLowerCase().endsWith(".gpx")) {
-      setImportError("fileType");
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      setImportError("tooLarge");
-      return;
-    }
     setBusy(true);
+    setImportProgress({ done: 0, total: files.length });
     try {
-      const activity = await parseGPX(await file.text(), file.name);
-      if (records.some((a) => a.fingerprint === activity.fingerprint)) {
-        setImportError("duplicate");
-        return;
+      const entries = await readActivityBatch(files, records, (done) =>
+        setImportProgress({ done, total: files.length }),
+      );
+      if (entries.length === 1) {
+        if (entries[0].error) {
+          setImportError(entries[0].error);
+          return;
+        }
+        setPreview(entries[0].activity!);
+        setAll(false);
+        setPage("map");
+        setModal(null);
+      } else {
+        setBatchEntries(entries);
+        setModal("batch");
       }
-      setPreview(activity);
-      setAll(false);
-      setPage("map");
-      setModal(null);
     } catch (e) {
       setImportError(e instanceof TrackError ? e.code : "genericError");
     } finally {
       setBusy(false);
       if (fileInput.current) fileInput.current.value = "";
+    }
+  }
+  async function saveImportedBatch() {
+    if (busy) return;
+    setBusy(true);
+    setImportError(null);
+    try {
+      const activities = await prepareBatch(batchEntries, records);
+      if (!activities.length) {
+        setImportError("duplicate");
+        return;
+      }
+      await saveBatch(activities);
+      setRecords((old) => [...old, ...activities]);
+      setDemo(false);
+      setPreview(null);
+      setSelectedId(activities[0].id);
+      setAll(true);
+      setPage("map");
+      setModal(null);
+      setBatchEntries([]);
+      setToast({ key: "batchSaved" });
+    } catch (error) {
+      setImportError(error instanceof TrackError ? error.code : "storageError");
+    } finally {
+      setBusy(false);
     }
   }
   async function save() {
@@ -298,7 +344,11 @@ export function App() {
       const identity = preview.warnings.includes("noDate")
         ? await fingerprint(preview.tracks, preview.date)
         : preview.fingerprint;
-      if (records.some((a) => a.fingerprint === identity)) {
+      if (
+        records.some((a) =>
+          sameActivity(a, { ...preview, fingerprint: identity }),
+        )
+      ) {
         setToast({ key: "duplicate", error: true });
         return;
       }
@@ -320,7 +370,7 @@ export function App() {
     }
   }
   async function deleteSelected() {
-    if (!selected || selected.source !== "gpx" || busy) return;
+    if (!selected || selected.source === "sample" || busy) return;
     setBusy(true);
     try {
       await removeActivity(selected.id);
@@ -349,12 +399,12 @@ export function App() {
     if (!file) return;
     setBusy(true);
     try {
-      if (file.size > 30 * 1024 * 1024) throw new TrackError("tooLarge");
+      if (file.size > MAX_FILE_BYTES) throw new TrackError("tooLarge");
       const parsed = await readBackup(await file.text()),
-        known = new Set(records.map((a) => a.fingerprint));
+        known = [...records];
       const unique = parsed.filter((a) => {
-        if (known.has(a.fingerprint)) return false;
-        known.add(a.fingerprint);
+        if (known.some((other) => sameActivity(a, other))) return false;
+        known.push(a);
         return true;
       });
       setBackupPreview(unique);
@@ -492,7 +542,7 @@ export function App() {
                 {preview
                   ? preview.date || t("noDate")
                   : demo && page === "map"
-                    ? "2026.09.09"
+                    ? "2026.09.10"
                     : new Intl.DateTimeFormat(
                         locale === "zh" ? "zh-CN" : "en-US",
                         { year: "numeric", month: "2-digit", day: "2-digit" },
@@ -557,46 +607,21 @@ export function App() {
                   </div>
                   <div className="impact-stat-grid">
                     <div>
-                      <span>{t("visited")}</span>
+                      <span>{t("area")}</span>
                       <strong>
-                        {number(preview.visited.length)}
-                        <small>{t("cells")}</small>
+                        {number(exploredArea(preview), 2)}
+                        <small>km²</small>
                       </strong>
                     </div>
                     <div>
-                      <span>{t("influenced")}</span>
+                      <span>{t("newArea")}</span>
                       <strong>
-                        {number(preview.influenced.length)}
-                        <small>{t("cells")}</small>
+                        +{number(Math.max(0, newArea), 2)}
+                        <small>km²</small>
                       </strong>
                     </div>
                   </div>
-                  <div className="delta-list">
-                    <span>
-                      {t("newVisited")}
-                      <strong>
-                        +
-                        {number(
-                          preview.visited.filter(
-                            (c) => !personalCells.visited.includes(c),
-                          ).length,
-                        )}
-                      </strong>
-                    </span>
-                    <span>
-                      {t("newInfluence")}
-                      <strong>
-                        +
-                        {number(
-                          preview.influenced.filter(
-                            (c) =>
-                              !personalCells.influenced.includes(c) &&
-                              !personalCells.visited.includes(c),
-                          ).length,
-                        )}
-                      </strong>
-                    </span>
-                  </div>
+                  <p className="help-text">{t("areaHint")}</p>
                   {!preview.loops && <p className="help-text">{t("noLoop")}</p>}
                   {preview.warnings
                     .filter((w) => w !== "noDate" || !preview.date)
@@ -659,17 +684,17 @@ export function App() {
                     <h2>{t(all ? "total" : "impact")}</h2>
                     <div className="impact-stat-grid">
                       <div>
-                        <span>{t("visited")}</span>
+                        <span>{t("distance")}</span>
                         <strong>
-                          {number(shownCells.visited.length)}
-                          <small>{t("cells")}</small>
+                          {number(shownDistance, 2)}
+                          <small>km</small>
                         </strong>
                       </div>
                       <div>
-                        <span>{t("influenced")}</span>
+                        <span>{t("area")}</span>
                         <strong>
-                          {number(shownCells.influenced.length)}
-                          <small>{t("cells")}</small>
+                          {number(exploredArea(shownCells), 2)}
+                          <small>km²</small>
                         </strong>
                       </div>
                     </div>
@@ -762,7 +787,10 @@ export function App() {
                       }}
                     >
                       <strong>{name(activity)}</strong>
-                      <span>{date(activity.date, true)} · GPX</span>
+                      <span>
+                        {date(activity.date, true)} ·{" "}
+                        {activity.source.toUpperCase()}
+                      </span>
                     </button>
                     <span className="history-distance">
                       {number(activity.distanceKm, 2)}
@@ -803,7 +831,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.1</span>
+            <span>v0.2</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -843,9 +871,10 @@ export function App() {
       <input
         ref={fileInput}
         type="file"
-        accept=".gpx,application/gpx+xml"
+        multiple
+        accept=".gpx,.fit,.tcx,application/gpx+xml,application/xml,application/octet-stream"
         hidden
-        onChange={(e) => importFile(e.target.files?.[0])}
+        onChange={(e) => importFiles(Array.from(e.target.files ?? []))}
       />
       <input
         ref={backupInput}
@@ -869,7 +898,7 @@ export function App() {
             onDrop={(e) => {
               e.preventDefault();
               setDragging(false);
-              if (!busy) importFile(e.dataTransfer.files[0]);
+              if (!busy) importFiles(Array.from(e.dataTransfer.files));
             }}
           >
             <span className="upload-icon">
@@ -879,7 +908,11 @@ export function App() {
                 <FileArrowUp size={38} weight="duotone" />
               )}
             </span>
-            <strong>{busy ? t("processing") : t("drop")}</strong>
+            <strong>
+              {busy
+                ? `${t("processing")} ${importProgress.done} / ${importProgress.total}`
+                : t("drop")}
+            </strong>
             <span>{t("uploadHint")}</span>
             <span className="choose-file">
               {t("pick")}
@@ -901,6 +934,117 @@ export function App() {
             <button className="inline-link" onClick={sampleGPX}>
               {t("downloadSample")}
               <DownloadSimple size={17} />
+            </button>
+          </div>
+        </Dialog>
+      )}
+      {modal === "batch" && (
+        <Dialog title={t("batchReview")} onClose={closeModal} wide>
+          <p className="dialog-intro">{t("batchHint")}</p>
+          <p className="batch-summary" role="status">
+            {t("ready")}: {batchEntries.filter((e) => e.activity).length} ·{" "}
+            {t("duplicates")}:{" "}
+            {batchEntries.filter((e) => e.error === "duplicate").length} ·{" "}
+            {t("failed")}:{" "}
+            {
+              batchEntries.filter((e) => e.error && e.error !== "duplicate")
+                .length
+            }
+          </p>
+          <div className="batch-list">
+            {batchEntries.map((entry, index) => (
+              <div className="batch-row" key={index}>
+                <strong className="batch-filename">{entry.filename}</strong>
+                {entry.activity ? (
+                  <>
+                    <span className="batch-meta">
+                      {entry.activity.source.toUpperCase()} ·{" "}
+                      {number(entry.activity.distanceKm, 2)} km
+                    </span>
+                    <div className="batch-fields">
+                      <label>
+                        {t("runName")}
+                        <input
+                          disabled={busy}
+                          maxLength={100}
+                          value={entry.activity.name}
+                          onChange={(e) =>
+                            setBatchEntries((old) =>
+                              old.map((row, i) =>
+                                i === index
+                                  ? {
+                                      ...row,
+                                      activity: {
+                                        ...row.activity!,
+                                        name: e.target.value,
+                                      },
+                                    }
+                                  : row,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                      <label>
+                        {t("runDate")}
+                        <input
+                          disabled={busy}
+                          type="date"
+                          value={entry.activity.date}
+                          onChange={(e) =>
+                            setBatchEntries((old) =>
+                              old.map((row, i) =>
+                                i === index
+                                  ? {
+                                      ...row,
+                                      activity: {
+                                        ...row.activity!,
+                                        date: e.target.value,
+                                      },
+                                    }
+                                  : row,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+                    {entry.activity.warnings.map((w) => (
+                      <p className="batch-warning" key={w}>
+                        {t(w)}
+                      </p>
+                    ))}
+                  </>
+                ) : (
+                  <p
+                    className={
+                      entry.error === "duplicate"
+                        ? "batch-meta"
+                        : "error-message"
+                    }
+                  >
+                    {t(entry.error!)}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+          {importError && (
+            <p className="error-message" role="alert">
+              {t(importError)}
+            </p>
+          )}
+          <div className="dialog-actions">
+            <button className="secondary" disabled={busy} onClick={closeModal}>
+              {t("cancel")}
+            </button>
+            <button
+              className="primary"
+              disabled={busy || !batchEntries.some((e) => e.activity)}
+              onClick={saveImportedBatch}
+            >
+              <FloppyDisk size={18} />
+              {busy ? t("processing") : t("saveBatch")}
             </button>
           </div>
         </Dialog>
@@ -1008,7 +1152,7 @@ export function App() {
           <p className="dialog-intro">
             {all
               ? `${active.length} ${t("runs")}`
-              : `${date(selected.date, true)} · ${selected.source === "sample" ? t("sample") : "GPX"}`}
+              : `${date(selected.date, true)} · ${selected.source === "sample" ? t("sample") : selected.source.toUpperCase()}`}
           </p>
           <div className="detail-distance">
             {number(
@@ -1021,28 +1165,11 @@ export function App() {
           </div>
           <div className="detail-rows">
             <div>
-              <span>{t("visited")}</span>
-              <strong>
-                {number(shownCells.visited.length)} {t("cells")}
-              </strong>
-            </div>
-            <div>
-              <span>{t("influenced")}</span>
-              <strong>
-                {number(shownCells.influenced.length)} {t("cells")}
-              </strong>
-            </div>
-            <div>
               <span>{t("area")}</span>
-              <strong>{number(areaKm2(shownCells.influenced), 2)} km²</strong>
+              <strong>{number(exploredArea(shownCells), 2)} km²</strong>
             </div>
-            {!all && (
-              <div>
-                <span>{t("loops")}</span>
-                <strong>{selected.loops}</strong>
-              </div>
-            )}
           </div>
+          <p className="help-text">{t("areaHint")}</p>
           <p className="help-text">{t("repeat")}</p>
           {demo ? (
             <p className="help-text">{t("undoSample")}</p>
@@ -1063,6 +1190,11 @@ export function App() {
         <Dialog title={t("deleteTitle")} onClose={closeModal}>
           <p className="dialog-intro">{t("deleteText")}</p>
           <p className="delete-name">{selected && name(selected)}</p>
+          {importError && (
+            <p className="error-message" role="alert">
+              {t(importError)}
+            </p>
+          )}
           <div className="dialog-actions">
             <button className="secondary" disabled={busy} onClick={closeModal}>
               {t("cancel")}

@@ -1,4 +1,4 @@
-# Game rules — geometry prototype 0.1
+# Game rules — geometry prototype 0.2
 
 ## Meaning of the layers
 
@@ -26,7 +26,7 @@ The algorithm searches spatial buckets for a return to a previous part of the sa
 
 ## Data quality limits
 
-- GPX files: up to 10 MB and 50,000 points.
+- GPX/FIT/TCX imports: no file-count cap, 50 MB combined per batch, 50,000 points per activity.
 - Usable distance: 30 m to 150 km.
 - Supported latitude range: −85° to +85°.
 - Explicit track segments stay separate.
@@ -54,4 +54,8 @@ The long-term design separates historical personal footprints from temporary com
 - Route, area, and place assets may coexist; running, cycling, and hiking should not compete in one unadjusted scoring pool.
 - Personal activity can later project to small-team or shoe-brand layers without duplicating the underlying run.
 
-There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.1. Those are unresolved design decisions rather than implied shipped features.
+There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.2. Those are unresolved design decisions rather than implied shipped features.
+
+## User-facing terminology in v0.2
+
+The main UI shows Distance and Area explored. The Running route toggle controls the route and its footprint together; Enclosed area controls the loop fill. Explored area uses the unique union of both sets, expressed in square kilometers. H3 cells stay internal. Exact repeated vertices are decomposed before polygonization so a shared connector does not hide an outer loop or create area from a retraced edge.

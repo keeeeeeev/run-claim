@@ -121,7 +121,8 @@ export function analyze(tracks: Track[]): Analysis {
       Math.floor(((p.lon - origin.lon) * 111195 * cos) / RULES.closureM),
       Math.floor(((p.lat - origin.lat) * 111195) / RULES.closureM),
     ];
-    let lastLoopEnd = 0;
+    let chain: number[] = [];
+    const activePoints = new Set<number>();
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
       visited.add(latLngToCell(p.lat, p.lon, RULES.resolution));
@@ -134,16 +135,50 @@ export function analyze(tracks: Track[]): Analysis {
           for (let n = near.length - 1; n >= 0; n--) {
             const j = near[n];
             if (
-              j < lastLoopEnd ||
+              !activePoints.has(j) ||
               lengths[i] - lengths[j] < RULES.minLoopM ||
               meters(points[j], p) > RULES.closureM
             )
               continue;
-            const ring = points.slice(j, i + 1).map((q) => [q.lon, q.lat]);
+            const segment = chain
+              .slice(chain.indexOf(j))
+              .map((index) => points[index]);
+            segment.push(p);
+            const perimeter = segment.reduce(
+              (sum, q, index) =>
+                sum + (index ? meters(segment[index - 1], q) : 0),
+              0,
+            );
+            if (perimeter < RULES.minLoopM) continue;
+            const ring = segment.map((q) => [q.lon, q.lat]);
             ring.push([...ring[0]]);
             let faces;
             try {
-              faces = unkinkPolygon(polygon([ring])).features;
+              // Exact retraces occur on shared park connectors. Split repeated
+              // vertices before polygonization so a retraced edge adds no area.
+              const pieces: number[][][] = [];
+              let path: number[][] = [];
+              const positions = new Map<string, number>();
+              for (const vertex of ring) {
+                const key = vertex.map((v) => v.toFixed(10)).join(",");
+                const previous = positions.get(key);
+                if (previous !== undefined) {
+                  const piece = [...path.slice(previous), vertex];
+                  if (piece.length >= 4) pieces.push(piece);
+                  path
+                    .slice(previous + 1)
+                    .forEach((v) =>
+                      positions.delete(v.map((n) => n.toFixed(10)).join(",")),
+                    );
+                  path = path.slice(0, previous + 1);
+                } else {
+                  positions.set(key, path.length);
+                  path.push(vertex);
+                }
+              }
+              faces = pieces.flatMap(
+                (piece) => unkinkPolygon(polygon([piece])).features,
+              );
             } catch {
               warnings.add("complexLoop");
               continue;
@@ -161,7 +196,11 @@ export function analyze(tracks: Track[]): Analysis {
                 RULES.resolution,
                 true,
               );
-              if (influenced.size + cells.length > RULES.maxCells) {
+              if (
+                influenced.size +
+                  cells.filter((c) => !influenced.has(c)).length >
+                RULES.maxCells
+              ) {
                 warnings.add("largeLoop");
                 continue;
               }
@@ -170,12 +209,16 @@ export function analyze(tracks: Track[]): Analysis {
             }
             if (found) {
               loops++;
-              lastLoopEnd = i;
+              const cut = chain.indexOf(j);
+              chain.slice(cut).forEach((index) => activePoints.delete(index));
+              chain = chain.slice(0, cut);
               accepted = true;
               break;
             }
           }
         }
+      chain.push(i);
+      activePoints.add(i);
       const key = `${x},${y}`;
       const bucket = bins.get(key) ?? [];
       bucket.push(i);

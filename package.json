@@ -1,6 +1,6 @@
 {
   "name": "run-claim",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "format": "prettier --write src tests/*.ts docs/*.md README.md CHANGELOG.md design-qa.md"
   },
   "dependencies": {
+    "@garmin/fitsdk": "^21.214.0",
     "@phosphor-icons/react": "^2.1.10",
     "@turf/area": "^7.4.0",
     "@turf/helpers": "^7.4.0",

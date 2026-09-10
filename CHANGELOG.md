@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2.0 — 2026-09-10
+
+### Added
+
+- GPX/FIT/TCX batch import with unlimited file count and a 50 MB combined size limit.
+- Per-file progress and review, editable names/dates, duplicate skipping, and isolated format errors. Valid runs save in one transaction.
+- FIT activity decoding, checksum validation and pause handling; TCX lap/track support.
+- Persistence, deletion and backup restoration for all three formats.
+- Public-path Beijing Olympic Forest Park South and North example route and reproducible sample files.
+- English light/dark product screenshots and route provenance.
+
+### Changed
+
+- Primary statistics now show distance and explored area; map controls use everyday running terms.
+- Connected loops and exact retraced connector paths preserve both park interiors without multiplying overlap.
+- Duplicate comparison tolerates FIT coordinate encoding precision for identical timestamped point sequences.
+- Existing v0.1 records retain their IDs and metadata while derived geometry is refreshed on load.
+- Backup restore allows 50 MB and 1,000,000 points, without an activity-count cap.
+
+### Known limits
+
+- Personal local-only prototype; no watch sync or multiplayer.
+- Each activity is limited to 50,000 points and 150 km; a FIT/TCX file must represent a single recorded run.
+- Differently resampled exports can still require manual duplicate review.
+- Real watch exports and phone installation/offline behavior still need pilot testing.
+
 ## 0.1.0 — 2026-09-09
 
 First playable personal running map for Web/PWA.

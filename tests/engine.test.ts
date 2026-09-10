@@ -18,8 +18,8 @@ describe("territory geometry", () => {
     expect(r.influenced).toHaveLength(0);
     expect(r.loops).toBe(0);
   });
-  it("detects a loop inside a stem-and-return run", () => {
-    expect(samples[0].loops).toBe(1);
+  it("detects both park loops through a shared connector", () => {
+    expect(samples[0].loops).toBeGreaterThanOrEqual(2);
     expect(samples[0].influenced.length).toBeGreaterThan(20);
   });
   it("loop and footprint sets never overlap", () => {

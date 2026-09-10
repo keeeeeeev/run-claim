@@ -2,32 +2,42 @@
 
 **Familiar routes. A map that becomes yours.**
 
-Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import a GPX file from your watch, see the cells you visited and the area influenced by a loop, and keep a local history of your runs.
+Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.1.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
+**Status:** v0.2.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
 
-![Run & Claim light theme](docs/design/preview-light.jpg)
+![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
+
+_Public Olympic Forest Park path geometry with example activity data. [Route sources and attribution](docs/sample-route.md)._
+
+<details><summary>Dark theme</summary>
+
+![Run & Claim in English — dark theme](docs/design/preview-dark.jpg)
+
+</details>
 
 ## First playable experience
 
 1. Open the map and explore the clearly labeled sample runs.
-2. Import a running GPX file, inspect its track and loop influence, and edit its name/date.
+2. Choose GPX, FIT or TCX files. A single file opens a map preview; multiple files open a review with names, dates and individual results.
 3. Save it to your personal map. Sample activities remain separate.
 4. Reopen the app, review your activity history, and export a JSON backup.
 
 The interface supports Simplified Chinese and English, selected from the browser's ordered language preferences. A manual selection takes priority. Light, dark, and system themes change both the interface and basemap. Settings persist in the current browser.
 
-## What v0.1 includes
+## What v0.2 includes
 
 - Responsive map and activity history for desktop and mobile browsers.
-- MapLibre vector basemap, pan/zoom, fit-to-track, and independent track/cell layers.
-- GPX import with preview, distance, visited cells, loop influence, and before-save deltas.
-- H3 resolution 11 cells; unique cells rather than repeated area totals.
-- Straight out-and-back routes, simple loops, and a loop with an out-and-back stem.
+- MapLibre vector basemap, pan/zoom, fit-to-track, and running-route and enclosed-area layers.
+- GPX, FIT and TCX import with distance, explored area, and editable names/dates.
+- Batch imports with no file-count cap and a 50 MB combined limit (50 × 1024 × 1024 bytes). Mixed formats are accepted. Duplicates and unreadable files are skipped; valid runs can be saved together.
+- Per-activity processing limits: 50,000 GPS points and 150 km. FIT/TCX files must contain one recorded running activity.
+- Explored area counts overlapping places once; H3 resolution 11 is an internal implementation detail.
+- Out-and-back routes, simple loops, repeated loops, and connected park loops with a shared return path.
 - Segment/gap handling, malformed-file rejection, and duplicate detection.
 - IndexedDB persistence, record deletion/recalculation, and backup export/merge restore.
 - Installable PWA metadata, app icons, and cached application shell in production.
-- Synthetic sample runs, isolated from saved personal activities.
+- Public-path Olympic Forest Park examples, isolated from saved personal activities.
 
 The game does not record runs, read Apple Health, or automatically synchronize a watch. Multiplayer, dynamic control scores, 30-day decay, 90-day route titles, teams, and shoe brands remain future work.
 
@@ -57,7 +67,7 @@ Activity files are processed on the device. Saved activity data stays in Indexed
 
 After a successful production visit, the PWA caches the application shell. Saved records can be opened offline. The online basemap is not bulk-cached and may be unavailable offline; imported track geometry is kept locally. Google Fonts requests and ordinary CARTO/OpenStreetMap basemap requests leave the device. No analytics or activity-upload backend is included.
 
-The sample routes are synthetic and are **not navigational guidance**. GPX is treated as user-supplied running data, without competitive verification.
+The examples use public mapped paths and fictional activity times; they are **not navigational guidance**. Imported files are treated as user-supplied running data, without competitive verification. Backup restore accepts up to 50 MB and 1,000,000 points, with no activity-count cap. Larger archives need to be split.
 
 ## Repository guide
 
@@ -74,6 +84,7 @@ The sample routes are synthetic and are **not navigational guidance**. GPX is tr
 ## Map and asset sources
 
 - [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) renders the map.
+- [Garmin FIT SDK](https://github.com/garmin/fit-javascript-sdk) decodes recorded FIT activities locally under its FIT Protocol License.
 - [H3](https://h3geo.org/docs/) supplies the spatial grid.
 - [CARTO basemaps](https://docs.carto.com/faqs/carto-basemaps) use OpenStreetMap data. Attribution stays visible. The prototype uses the documented vector styles; review provider access and API-key requirements before broader distribution.
 - [Phosphor Icons](https://phosphoricons.com/) supplies interface icons and the app's running symbol.

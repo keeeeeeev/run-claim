@@ -14,6 +14,12 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - Product UI: Simplified Chinese and English. Default to the first supported browser language; remember manual choices.
 - Theme: light, dark, or system (default). Both the map and interface must switch together.
 - All repository documentation, descriptions, release notes, and commit messages use English.
-- v0.1 is a personal GPX-powered map. Do not imply multiplayer control, scores, automatic watch sync, or permanent property ownership.
+- v0.1 is a personal GPX/FIT/TCX-powered map. Do not imply multiplayer control, scores, automatic watch sync, or permanent property ownership.
 - Keep sample data separate from personal records. Never commit private GPX/FIT/TCX files.
 - Validate geometry, duplicate import, persistence, and backup behavior when changing core data logic.
+
+- GitHub product screenshots must show the English UI. Use the Beijing Olympic Forest Park south + north park classic route, based on public path geometry, for the lead screenshot.
+- Keep H3/cell-count terminology out of the primary UI. Explain running routes and explored areas in everyday language.
+- Support GPX, FIT, and TCX imports, including persistence, deletion, backups, and clear format-specific errors.
+
+- Allow multi-file GPX/FIT/TCX import with no file-count cap and a 50 MiB (50 × 1024 × 1024 bytes) combined limit per batch. Review individual failures and duplicates before saving valid runs.

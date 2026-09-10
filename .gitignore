@@ -10,3 +10,5 @@ artifacts/
 *.fit
 *.tcx
 !public/samples/*.gpx
+!public/samples/forest-loop.fit
+!public/samples/forest-loop.tcx

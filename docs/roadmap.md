@@ -10,7 +10,7 @@ Release gate: geometry tests pass, the primary browser flow works, desktop/mobil
 
 ## v0.2 — validate geometry with real runs
 
-Use consented tracks from the creator and a small pilot. Collect examples of a straight return, a park loop, nested loops, a figure-eight, a stadium session, and missing-GPS sections. Review precision, simplify error explanations, and tune the grid and loop thresholds. Add FIT only if file export friction warrants it.
+Use consented tracks from the creator and a small pilot. Collect examples of a straight return, a park loop, nested loops, a figure-eight, a stadium session, and missing-GPS sections. Review precision, simplify error explanations, and tune the grid and loop thresholds. FIT and TCX support shipped in v0.2, including mixed-format batches. Validate additional real watch exports during the pilot.
 
 Do not choose competitive score weights until these cases are explainable on the map.
 
