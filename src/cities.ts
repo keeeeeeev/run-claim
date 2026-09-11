@@ -75,3 +75,11 @@ export function defaultCity(records: Activity[], preference: string) {
   const latest = [...records].sort(newestRunFirst)[0];
   return latest ? activityCity(latest).id : "all";
 }
+
+export function mapCity(records: Activity[], preference: string) {
+  const selected = defaultCity(
+    records,
+    preference === "all" ? "latest" : preference,
+  );
+  return selected === "all" ? "" : selected;
+}

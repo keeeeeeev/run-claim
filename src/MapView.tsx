@@ -1,3 +1,6 @@
+import { controlGeoJSON, type Competition } from "./competition";
+import { participantColors } from "./participants";
+import { CompetitionLegend, ControlDetails } from "./CompetitionLegend";
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, StyleSpecification } from "maplibre-gl";
@@ -27,6 +30,7 @@ type Props = {
   tracks: Track[];
   fitTracks?: Track[];
   familiarity?: Familiarity;
+  competition?: Competition;
   periodLabel?: string;
   visited: string[];
   influenced: string[];
@@ -51,9 +55,12 @@ export function MapView(props: Props) {
   });
   const [placeId, setPlaceId] = useState<string | null>(null);
   const place = placeId ? props.familiarity?.cells.get(placeId) : undefined;
+  const controlSpot = placeId
+    ? props.competition?.cells.get(placeId)
+    : undefined;
   useEffect(() => {
     setPlaceId(null);
-  }, [props.familiarity]);
+  }, [props.familiarity, props.competition]);
   const t = (k: string) => copy(props.locale, k);
   function fit(animated = true) {
     const m = map.current,
@@ -80,38 +87,54 @@ export function MapView(props: Props) {
         : cellsGeoJSON(p.visited),
     );
     (m.getSource("run-influence") as GeoJSONSource).setData(
-      p.familiarity
-        ? frequencyGeoJSON(p.influenced, p.familiarity, "enclosure")
-        : cellsGeoJSON(p.influenced),
+      p.competition
+        ? controlGeoJSON(p.competition)
+        : p.familiarity
+          ? frequencyGeoJSON(p.influenced, p.familiarity, "enclosure")
+          : cellsGeoJSON(p.influenced),
     );
     const colors = frequencyColors[p.dark ? "dark" : "light"];
-    const fill = p.familiarity
+    const fill = p.competition
       ? [
-          "step",
-          ["get", "count"],
-          colors[0],
-          2,
-          colors[1],
-          4,
-          colors[2],
-          8,
-          colors[3],
+          "match",
+          ["get", "winner"],
+          "a",
+          participantColors.a,
+          "b",
+          participantColors.b,
+          "c",
+          participantColors.c,
+          participantColors.tie,
         ]
-      : p.dark
-        ? "#6b9cff"
-        : "#2870ef";
+      : p.familiarity
+        ? [
+            "step",
+            ["get", "count"],
+            colors[0],
+            2,
+            colors[1],
+            4,
+            colors[2],
+            8,
+            colors[3],
+          ]
+        : p.dark
+          ? "#6b9cff"
+          : "#2870ef";
     for (const id of ["influence-fill", "visited-fill"]) {
       m.setPaintProperty(id, "fill-color", fill);
       m.setPaintProperty(
         id,
         "fill-opacity",
-        p.familiarity
-          ? 0.78
-          : id === "visited-fill"
-            ? 0.49
-            : p.dark
-              ? 0.16
-              : 0.18,
+        p.competition
+          ? 0.68
+          : p.familiarity
+            ? 0.78
+            : id === "visited-fill"
+              ? 0.49
+              : p.dark
+                ? 0.16
+                : 0.18,
       );
     }
     m.setPaintProperty("route-halo", "line-opacity", p.familiarity ? 0 : 0.8);
@@ -182,9 +205,14 @@ export function MapView(props: Props) {
       "bottom-left",
     );
     m.on("click", (event) => {
-      if (!latest.current.familiarity) return;
+      if (!latest.current.familiarity && !latest.current.competition) return;
       const id = latLngToCell(event.lngLat.lat, event.lngLat.lng, 11);
-      setPlaceId(latest.current.familiarity.cells.has(id) ? id : null);
+      setPlaceId(
+        latest.current.familiarity?.cells.has(id) ||
+          latest.current.competition?.cells.has(id)
+          ? id
+          : null,
+      );
     });
     let stylePending = true;
     function overlay() {
@@ -368,6 +396,7 @@ export function MapView(props: Props) {
     props.visited,
     props.influenced,
     props.familiarity,
+    props.competition,
     ready,
   ]);
   useEffect(() => {
@@ -388,15 +417,19 @@ export function MapView(props: Props) {
           m.setLayoutProperty(
             id,
             "visibility",
-            layers[kind as keyof typeof layers] ? "visible" : "none",
+            props.competition || layers[kind as keyof typeof layers]
+              ? "visible"
+              : "none",
           );
     }
-  }, [layers, ready]);
+  }, [layers, ready, props.competition]);
   useEffect(() => {
     const m = map.current;
     if (!ready || !m?.getSource("run-picked")) return;
     const point =
-      placeId && props.familiarity?.cells.has(placeId)
+      placeId &&
+      (props.familiarity?.cells.has(placeId) ||
+        props.competition?.cells.has(placeId))
         ? cellToLatLng(placeId)
         : null;
     (m.getSource("run-picked") as GeoJSONSource).setData({
@@ -411,10 +444,10 @@ export function MapView(props: Props) {
           ]
         : [],
     });
-  }, [placeId, props.familiarity, ready]);
+  }, [placeId, props.familiarity, props.competition, ready]);
   return (
     <section
-      className={`map-surface ${props.familiarity ? "frequency-map" : ""}`}
+      className={`map-surface ${props.familiarity || props.competition ? "frequency-map" : ""}`}
       aria-label={props.locale === "zh" ? "跑步轨迹地图" : "Running track map"}
     >
       <div className="map-canvas" ref={container} />
@@ -426,31 +459,57 @@ export function MapView(props: Props) {
             className="map-legend"
             aria-label={props.locale === "zh" ? "地图图层" : "Map layers"}
           >
-            {(
-              [
-                ["route", "line", Path],
+            {props.competition ? (
+              <CompetitionLegend locale={props.locale} />
+            ) : (
+              (
+                [
+                  ["route", "line", Path],
 
-                ["influence", "influenceLayer", Hexagon],
-              ] as const
-            ).map(([key, label, Icon]) => (
+                  ["influence", "influenceLayer", Hexagon],
+                ] as const
+              ).map(([key, label, Icon]) => (
+                <button
+                  key={key}
+                  className={`legend-item ${key} ${layers[key] ? "" : "muted-layer"}`}
+                  aria-pressed={layers[key]}
+                  onClick={() => setLayers((s) => ({ ...s, [key]: !s[key] }))}
+                >
+                  <Icon size={23} weight={key === "route" ? "bold" : "fill"} />
+                  <span>
+                    {t(
+                      props.familiarity
+                        ? key === "route"
+                          ? "routeFrequency"
+                          : "enclosureFrequency"
+                        : label,
+                    )}
+                  </span>
+                </button>
+              ))
+            )}
+            {props.competition && (
               <button
-                key={key}
-                className={`legend-item ${key} ${layers[key] ? "" : "muted-layer"}`}
-                aria-pressed={layers[key]}
-                onClick={() => setLayers((s) => ({ ...s, [key]: !s[key] }))}
+                className="inline-link"
+                disabled={!props.competition.cells.size}
+                onClick={() => {
+                  const entries = [...props.competition!.cells.entries()];
+                  const id = (entries.find(
+                    ([, s]) => Object.keys(s.contributions).length > 1,
+                  ) ?? entries[0])?.[0];
+                  if (!id) return;
+                  setPlaceId(id);
+                  const [lat, lon] = cellToLatLng(id);
+                  map.current?.easeTo({
+                    center: [lon, lat],
+                    zoom: 16,
+                    duration: 500,
+                  });
+                }}
               >
-                <Icon size={23} weight={key === "route" ? "bold" : "fill"} />
-                <span>
-                  {t(
-                    props.familiarity
-                      ? key === "route"
-                        ? "routeFrequency"
-                        : "enclosureFrequency"
-                      : label,
-                  )}
-                </span>
+                {t("inspectCompetition")}
               </button>
-            ))}
+            )}
             {props.familiarity && (
               <FrequencyLegend
                 locale={props.locale}
@@ -470,6 +529,13 @@ export function MapView(props: Props) {
               />
             )}
           </div>
+          {controlSpot && (
+            <ControlDetails
+              spot={controlSpot}
+              locale={props.locale}
+              onClose={() => setPlaceId(null)}
+            />
+          )}
           {place && (
             <PlaceDetails
               locale={props.locale}
@@ -496,11 +562,13 @@ export function MapView(props: Props) {
             </button>
           </div>
           <div className="map-caption">
-            {props.familiarity
-              ? t("inspectPlace")
-              : props.sample
-                ? t("sampleNote")
-                : props.label}
+            {props.competition
+              ? t("simulationTitle")
+              : props.familiarity
+                ? t("inspectPlace")
+                : props.sample
+                  ? t("sampleNote")
+                  : props.label}
           </div>
           {!ready && !failed && (
             <div className="map-loading">

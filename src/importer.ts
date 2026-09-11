@@ -1,3 +1,4 @@
+import { activityUser } from "./participants";
 import { suggestedName, runNames } from "./activity-names";
 import { inferCity } from "./cities";
 import { analyze, cleanTracks, meters, TrackError } from "./engine";
@@ -224,6 +225,7 @@ export async function parseActivityFile(file: File): Promise<Activity> {
 // FIT semicircles can round across the decimal boundary used by older hashes.
 // Match the same timestamp and point sequence within encoding precision too.
 export function sameActivity(a: Activity, b: Activity) {
+  if (activityUser(a) !== activityUser(b)) return false;
   if (a.fingerprint === b.fingerprint) return true;
   const firstTime = (value: Activity) =>
     value.tracks

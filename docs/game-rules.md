@@ -1,4 +1,4 @@
-# Game rules — v0.6 familiarity / geometry 0.4
+# Game rules — v0.7A local competition / geometry 0.4
 
 ## Meaning of the layers
 
@@ -46,18 +46,17 @@ A SHA-256 fingerprint uses normalized cleaned track coordinates (five decimal pl
 
 This detects exact normalized duplicates, not every cross-platform re-export or every adversarial file edit. There is no public competitive outcome in this version.
 
-## Future control rules — not active
+## Local competition experiment — v0.7A
 
-The long-term design separates historical personal footprints from temporary competitive control.
+This separate view uses one city and one observation date. It includes the observation date and its previous 29 calendar dates. Future, expired and deleted records are excluded. Contributions are recomputed from active activities, never persisted as ownership.
 
-- Actual passage should supply stronger local control than merely surrounding a region.
-- A large loop should distribute an activity's limited influence budget over more cells.
-- Repeated local running should be able to claim a smaller pocket inside another runner's larger loop.
-- A proposed rolling 30-day control window and a separate 90-day route title need simulation and pilot evidence.
-- Route, area, and place assets may coexist; running, cycling, and hiking should not compete in one unadjusted scoring pool.
-- Personal activity can later project to small-team or shoe-brand layers without duplicating the underlying run.
+At each H3 location, an activity contributes either 10 points for direct passage or `min(3, 3 / A)` for enclosure, where A is the activity's total enclosed interior area in square kilometres. Direct passage takes precedence within an activity. Unique sets prevent repeated laps from adding points. Summed points determine the leading participant; equal maxima produce a neutral tie. There is no within-window age multiplier or active-day multiplier. Distance, sessions and active days remain separate observations.
 
-There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.6. Those are unresolved design decisions rather than implied shipped features.
+The public scenario contains four full South + North Park sessions for A and twenty South Park sessions for B, on fictional dates relative to today. More frequent local sessions can lead inside the overlapping region while A retains its exclusive exterior. Advancing 30 days removes all of these sessions.
+
+Participants A/B/C are local testing identities, not accounts. Legacy records belong to A. Duplicate identity is checked within each participant, including imports, backup merges and recovery. A shared file can be used under different participants for simulation. Competitive map layers expose aggregate polygons and winners only; no raw route lines or precise activity start timestamps are displayed there. This UI boundary is not database access control.
+
+Weights are provisional, not validated competitive balance. Budget caps, anti-cheat, continuous decay, accounts and 90-day route titles require later work. Separate activities still never create a new enclosure together.
 
 ## Familiar map in v0.6
 

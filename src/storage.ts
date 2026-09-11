@@ -1,3 +1,4 @@
+import { isUserId } from "./participants";
 import { isAutomaticName, withCustomName } from "./activity-names";
 import { openDB } from "idb";
 import type { Activity, Track } from "./types";
@@ -125,6 +126,7 @@ export async function readBackup(text: string): Promise<Activity[]> {
   let totalPoints = 0;
   for (const value of data.activities) {
     if (
+      (value.userId !== undefined && !isUserId(value.userId)) ||
       !["gpx", "fit", "tcx"].includes(value.source) ||
       !Array.isArray(value.tracks) ||
       !value.tracks.every(
@@ -160,6 +162,7 @@ export async function readBackup(text: string): Promise<Activity[]> {
     result.push({
       ...metrics,
       id: crypto.randomUUID(),
+      userId: value.userId ?? "a",
       fingerprint: await fingerprint(tracks, firstTime ?? value.date),
       name: value.name.slice(0, 100),
       nameEn:

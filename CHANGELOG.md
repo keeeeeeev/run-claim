@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.7.0-alpha.1] — 2026-09-11
+
+### Added
+
+- Local competition lab with three test participants, per-participant GPX/FIT/TCX imports, duplicate checks, activity management and backup assignments. Legacy records resolve to participant A.
+- Public Olympic Forest Park large-loop ×4 / small-loop ×20 scenario, imported-data mode, single-city aggregation and observation-date replay.
+- Experimental direct/interior contributions in a rolling 30-calendar-day window, explicit ties, participant colors, exact contribution tables and an accessible contested-place action.
+
+### Changed
+
+- Renamed Familiar map to My map and added a visible Back to my map action on single-run views.
+- Maps now show one city; Activities retains All cities independently.
+- Competition GeoJSON contains aggregate areas only, without individual raw tracks or start timestamps.
+
+### Validation and limits
+
+- 66 automated tests cover core geometry/import/persistence behavior and the new scoring, date boundaries, ownership assignment, duplicate scope, backup/recovery and city rules.
+- This is a browser-local simulation. No accounts, cross-device sharing, public rankings or validated anti-cheat are provided. The 10-point passage and area-diluted interior weights remain experimental.
+
 ## [0.6.0] — 2026-09-11
 
 ### Added

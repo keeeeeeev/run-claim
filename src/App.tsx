@@ -1,3 +1,11 @@
+import { ParticipantPicker } from "./ParticipantPicker";
+import {
+  activityUser,
+  isUserId,
+  participantName,
+  type UserId,
+} from "./participants";
+import { CompetitionView } from "./CompetitionView";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -29,7 +37,12 @@ import type { Activity, City, Locale, Theme } from "./types";
 import { copy, detectLocale, type MessageKey } from "./i18n";
 import { samples } from "./samples";
 import { areaKm2, union, TrackError } from "./engine";
-import { MAX_FILE_BYTES, fingerprint, sameActivity } from "./importer";
+import {
+  MAX_FILE_BYTES,
+  fingerprint,
+  sameActivity,
+  parseActivityFile,
+} from "./importer";
 import {
   backupData,
   loadActivities,
@@ -52,6 +65,7 @@ import {
   cityChoices,
   cityName,
   defaultCity,
+  mapCity,
   newestRunFirst,
 } from "./cities";
 import { activityName } from "./activity-names";
@@ -184,6 +198,29 @@ export function App() {
     [importError, setImportError] = useState<string | null>(null),
     [dragging, setDragging] = useState(false),
     [all, setAll] = useState(true);
+  const [currentUser, setCurrentUser] = useState<UserId>(() => {
+    const id = preference("rc-user", "a");
+    return isUserId(id) ? id : "a";
+  });
+  const [importUser, setImportUser] = useState<UserId>(currentUser);
+  const [competitionMode, setCompetitionMode] = useState(false);
+  const [historyCity, setHistoryCity] = useState(() =>
+    preference("rc-history-city", "all"),
+  );
+  function chooseUser(id: UserId) {
+    setCurrentUser(id);
+    storePreference("rc-user", id);
+    setDemo(false);
+    setAll(true);
+    setCheckedRuns([]);
+    setSelectedId("");
+  }
+  function returnToMap() {
+    setPage("map");
+    setCompetitionMode(false);
+    setAll(true);
+    setPreview(null);
+  }
   const [period, setPeriod] = useState<Period>("30d");
   const [today, setToday] = useState(localToday);
   useEffect(() => {
@@ -214,13 +251,23 @@ export function App() {
   const fileInput = useRef<HTMLInputElement>(null),
     backupInput = useRef<HTMLInputElement>(null);
   const t = (key: MessageKey | string) => copy(locale, key);
-  const sorted = useMemo(() => [...records].sort(newestRunFirst), [records]);
+  const ownRecords = useMemo(
+    () => records.filter((a) => activityUser(a) === currentUser),
+    [records, currentUser],
+  );
+  const visibleDeleted = deletedRecords.filter(
+    (a) => activityUser(a) === currentUser,
+  );
+  const sorted = useMemo(
+    () => [...ownRecords].sort(newestRunFirst),
+    [ownRecords],
+  );
   const source = demo && page === "map" ? samples : sorted;
   const cityOptions = useMemo(() => cityChoices(source), [source]);
-  const selectedCity = defaultCity(
-    source,
-    demo && page === "map" ? sampleCityPreference : cityPreference,
-  );
+  const selectedCity =
+    page === "history"
+      ? defaultCity(source, historyCity)
+      : mapCity(source, demo ? sampleCityPreference : cityPreference);
   const active = useMemo(
     () =>
       source.filter(
@@ -231,7 +278,10 @@ export function App() {
   const historyRecords = page === "history" ? active : sorted;
   function selectCity(value: string) {
     setCheckedRuns([]);
-    if (demo && page === "map") setSampleCityPreference(value);
+    if (page === "history") {
+      setHistoryCity(value);
+      storePreference("rc-history-city", value);
+    } else if (demo) setSampleCityPreference(value);
     else {
       setCityPreference(value);
       storePreference("rc-city", value);
@@ -254,7 +304,17 @@ export function App() {
   );
   const heat = useMemo(() => familiarity(periodRuns), [periodRuns]);
   const allCells = heat,
-    personalCells = useMemo(() => union(records), [records]);
+    personalCells = useMemo(
+      () =>
+        union(
+          records.filter(
+            (a) =>
+              activityUser(a) ===
+              (preview ? activityUser(preview) : currentUser),
+          ),
+        ),
+      [records, preview, currentUser],
+    );
   const shownCells =
     all && !preview ? allCells : (selected ?? { visited: [], influenced: [] });
   const exploredArea = (cells: { visited: string[]; influenced: string[] }) =>
@@ -264,7 +324,12 @@ export function App() {
       ? periodRuns.reduce((sum, a) => sum + a.distanceKm, 0)
       : (selected?.distanceKm ?? 0);
   const newArea = preview
-    ? exploredArea(union([...records, preview])) - exploredArea(personalCells)
+    ? exploredArea(
+        union([
+          ...records.filter((a) => activityUser(a) === activityUser(preview)),
+          preview,
+        ]),
+      ) - exploredArea(personalCells)
     : 0;
   const shownTracks = useMemo(
     () =>
@@ -344,6 +409,7 @@ export function App() {
     return () => clearTimeout(timeout);
   }, [toast]);
   function openImport() {
+    setImportUser(currentUser);
     setImportError(null);
     setModal("upload");
   }
@@ -353,14 +419,21 @@ export function App() {
     setBusy(true);
     setImportProgress({ done: 0, total: files.length });
     try {
-      const entries = await readActivityBatch(files, records, (done) =>
-        setImportProgress({ done, total: files.length }),
+      const entries = await readActivityBatch(
+        files,
+        records,
+        (done) => setImportProgress({ done, total: files.length }),
+        async (file) => ({
+          ...(await parseActivityFile(file)),
+          userId: importUser,
+        }),
       );
       if (entries.length === 1) {
         if (entries[0].error) {
           setImportError(entries[0].error);
           return;
         }
+        setCompetitionMode(false);
         setPreview(entries[0].activity!);
         setAll(false);
         setPage("map");
@@ -387,6 +460,8 @@ export function App() {
         return;
       }
       await saveBatch(activities);
+      chooseUser(activityUser(activities[0]));
+      setCompetitionMode(false);
       setRecords((old) => [...old, ...activities]);
       setDemo(false);
       showSavedCity(activities);
@@ -432,6 +507,8 @@ export function App() {
         fingerprint: identity,
       };
       await saveActivity(activity);
+      chooseUser(activityUser(activity));
+      setAll(false);
       setRecords((old) => [...old, activity]);
       setDemo(false);
       showSavedCity([activity]);
@@ -553,7 +630,10 @@ export function App() {
       await saveBatch(backupPreview);
       setRecords((old) => [...old, ...backupPreview]);
       setDemo(false);
-      if (backupPreview.length) showSavedCity(backupPreview);
+      if (backupPreview.length) {
+        chooseUser(activityUser(backupPreview[0]));
+        showSavedCity(backupPreview);
+      }
       setSelectedId(backupPreview[0]?.id ?? "");
       setModal(null);
       setBackupPreview(null);
@@ -601,7 +681,7 @@ export function App() {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            setPage("map");
+            returnToMap();
           }}
         >
           <PersonSimpleRun size={35} weight="bold" />
@@ -613,7 +693,7 @@ export function App() {
         >
           <button
             className={page === "map" ? "active" : ""}
-            onClick={() => setPage("map")}
+            onClick={returnToMap}
           >
             {t("map")}
           </button>
@@ -673,7 +753,10 @@ export function App() {
                   ? t("historySubtitle")
                   : t("headline")}
             </h1>
-            <div className="subtitle">
+            <div
+              className="subtitle"
+              hidden={competitionMode && page === "map" && !preview}
+            >
               <span
                 className={`status-dot ${demo && !preview ? "sample-dot" : ""}`}
               />
@@ -712,6 +795,34 @@ export function App() {
           </div>
         </section>
         {!preview && (
+          <div className="mode-toolbar">
+            {page === "map" && (
+              <div
+                className="period-options"
+                role="group"
+                aria-label={t("mapMode")}
+              >
+                <button aria-pressed={!competitionMode} onClick={returnToMap}>
+                  {t("map")}
+                </button>
+                <button
+                  aria-pressed={competitionMode}
+                  onClick={() => setCompetitionMode(true)}
+                >
+                  {t("simulationTitle")}
+                </button>
+              </div>
+            )}
+            <ParticipantPicker
+              locale={locale}
+              value={currentUser}
+              onChange={chooseUser}
+              disabled={busy}
+              label={t("currentParticipant")}
+            />
+          </div>
+        )}
+        {!preview && !(competitionMode && page === "map") && (
           <div className="city-toolbar">
             <label>
               {t("city")}
@@ -721,7 +832,12 @@ export function App() {
                 disabled={!cityOptions.length || busy}
                 onChange={(e) => selectCity(e.target.value)}
               >
-                <option value="all">{t("allCities")}</option>
+                {page === "history" && (
+                  <option value="all">{t("allCities")}</option>
+                )}
+                {page === "map" && !cityOptions.length && (
+                  <option value="">{t("noCity")}</option>
+                )}
                 {cityOptions.map(({ city, count }) => (
                   <option value={city.id} key={city.id}>
                     {cityName(city, locale)} · {count}
@@ -732,251 +848,278 @@ export function App() {
             <span>{t("cityScope")}</span>
           </div>
         )}
-        {page === "map" ? (
-          <div className="map-layout">
-            <aside
-              className={`run-sidebar ${preview ? "preview-sidebar" : ""}`}
-            >
-              {preview ? (
-                <>
-                  <div className="sidebar-heading">
-                    <span className="eyebrow">{t("preview")}</span>
-                    <button
-                      className="icon-button"
-                      onClick={() => setPreview(null)}
-                      aria-label={t("cancel")}
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-                  <label className="field-label">
-                    {t("runName")}
-                    <input
-                      value={name(preview)}
-                      maxLength={100}
-                      onChange={(e) =>
-                        setPreview({
-                          ...preview,
-                          name: e.target.value,
-                          nameEn: undefined,
-                          automaticName: undefined,
-                        })
-                      }
-                    />
-                  </label>
-                  <label className="field-label">
-                    {t("runDate")}
-                    <input
-                      type="date"
-                      value={preview.date}
-                      onChange={(e) =>
-                        setPreview({ ...preview, date: e.target.value })
-                      }
-                    />
-                  </label>
-                  <CityField
-                    key={locale}
-                    value={activityCity(preview)}
-                    locale={locale}
-                    onChange={(city) => setPreview({ ...preview, city })}
-                  />
-                  <p className="help-text">{t("cityHint")}</p>
-                  <p className="help-text">{t("automaticNameHint")}</p>
-                  <div className="preview-distance">
-                    {number(preview.distanceKm, 2)}
-                    <span>km</span>
-                  </div>
-                  <div className="impact-stat-grid">
-                    <div>
-                      <span>{t("area")}</span>
-                      <strong>
-                        {number(exploredArea(preview), 2)}
-                        <small>km²</small>
-                      </strong>
-                    </div>
-                    <div>
-                      <span>{t("newArea")}</span>
-                      <strong>
-                        +{number(Math.max(0, newArea), 2)}
-                        <small>km²</small>
-                      </strong>
-                    </div>
-                  </div>
-                  <p className="help-text">{t("areaHint")}</p>
-                  {!preview.loops && <p className="help-text">{t("noLoop")}</p>}
-                  {preview.warnings
-                    .filter((w) => w !== "noDate" || !preview.date)
-                    .map((w) => (
-                      <p className="warning-text" key={w}>
-                        <WarningCircle size={16} />
-                        {t(w)}
-                      </p>
-                    ))}
-                  <button
-                    className="primary save-button"
-                    onClick={save}
-                    disabled={busy || !preview.date || !preview.name.trim()}
-                  >
-                    <FloppyDisk size={19} />
-                    {busy ? t("processing") : t("save")}
-                  </button>
-                  <button
-                    className="text-button"
-                    onClick={() => setPreview(null)}
-                    disabled={busy}
-                  >
-                    {t("cancel")}
-                  </button>
-                  <p className="help-text preview-footnote">
-                    {t("previewFooter")}
-                  </p>
-                </>
-              ) : active.length ? (
-                <>
-                  <div className="sidebar-heading">
-                    <h2>{t(demo ? "sampleRoutes" : "routes")}</h2>
-                    {!demo && (
-                      <span className="quiet-count">{active.length}</span>
-                    )}
-                  </div>
-                  <div className="run-list">
-                    {active.slice(0, 5).map((activity) => (
+        {page === "map" && competitionMode && !preview ? (
+          <CompetitionView
+            records={records}
+            today={today}
+            locale={locale}
+            dark={dark}
+            onImport={openImport}
+          />
+        ) : page === "map" ? (
+          <>
+            {!preview && !all && selected && (
+              <div className="single-run-heading">
+                <button className="inline-link" onClick={() => setAll(true)}>
+                  <ArrowLeft size={18} />
+                  {t("backToMyMap")}
+                </button>
+                <span>
+                  {cityName(activityCity(selected), locale)} · {name(selected)}{" "}
+                  · {date(selected.date)}
+                </span>
+              </div>
+            )}
+            <div className="map-layout">
+              <aside
+                className={`run-sidebar ${preview ? "preview-sidebar" : ""}`}
+              >
+                {preview ? (
+                  <>
+                    <div className="sidebar-heading">
+                      <span className="eyebrow">{t("preview")}</span>
                       <button
-                        key={activity.id}
-                        className={`run-row ${selected?.id === activity.id && !all ? "selected" : ""}`}
-                        onClick={() => {
-                          setSelectedId(activity.id);
-                          setAll(false);
-                        }}
+                        className="icon-button"
+                        onClick={() => setPreview(null)}
+                        aria-label={t("cancel")}
                       >
-                        <span className="run-row-copy">
-                          <strong>{name(activity)}</strong>
-                          <span>
-                            {number(activity.distanceKm, 2)} km{" "}
-                            <span className="row-dot">·</span>{" "}
-                            {date(activity.date)}
-                          </span>
-                        </span>
-                        <ArrowRight className="row-arrow" size={19} />
+                        <X size={18} />
                       </button>
-                    ))}
-                  </div>
-                  <section className="impact">
-                    <h2>{t(all ? "familiarMap" : "impact")}</h2>
+                    </div>
+                    <ParticipantPicker
+                      locale={locale}
+                      value={activityUser(preview)}
+                      onChange={(id) => setPreview({ ...preview, userId: id })}
+                      disabled={busy}
+                      label={t("belongsTo")}
+                    />
+                    <label className="field-label">
+                      {t("runName")}
+                      <input
+                        value={name(preview)}
+                        maxLength={100}
+                        onChange={(e) =>
+                          setPreview({
+                            ...preview,
+                            name: e.target.value,
+                            nameEn: undefined,
+                            automaticName: undefined,
+                          })
+                        }
+                      />
+                    </label>
+                    <label className="field-label">
+                      {t("runDate")}
+                      <input
+                        type="date"
+                        value={preview.date}
+                        onChange={(e) =>
+                          setPreview({ ...preview, date: e.target.value })
+                        }
+                      />
+                    </label>
+                    <CityField
+                      key={locale}
+                      value={activityCity(preview)}
+                      locale={locale}
+                      onChange={(city) => setPreview({ ...preview, city })}
+                    />
+                    <p className="help-text">{t("cityHint")}</p>
+                    <p className="help-text">{t("automaticNameHint")}</p>
+                    <div className="preview-distance">
+                      {number(preview.distanceKm, 2)}
+                      <span>km</span>
+                    </div>
                     <div className="impact-stat-grid">
-                      <div>
-                        <span>{t("distance")}</span>
-                        <strong>
-                          {number(shownDistance, 2)}
-                          <small>km</small>
-                        </strong>
-                      </div>
                       <div>
                         <span>{t("area")}</span>
                         <strong>
-                          {number(exploredArea(shownCells), 2)}
+                          {number(exploredArea(preview), 2)}
+                          <small>km²</small>
+                        </strong>
+                      </div>
+                      <div>
+                        <span>{t("newArea")}</span>
+                        <strong>
+                          +{number(Math.max(0, newArea), 2)}
                           <small>km²</small>
                         </strong>
                       </div>
                     </div>
-                    <p className="help-text">
-                      {all
-                        ? `${t("revisitedArea")} ${number(areaKm2(heat.repeated), 2)} km² · ${t("uniqueAreaHint")}`
-                        : t("repeat")}
-                    </p>
+                    <p className="help-text">{t("areaHint")}</p>
+                    {!preview.loops && (
+                      <p className="help-text">{t("noLoop")}</p>
+                    )}
+                    {preview.warnings
+                      .filter((w) => w !== "noDate" || !preview.date)
+                      .map((w) => (
+                        <p className="warning-text" key={w}>
+                          <WarningCircle size={16} />
+                          {t(w)}
+                        </p>
+                      ))}
                     <button
-                      className="inline-link details-link"
+                      className="primary save-button"
+                      onClick={save}
+                      disabled={busy || !preview.date || !preview.name.trim()}
+                    >
+                      <FloppyDisk size={19} />
+                      {busy ? t("processing") : t("save")}
+                    </button>
+                    <button
+                      className="text-button"
+                      onClick={() => setPreview(null)}
+                      disabled={busy}
+                    >
+                      {t("cancel")}
+                    </button>
+                    <p className="help-text preview-footnote">
+                      {t("previewFooter")}
+                    </p>
+                  </>
+                ) : active.length ? (
+                  <>
+                    <div className="sidebar-heading">
+                      <h2>{t(demo ? "sampleRoutes" : "routes")}</h2>
+                      {!demo && (
+                        <span className="quiet-count">{active.length}</span>
+                      )}
+                    </div>
+                    <div className="run-list">
+                      {active.slice(0, 5).map((activity) => (
+                        <button
+                          key={activity.id}
+                          className={`run-row ${selected?.id === activity.id && !all ? "selected" : ""}`}
+                          onClick={() => {
+                            setSelectedId(activity.id);
+                            setAll(false);
+                          }}
+                        >
+                          <span className="run-row-copy">
+                            <strong>{name(activity)}</strong>
+                            <span>
+                              {number(activity.distanceKm, 2)} km{" "}
+                              <span className="row-dot">·</span>{" "}
+                              {date(activity.date)}
+                            </span>
+                          </span>
+                          <ArrowRight className="row-arrow" size={19} />
+                        </button>
+                      ))}
+                    </div>
+                    <section className="impact">
+                      <h2>{t(all ? "familiarMap" : "impact")}</h2>
+                      <div className="impact-stat-grid">
+                        <div>
+                          <span>{t("distance")}</span>
+                          <strong>
+                            {number(shownDistance, 2)}
+                            <small>km</small>
+                          </strong>
+                        </div>
+                        <div>
+                          <span>{t("area")}</span>
+                          <strong>
+                            {number(exploredArea(shownCells), 2)}
+                            <small>km²</small>
+                          </strong>
+                        </div>
+                      </div>
+                      <p className="help-text">
+                        {all
+                          ? `${t("revisitedArea")} ${number(areaKm2(heat.repeated), 2)} km² · ${t("uniqueAreaHint")}`
+                          : t("repeat")}
+                      </p>
+                      <button
+                        className="inline-link details-link"
+                        onClick={() => {
+                          setCityEdit(null);
+                          setCityError(false);
+                          setModal("details");
+                        }}
+                      >
+                        {t(all ? "periodSummary" : "details")}
+                        <ArrowRight size={19} />
+                      </button>
+                      {!demo && !all && selected && (
+                        <div className="run-actions">
+                          <button
+                            className="inline-link"
+                            onClick={() => openRename(selected)}
+                          >
+                            <PencilSimple size={17} />
+                            {t("renameRun")}
+                          </button>
+                          <button
+                            className="danger-text map-delete"
+                            onClick={() => requestDelete([selected.id])}
+                          >
+                            <Trash size={17} />
+                            {t("delete")}
+                          </button>
+                        </div>
+                      )}
+                    </section>
+                  </>
+                ) : (
+                  <div className="empty-state sidebar-empty">
+                    <MapTrifold size={46} weight="duotone" />
+                    <h2>{t("emptyTitle")}</h2>
+                    <p>{t("emptyText")}</p>
+                    <button className="primary" onClick={openImport}>
+                      <Plus size={19} />
+                      {t("import")}
+                    </button>
+                    <button
+                      className="inline-link"
                       onClick={() => {
-                        setCityEdit(null);
-                        setCityError(false);
-                        setModal("details");
+                        setDemo(true);
+                        setSelectedId(samples[0].id);
                       }}
                     >
-                      {t(all ? "periodSummary" : "details")}
-                      <ArrowRight size={19} />
+                      {t("samples")}
+                      <ArrowRight size={18} />
                     </button>
-                    {!demo && !all && selected && (
-                      <div className="run-actions">
-                        <button
-                          className="inline-link"
-                          onClick={() => openRename(selected)}
-                        >
-                          <PencilSimple size={17} />
-                          {t("renameRun")}
-                        </button>
-                        <button
-                          className="danger-text map-delete"
-                          onClick={() => requestDelete([selected.id])}
-                        >
-                          <Trash size={17} />
-                          {t("delete")}
-                        </button>
-                      </div>
-                    )}
-                  </section>
-                  <button
-                    className={`all-runs ${all ? "is-selected" : ""}`}
-                    onClick={() => setAll((v) => !v)}
-                  >
-                    <MapTrifold size={19} />
-                    {all ? t("one") : t("familiarMap")}
-                    <ArrowUpRight size={15} />
-                  </button>
-                </>
-              ) : (
-                <div className="empty-state sidebar-empty">
-                  <MapTrifold size={46} weight="duotone" />
-                  <h2>{t("emptyTitle")}</h2>
-                  <p>{t("emptyText")}</p>
-                  <button className="primary" onClick={openImport}>
-                    <Plus size={19} />
-                    {t("import")}
-                  </button>
-                  <button
-                    className="inline-link"
-                    onClick={() => {
-                      setDemo(true);
-                      setSelectedId(samples[0].id);
-                    }}
-                  >
-                    {t("samples")}
-                    <ArrowRight size={18} />
-                  </button>
-                </div>
-              )}
-            </aside>
-            <div className="map-column">
-              {all && !preview && (
-                <FamiliarityControls
+                  </div>
+                )}
+              </aside>
+              <div className="map-column">
+                {all && !preview && (
+                  <FamiliarityControls
+                    locale={locale}
+                    period={period}
+                    onPeriod={setPeriod}
+                    count={periodRuns.length}
+                    today={referenceDay}
+                    sample={demo}
+                  />
+                )}
+                <MapView
+                  familiarity={all && !preview ? heat : undefined}
+                  periodLabel={t(period === "30d" ? "last30Days" : "allTime")}
+                  tracks={shownTracks}
+                  fitTracks={
+                    all && !preview && !periodRuns.length
+                      ? selected?.tracks
+                      : undefined
+                  }
+                  visited={shownCells.visited}
+                  influenced={shownCells.influenced}
+                  dark={dark}
                   locale={locale}
-                  period={period}
-                  onPeriod={setPeriod}
-                  count={periodRuns.length}
-                  today={referenceDay}
-                  sample={demo}
+                  label={
+                    all
+                      ? t("familiarMap")
+                      : selected
+                        ? name(selected)
+                        : t("map")
+                  }
+                  sample={demo && !preview}
+                  focusKey={`${selectedCity}-${selected?.id ?? "empty"}-${all}-${period}`}
                 />
-              )}
-              <MapView
-                familiarity={all && !preview ? heat : undefined}
-                periodLabel={t(period === "30d" ? "last30Days" : "allTime")}
-                tracks={shownTracks}
-                fitTracks={
-                  all && !preview && !periodRuns.length
-                    ? selected?.tracks
-                    : undefined
-                }
-                visited={shownCells.visited}
-                influenced={shownCells.influenced}
-                dark={dark}
-                locale={locale}
-                label={
-                  all ? t("familiarMap") : selected ? name(selected) : t("map")
-                }
-                sample={demo && !preview}
-                focusKey={`${selectedCity}-${selected?.id ?? "empty"}-${all}-${period}`}
-              />
+              </div>
             </div>
-          </div>
+          </>
         ) : (
           <section className="history-section">
             <div className="history-toolbar">
@@ -1000,7 +1143,7 @@ export function App() {
                   onClick={() => setModal("trash")}
                 >
                   <Trash size={18} />
-                  {t("recentlyDeleted")} ({deletedRecords.length})
+                  {t("recentlyDeleted")} ({visibleDeleted.length})
                 </button>
                 <button className="secondary" onClick={exportBackup}>
                   <DownloadSimple size={18} />
@@ -1016,6 +1159,7 @@ export function App() {
                 </button>
               </div>
             </div>
+            <p className="help-text">{t("allParticipantBackup")}</p>
             {manageRuns && historyRecords.length > 0 && (
               <div className="selection-toolbar">
                 <label>
@@ -1073,6 +1217,9 @@ export function App() {
                       onClick={() => {
                         setDemo(false);
                         setSelectedId(activity.id);
+                        setCityPreference(activityCity(activity).id);
+                        storePreference("rc-city", activityCity(activity).id);
+                        setCompetitionMode(false);
                         setAll(false);
                         setPage("map");
                       }}
@@ -1123,7 +1270,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.6</span>
+            <span>v0.7A</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -1140,7 +1287,7 @@ export function App() {
       >
         <button
           className={page === "map" ? "active" : ""}
-          onClick={() => setPage("map")}
+          onClick={returnToMap}
         >
           <MapTrifold size={22} weight={page === "map" ? "fill" : "regular"} />
           {t("map")}
@@ -1177,6 +1324,13 @@ export function App() {
       />
       {modal === "upload" && (
         <Dialog title={t("import")} onClose={closeModal}>
+          <ParticipantPicker
+            locale={locale}
+            value={importUser}
+            onChange={setImportUser}
+            disabled={busy}
+            label={t("belongsTo")}
+          />
           <p className="dialog-intro">{t("gpxHint")}</p>
           <button
             className={`drop-zone ${dragging ? "dragging" : ""}`}
@@ -1251,6 +1405,7 @@ export function App() {
                 {entry.activity ? (
                   <>
                     <span className="batch-meta">
+                      {participantName(activityUser(entry.activity), locale)} ·{" "}
                       {entry.activity.source.toUpperCase()} ·{" "}
                       {number(entry.activity.distanceKm, 2)} km
                     </span>
@@ -1423,12 +1578,13 @@ export function App() {
               {t("restore")}
             </button>
           </div>
-          <p className="help-text">{t("local")}</p>
+          <p className="help-text">{t("allParticipantBackup")}</p>
           <button
             className="inline-link"
             onClick={() => {
               setPreview(null);
               setDemo(!demo);
+              setCompetitionMode(false);
               setSelectedId(samples[0].id);
               setAll(true);
               setPage("map");
@@ -1614,17 +1770,17 @@ export function App() {
       {modal === "trash" && (
         <Dialog title={t("recentlyDeleted")} onClose={closeModal} wide>
           <p className="dialog-intro">{t("trashHint")}</p>
-          {deletedRecords.length ? (
+          {visibleDeleted.length ? (
             <>
               <button
                 className="secondary"
                 disabled={busy}
-                onClick={() => recoverRuns(deletedRecords.map((a) => a.id))}
+                onClick={() => recoverRuns(visibleDeleted.map((a) => a.id))}
               >
-                {t("recoverAll")} ({deletedRecords.length})
+                {t("recoverAll")} ({visibleDeleted.length})
               </button>
               <div className="trash-list">
-                {deletedRecords.map((a) => (
+                {visibleDeleted.map((a) => (
                   <div className="trash-row" key={a.id}>
                     <div>
                       <strong>{name(a)}</strong>
@@ -1651,6 +1807,7 @@ export function App() {
       {modal === "restore" && (
         <Dialog title={t("restorePreview")} onClose={closeModal}>
           <p className="dialog-intro">{t("backupMerge")}</p>
+          <p className="help-text">{t("allParticipantBackup")}</p>
           <p className="restore-count">
             {backupPreview?.length ?? 0} {t("runs")}
           </p>

@@ -66,3 +66,7 @@ Ask the creator and 5–10 invited runners to import three normal runs. Record f
 - Is GPX export the main source of friction, or is the map itself uninteresting?
 
 Use these observations to choose the next milestone. Do not treat sample activity or interface engagement as proof of retention.
+
+## v0.7A iteration
+
+Keep the personal map and add a clearly labeled local competition lab. Users can select A/B/C, assign imported runs, compare aggregate influence in one city and replay the 30-day window. Existing records remain under A; profiles do not imply login or privacy isolation. The personal map retains frequency intensity; the competition lab uses participant colors and exact contribution details. A prominent Back to my map action resolves the single-run navigation trap. Maps no longer offer All cities, while Activities keeps a separate all-city filter. Real online participants belong to the subsequent v0.7B pilot.

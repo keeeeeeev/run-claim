@@ -23,17 +23,23 @@ No application server, activity API, login, or automatic third-party integration
 - `src/i18n.ts`: complete English/Chinese message dictionaries and browser language matching.
 - `src/samples.ts`: public-path example activity fixtures. Their statistics are calculated by the same engine.
 
+- `src/competition.ts`: temporary per-participant contributions, ties, calendar replay and aggregate-only map GeoJSON.
+- `src/CompetitionView.tsx` and `src/CompetitionLegend.tsx`: local experiment controls, summaries and contribution details.
+- `src/participants.ts` and `src/ParticipantPicker.tsx`: three local profile identities and selection.
+- `src/competition-samples.ts`: transient public-path 4-versus-20 scenario.
+
 ## Activity record
 
 | Field                   | Meaning                                                                  |
 | ----------------------- | ------------------------------------------------------------------------ |
+| `userId`                | Optional `a`, `b` or `c`; legacy missing values resolve to `a`           |
 | `id`                    | Local UUID                                                               |
 | `fingerprint`           | Normalized geometry/time identity                                        |
 | `name`, `date`          | User-visible metadata                                                    |
 | `automaticName`         | Optional persisted time-of-day category; absent for legacy/custom titles |
 | `nameEn`                | Optional English translation for curated sample or legacy titles         |
 | `source`                | `gpx`, `fit`, `tcx` or transient `sample`                                |
-| `activityType`          | `running` in v0.6                                                        |
+| `activityType`          | `running` in v0.7A                                                       |
 | `tracks`                | Separate arrays of WGS84 points and optional original timestamps         |
 | `distanceKm`            | Calculated distance along retained segments                              |
 | `visited`, `influenced` | Disjoint H3 cell ID sets                                                 |
@@ -81,3 +87,9 @@ All stored points and game calculations stay in WGS84. MapLibre's basemap uses c
 XML external entities and doctypes are rejected. Imported text is rendered by React rather than injected as HTML. Combined batch sizes, point counts, and geometry bounds are checked. These are prototype guardrails, not a competitive anti-cheat or a complete untrusted-geospatial-processing sandbox.
 
 Browser clearing, storage eviction, or use of another origin can make local records unavailable. Backup export is the recovery path. Production hosting needs provider access review, device testing, and a decision about future private location storage before multiplayer is introduced.
+
+## Local participant boundaries
+
+The original activity store and geometry version remain unchanged. Profile selection filters personal history and maps before any aggregation; city filtering precedes period filtering. The map resolves an old All cities preference to the latest activity city, while history keeps its independent All cities preference. Imports assign a participant before batch duplicate checks. Backup reconstruction validates assignments, generates new record IDs and preserves identity, raw tracks, names and city metadata. Backups contain active records for all profiles; competition aggregates are never stored.
+
+Competition maps receive no raw tracks. Fit bounds derive from aggregate polygon centers. Scores, session/day totals and leading areas rebuild on data/city/date changes. Replay dates are intentionally explicit; scenario dates move with the current local date. This is a local rule experiment, not a security boundary between real users. No backend or authentication dependency was added.

@@ -1,10 +1,55 @@
 import type { Locale } from "./types";
 export const messages = {
   en: {
+    participant: "Participant",
+    currentParticipant: "Viewing as",
+    belongsTo: "Run belongs to",
+    mapMode: "Map mode",
+    backToMyMap: "Back to my map",
+    noCity: "No city yet",
+    simulationTitle: "Local competition lab",
+    simulationLocal:
+      "Test rules with three participants on this browser. These are local profiles, not accounts; other devices do not share these records.",
+    simulationData: "Data source",
+    nestedScenario: "Large loop ×4 / small loop ×20",
+    importedParticipants: "Imported participant runs",
+    observeDate: "Observe on",
+    replayTime: "Replay date",
+    day: "day(s)",
+    resetDate: "Today",
+    controlOverview: "Current influence",
+    activeDays: "Active days",
+    controlledArea: "Leading area",
+    controlTie: "Tied",
+    importForParticipant: "Import participant runs",
+    experimentalRules: "How this experiment works",
+    controlFormula:
+      "At each spot, a run adds 10 points for direct passage. Enclosing it adds up to 3 points: 3 divided by the run’s total enclosed area in km², capped at 3. Larger loops spread their influence more thinly.",
+    controlWindow:
+      "Only the selected date and its previous 29 calendar dates count. The highest total leads; equal totals are tied. Moving the date forward removes expired contributions.",
+    controlLimits:
+      "Each run contributes once per spot, regardless of laps. Active days and distance are shown separately. These experimental values are not a competitive ranking or permanent ownership.",
+    noCompetitionRuns:
+      "No contributions in this 30-day window. Change the date or import runs.",
+    scenarioExplanation:
+      "Simulated sessions on public Olympic Forest Park paths: A runs the south + north loop 4 times; B runs the south loop 20 times. Dates are generated relative to today; these are not real activity records.",
+    sharedGeometryOnly:
+      "This view shows aggregate areas and contributions. Individual GPS tracks and start timestamps are not shown here.",
+    controlMap: "Leading participant",
+    controlClick: "Select a colored spot for contributions",
+    controlDetails: "Contributions at this spot",
+    controlScoreHint:
+      "Experimental points at this spot during the selected 30-day window. Passages and enclosures count independent runs.",
+    score: "Points",
+    routeShort: "Passages",
+    enclosedShort: "Enclosures",
+    allParticipantBackup:
+      "Backups include active runs for all three local participants, with their original tracks and participant assignments.",
+    inspectCompetition: "Inspect a contested spot",
     routeFrequency: "Times run through",
     enclosureFrequency: "Times enclosed",
     periodSummary: "Period summary",
-    familiarMap: "Familiar map",
+    familiarMap: "My map",
     mapPeriod: "Map time period",
     last30Days: "Last 30 days",
     allTime: "All time",
@@ -57,7 +102,7 @@ export const messages = {
       "This recording has multiple sections. Small gaps are handled automatically; larger missing stretches are kept separate.",
     city: "City",
     allCities: "All cities",
-    cityScope: "Map and activities follow this selection.",
+    cityScope: "One city per map; Activities can show all cities.",
     cityHint:
       "City is suggested on this device from the start of your run. You can correct it or enter another city.",
     saveCity: "Save city",
@@ -109,7 +154,7 @@ export const messages = {
     influenceLayer: "Enclosed area",
     rules: "How claiming works",
     local: "Saved in this browser",
-    version: "First playable · v0.6",
+    version: "Local competition lab · v0.7A",
     samples: "Try sample runs",
     yourMap: "Open my map",
     sampleNote: "Example route · not navigation",
@@ -208,7 +253,7 @@ export const messages = {
     rule4:
       "No account or automatic upload. Records are stored in this browser and can be deleted or backed up. Clearing browser data removes them. Online map providers receive normal map requests.",
     ruleFuture:
-      "Shared challenges and route titles can come later. This version is a personal map, with no competitive scores.",
+      "My map shows personal frequency. The separate local competition lab lets you test temporary influence with three local profiles.",
     learn: "Explore sample runs",
     previewFooter:
       "Saving adds this run to your personal map. Sample runs are kept separate.",
@@ -236,10 +281,54 @@ export const messages = {
     loading: "Loading your map…",
   },
   zh: {
+    participant: "参与者",
+    currentParticipant: "当前查看身份",
+    belongsTo: "记录归属",
+    mapMode: "地图模式",
+    backToMyMap: "返回我的地图",
+    noCity: "暂无城市",
+    simulationTitle: "本地竞争实验",
+    simulationLocal:
+      "在当前浏览器用三个测试身份验证规则。这些身份不是登录账号，其他设备不会共享这里的记录。",
+    simulationData: "数据来源",
+    nestedScenario: "大圈 4 次 / 小圈 20 次",
+    importedParticipants: "已导入的参与者记录",
+    observeDate: "观察日期",
+    replayTime: "日期推演",
+    day: "天",
+    resetDate: "回到今天",
+    controlOverview: "当前影响力",
+    activeDays: "活跃天数",
+    controlledArea: "领先区域",
+    controlTie: "并列",
+    importForParticipant: "导入参与者记录",
+    experimentalRules: "这项实验如何计算",
+    controlFormula:
+      "在每个位置，每条记录直接跑过贡献 10 分；圈内影响贡献最多 3 分，计算为 3 ÷ 该次跑步圈出的总面积（平方公里），上限为 3。大圈的影响会随面积摊薄。",
+    controlWindow:
+      "只计算观察当天及之前 29 个自然日。累计贡献最高者领先，相同则并列。向后调整日期，过期贡献会退出计算。",
+    controlLimits:
+      "一条记录在同一位置只贡献一次，重复绕圈不叠加。活跃天数和距离单独展示。这是待验证的实验参数，不代表正式排名或永久占有。",
+    noCompetitionRuns: "这 30 天内暂无贡献，请调整日期或导入记录。",
+    scenarioExplanation:
+      "基于奥林匹克森林公园公开步道模拟：A 跑南园＋北园大圈 4 次，B 跑南园小圈 20 次。日期相对今天生成，不是真实运动记录。",
+    sharedGeometryOnly:
+      "此视图仅展示汇总区域和贡献，不展示个人完整 GPS 路线或出发时间。",
+    controlMap: "领先参与者",
+    controlClick: "点击着色位置查看各方贡献",
+    controlDetails: "此处的贡献",
+    controlScoreHint:
+      "所选 30 天内此处的实验分数。跑过与圈入次数按独立运动记录统计。",
+    score: "贡献分",
+    routeShort: "跑过",
+    enclosedShort: "圈入",
+    allParticipantBackup:
+      "备份包含三个本地测试身份的全部有效记录，保留原始轨迹和归属身份。",
+    inspectCompetition: "查看竞争位置",
     routeFrequency: "跑过次数",
     enclosureFrequency: "圈到次数",
     periodSummary: "期间汇总",
-    familiarMap: "常跑地图",
+    familiarMap: "我的地图",
     mapPeriod: "地图时间范围",
     last30Days: "最近 30 天",
     allTime: "全部时间",
@@ -290,7 +379,7 @@ export const messages = {
       "这条记录包含多个片段。小间隔会自动处理，较大的缺失路段会保留。",
     city: "城市",
     allCities: "全部城市",
-    cityScope: "地图和运动记录按所选城市显示。",
+    cityScope: "地图聚焦一个城市；运动记录可查看全部城市。",
     cityHint: "根据跑步起点在本机匹配城市，可修改或填写其他城市。",
     saveCity: "保存城市",
     citySaved: "城市已更新。",
@@ -338,7 +427,7 @@ export const messages = {
     influenceLayer: "圈出的区域",
     rules: "了解圈地规则",
     local: "记录保存在当前浏览器",
-    version: "首个可玩版本 · v0.6",
+    version: "本地竞争实验 · v0.7A",
     samples: "体验示例轨迹",
     yourMap: "回到我的地图",
     sampleNote: "示例路线 · 不用于导航",
@@ -426,7 +515,7 @@ export const messages = {
     rule4:
       "无需账号，不自动上传活动。记录保存在当前浏览器，可以删除或导出备份；清理浏览器数据会移除记录。在线底图服务会收到正常的地图请求。",
     ruleFuture:
-      "以后可以再加入共同挑战和路线称号。当前版本先记录个人探索，不计算竞技分数。",
+      "我的地图展示个人跑步频率；独立的本地竞争实验可以用三个测试身份验证临时影响力。",
     learn: "试试示例路线",
     previewFooter: "保存后加入你的个人地图，示例数据不会混入。",
     undoSample: "示例数据不会改变你的个人地图。",

@@ -19,6 +19,7 @@ export type City = {
 };
 export type Activity = Analysis & {
   id: string;
+  userId?: import("./participants").UserId;
   fingerprint: string;
   name: string;
   nameEn?: string;

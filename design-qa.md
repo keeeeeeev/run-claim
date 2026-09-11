@@ -1,4 +1,18 @@
-# Design QA — v0.6.0
+# Design QA — v0.7.0-alpha.1
+
+Reviewed result: passed for the tested local competition and navigation flows.
+
+## v0.7A verification — 2026-09-11
+
+- Compared English desktop My map screenshots at 1440 × 1100 with both selected references in one combined image. The list-left/map-right composition and light/dark themes remain. Profile/mode controls and real public South + North Park geometry are intentional functional additions. Updated English README screenshots and added the local competition scenario screenshot. No private GPS screenshots are committed.
+- Scenario totals show A with 4 sessions / 4 active days and B with 20 / 20. A leads 1.10 km² and B 1.54 km². The accessible contested-spot action shows 40 direct-passage points for A versus 200 for B. Advancing 30 days clears all contributions and disables the detail action; returning to today restores them.
+- Imported-data mode correctly included A and B while excluding future-dated runs. A GPX/TCX batch assigned to B reported one ready file and one within-batch duplicate, even though A already had the matching public route. Saving and reload retained B's record and selected identity. Deleting that QA record left A's eight existing QA records unchanged; the B record remains recoverable.
+- Activities retained All cities. Opening a Shanghai QA record selected its city and showed Back to my map. That action restored the city aggregate. A participant without records showed an empty map and no-city state.
+- Chinese mobile layout tested at 390 × 844: document width and scroll width both 390. Map appears before summaries. Contribution table, legend, zoom/fit and bottom navigation remain readable and usable without horizontal overflow.
+- 66 automated tests pass. New tests cover direct/interior weights, area dilution, independent-session counts, active days, ties, calendar expiry, aggregate-only GeoJSON, legacy participant fallback, cross-participant duplicate scope, persistence/backup/recovery and map/history city selection.
+- TypeScript and production build pass; all four Sites packaging checks pass. The production preview loaded v0.7A after service-worker activation and displayed the Chinese competition scenario. Existing bundle-size warning remains. Physical-device installation/offline behavior, watch-export variation and experimental score balance remain pilot checks. Profiles are local simulation identities, not authentication or access control; no online multiplayer is implied.
+
+## Archived v0.6 verification
 
 Reviewed result: passed for the tested Familiar map flows.
 
