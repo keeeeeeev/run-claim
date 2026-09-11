@@ -1,4 +1,4 @@
-# Game rules — geometry prototype 0.4
+# Game rules — v0.6 familiarity / geometry 0.4
 
 ## Meaning of the layers
 
@@ -25,7 +25,7 @@ Visited and influenced sets are disjoint within both an activity and the persona
 
 JSTS UnaryUnionOp and Polygonizer extract exact planar faces from the complete recorded line network of one activity. A spatial-bucket near-return heuristic supplements this for imperfect GPS closure, with Turf decomposing candidate rings. File sections may jointly enclose an area. Endpoint gaps up to approximately 30 m may connect to another recorded section; existing edges supply the remaining boundary. Different activities are never combined to invent a new enclosure. Tiny, oversized or numerically invalid faces remain excluded. Noisy hairpins and nearly collinear GPS drift still need real-world validation; a visible shape in a screenshot alone does not establish a continuous recorded boundary.
 
-The user-facing rule is: **areas surrounded by the routes within one activity receive a lighter fill**. Small gaps are handled automatically, and the primary map has no recording-break markers. The route footprint can remain visible even when an interior cannot be filled. Existing saved activities are recalculated with these rules on load.
+In a single-run view, the user-facing rule is: **areas surrounded by the routes within one activity receive a lighter fill**. Small gaps are handled automatically, and the primary map has no recording-break markers. The route footprint can remain visible even when an interior cannot be filled. Existing saved activities are recalculated with these rules on load.
 
 ## Data quality limits
 
@@ -57,9 +57,17 @@ The long-term design separates historical personal footprints from temporary com
 - Route, area, and place assets may coexist; running, cycling, and hiking should not compete in one unadjusted scoring pool.
 - Personal activity can later project to small-team or shoe-brand layers without duplicating the underlying run.
 
-There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.4. Those are unresolved design decisions rather than implied shipped features.
+There are deliberately no +10/+3 score constants, fixed takeover thresholds, live owners, or decay timers in v0.6. Those are unresolved design decisions rather than implied shipped features.
 
-## User-facing terminology in v0.4
+## Familiar map in v0.6
+
+Count the distinct included activities at each location, separately for route passage and enclosure. A repeated lap within one recording still contributes once; a separate valid run contributes again. The most-revisited location and revisited area use the union of these contributions, counted once per activity. Counts follow the selected city and time period. Actual passage takes visual precedence if both counters exist at a location, but spot details show both.
+
+Last 30 days means today and 29 previous local calendar dates, based on the stored activity date. All time includes history through today. Future-dated, deleted and invalid-date records are excluded. Sample data uses its labeled reference date. Counts update on import, deletion, recovery, backup restore and date rollover; they are derived rather than persisted. Unique explored area still counts each location only once.
+
+Colors use four bands: 1, 2–3, 4–7 and 8+. Higher counts use deeper blue in light mode and brighter blue in dark mode, with exact counts in location details. This measures frequency, not competitive strength. A large enclosing loop and a smaller frequent loop can create different local counts, but no area-diluted score or owner is assigned.
+
+## User-facing terminology
 
 The main UI shows Distance and Area explored. The Running route toggle controls the route and its footprint together; Enclosed area controls the loop fill. Explored area uses the unique union of both sets, expressed in square kilometers. H3 cells stay internal. Exact repeated vertices are decomposed before polygonization so a shared connector does not hide an outer loop or create area from a retraced edge.
 

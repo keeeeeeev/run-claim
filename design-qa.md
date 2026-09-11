@@ -1,4 +1,18 @@
-# Design QA — v0.5.0
+# Design QA — v0.6.0
+
+Reviewed result: passed for the tested Familiar map flows.
+
+## v0.6 verification — 2026-09-11
+
+- Compared the English 1440 × 1024 public Olympic Forest Park sample with both selected references in the same input: `artifacts/qa/v06-compare-light.png` and `v06-compare-dark.png`. Period controls, numerical frequency legend and stronger repeat fill are intentional additions to the existing Familiar routes composition. Header, list, map, footer and both park outlines fit. No new actionable P0/P1/P2 findings in these comparisons.
+- Inspected light-to-deep and dim-to-bright frequency colors. Clicked South Park's interior and confirmed 0 route passages / 8 enclosures, then North Park's interior and confirmed 1 enclosure. This matches the visible contrast. Exact counts are available beyond the 8+ color band.
+- Last 30 days shows 9 fictional runs and 48.83 km; All time shows 10 runs and 53.93 km. Unique explored area stays 2.65 km². The most-revisited route spot changes from 9 to 10 passages. Changing periods clears stale location details.
+- Chinese mobile view tested at 390 × 844 with document and scroll widths both 390. The map appears before the activity list; period buttons, numerical legend and location details are usable without horizontal overflow. Evidence: `artifacts/qa/v06-mobile-dark.jpg`.
+- 58 tests pass, including calendar boundaries, local-day calculation, deleted/future/duplicate-ID exclusion, city scope, empty results, separate route/enclosure counts, repeated-session area stability, soft deletion/recovery and backup reconstruction. Existing import, geometry and naming tests remain green.
+- TypeScript and production build pass, with all four Sites packaging checks passing. The existing large-bundle warning remains. Verified the updated v0.6 production preview after service worker activation.
+- Frequency aggregation, controls and spot/legend presentation are separate modules. No private GPS files were used for screenshots or committed. This release counts activities per location, not laps, named route identities or competitive control. Physical-device PWA behavior, real-watch export variation and GPS-related neighboring-location noise remain pilot checks.
+
+## Archived v0.5 verification
 
 Reviewed result: passed for the tested naming flows.
 

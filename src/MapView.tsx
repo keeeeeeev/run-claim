@@ -12,12 +12,22 @@ import {
 } from "@phosphor-icons/react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { cellsGeoJSON, tracksGeoJSON } from "./engine";
+import { latLngToCell, cellToLatLng } from "h3-js";
+import {
+  frequencyGeoJSON,
+  frequencyColors,
+  type Familiarity,
+} from "./familiarity";
+import { FrequencyLegend, PlaceDetails } from "./FrequencyLegend";
 import { copy } from "./i18n";
 import type { Locale, Track } from "./types";
 maplibregl.setWorkerUrl(workerUrl);
 
 type Props = {
   tracks: Track[];
+  fitTracks?: Track[];
+  familiarity?: Familiarity;
+  periodLabel?: string;
   visited: string[];
   influenced: string[];
   dark: boolean;
@@ -39,10 +49,15 @@ export function MapView(props: Props) {
     route: true,
     influence: true,
   });
+  const [placeId, setPlaceId] = useState<string | null>(null);
+  const place = placeId ? props.familiarity?.cells.get(placeId) : undefined;
+  useEffect(() => {
+    setPlaceId(null);
+  }, [props.familiarity]);
   const t = (k: string) => copy(props.locale, k);
   function fit(animated = true) {
     const m = map.current,
-      points = latest.current.tracks.flat();
+      points = (latest.current.fitTracks ?? latest.current.tracks).flat();
     if (!m || !points.length) return;
     const bounds = new maplibregl.LngLatBounds();
     points.forEach((p) => bounds.extend([p.lon, p.lat]));
@@ -60,12 +75,59 @@ export function MapView(props: Props) {
       tracksGeoJSON(p.tracks),
     );
     (m.getSource("run-visited") as GeoJSONSource).setData(
-      cellsGeoJSON(p.visited),
+      p.familiarity
+        ? frequencyGeoJSON(p.visited, p.familiarity, "route")
+        : cellsGeoJSON(p.visited),
     );
     (m.getSource("run-influence") as GeoJSONSource).setData(
-      cellsGeoJSON(p.influenced),
+      p.familiarity
+        ? frequencyGeoJSON(p.influenced, p.familiarity, "enclosure")
+        : cellsGeoJSON(p.influenced),
     );
-    const start = p.tracks[0]?.[0];
+    const colors = frequencyColors[p.dark ? "dark" : "light"];
+    const fill = p.familiarity
+      ? [
+          "step",
+          ["get", "count"],
+          colors[0],
+          2,
+          colors[1],
+          4,
+          colors[2],
+          8,
+          colors[3],
+        ]
+      : p.dark
+        ? "#6b9cff"
+        : "#2870ef";
+    for (const id of ["influence-fill", "visited-fill"]) {
+      m.setPaintProperty(id, "fill-color", fill);
+      m.setPaintProperty(
+        id,
+        "fill-opacity",
+        p.familiarity
+          ? 0.78
+          : id === "visited-fill"
+            ? 0.49
+            : p.dark
+              ? 0.16
+              : 0.18,
+      );
+    }
+    m.setPaintProperty("route-halo", "line-opacity", p.familiarity ? 0 : 0.8);
+    m.setPaintProperty("route-line", "line-opacity", p.familiarity ? 0.35 : 1);
+    m.setPaintProperty("route-line", "line-width", p.familiarity ? 1.5 : 3.2);
+    m.setPaintProperty(
+      "influence-border",
+      "line-opacity",
+      p.familiarity ? 0.12 : 0.38,
+    );
+    m.setPaintProperty(
+      "visited-border",
+      "line-opacity",
+      p.familiarity ? 0.25 : 0.8,
+    );
+    const start = p.familiarity ? undefined : p.tracks[0]?.[0];
     (m.getSource("run-start") as GeoJSONSource).setData({
       type: "FeatureCollection",
       features: start
@@ -119,6 +181,11 @@ export function MapView(props: Props) {
       new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }),
       "bottom-left",
     );
+    m.on("click", (event) => {
+      if (!latest.current.familiarity) return;
+      const id = latLngToCell(event.lngLat.lat, event.lngLat.lng, 11);
+      setPlaceId(latest.current.familiarity.cells.has(id) ? id : null);
+    });
     let stylePending = true;
     function overlay() {
       if (cancelled || m.getSource("run-track")) return;
@@ -128,6 +195,7 @@ export function MapView(props: Props) {
         "run-visited",
         "run-influence",
         "run-start",
+        "run-picked",
       ])
         m.addSource(id, { type: "geojson", data: empty });
       const blue = latest.current.dark ? "#6b9cff" : "#2870ef";
@@ -193,6 +261,17 @@ export function MapView(props: Props) {
           "circle-color": blue,
           "circle-stroke-color": "#fff",
           "circle-stroke-width": 2.5,
+        },
+      });
+      m.addLayer({
+        id: "picked-spot",
+        source: "run-picked",
+        type: "circle",
+        paint: {
+          "circle-radius": 8,
+          "circle-color": "#2870ef",
+          "circle-stroke-color": "#fff",
+          "circle-stroke-width": 3,
         },
       });
       updateData();
@@ -283,7 +362,14 @@ export function MapView(props: Props) {
       updateData();
       fit();
     }
-  }, [props.focusKey, props.tracks, props.visited, props.influenced, ready]);
+  }, [
+    props.focusKey,
+    props.tracks,
+    props.visited,
+    props.influenced,
+    props.familiarity,
+    ready,
+  ]);
   useEffect(() => {
     const m = map.current;
     if (!ready || !m) return;
@@ -306,9 +392,29 @@ export function MapView(props: Props) {
           );
     }
   }, [layers, ready]);
+  useEffect(() => {
+    const m = map.current;
+    if (!ready || !m?.getSource("run-picked")) return;
+    const point =
+      placeId && props.familiarity?.cells.has(placeId)
+        ? cellToLatLng(placeId)
+        : null;
+    (m.getSource("run-picked") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: point
+        ? [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: { type: "Point", coordinates: [point[1], point[0]] },
+            },
+          ]
+        : [],
+    });
+  }, [placeId, props.familiarity, ready]);
   return (
     <section
-      className="map-surface"
+      className={`map-surface ${props.familiarity ? "frequency-map" : ""}`}
       aria-label={props.locale === "zh" ? "跑步轨迹地图" : "Running track map"}
     >
       <div className="map-canvas" ref={container} />
@@ -334,10 +440,44 @@ export function MapView(props: Props) {
                 onClick={() => setLayers((s) => ({ ...s, [key]: !s[key] }))}
               >
                 <Icon size={23} weight={key === "route" ? "bold" : "fill"} />
-                <span>{t(label)}</span>
+                <span>
+                  {t(
+                    props.familiarity
+                      ? key === "route"
+                        ? "routeFrequency"
+                        : "enclosureFrequency"
+                      : label,
+                  )}
+                </span>
               </button>
             ))}
+            {props.familiarity && (
+              <FrequencyLegend
+                locale={props.locale}
+                dark={props.dark}
+                hasPlaces={!!props.familiarity.peak}
+                onPeak={() => {
+                  const id = props.familiarity?.peak;
+                  if (!id) return;
+                  setPlaceId(id);
+                  const [lat, lon] = cellToLatLng(id);
+                  map.current?.easeTo({
+                    center: [lon, lat],
+                    zoom: 16,
+                    duration: 500,
+                  });
+                }}
+              />
+            )}
           </div>
+          {place && (
+            <PlaceDetails
+              locale={props.locale}
+              stats={place}
+              periodLabel={props.periodLabel ?? ""}
+              onClose={() => setPlaceId(null)}
+            />
+          )}
           <div className="map-controls">
             <button
               aria-label={t("zoomIn")}
@@ -356,7 +496,11 @@ export function MapView(props: Props) {
             </button>
           </div>
           <div className="map-caption">
-            {props.sample ? t("sampleNote") : props.label}
+            {props.familiarity
+              ? t("inspectPlace")
+              : props.sample
+                ? t("sampleNote")
+                : props.label}
           </div>
           {!ready && !failed && (
             <div className="map-loading">

@@ -17,6 +17,8 @@ No application server, activity API, login, or automatic third-party integration
 - `src/planar-areas.ts`: route intersection noding, repeated-edge union and bounded face extraction.
 - `src/cities.ts` and `src/CityField.tsx`: local city suggestions, city grouping/defaults and editable labels.
 - `src/storage.ts`: IndexedDB, atomic rename/delete/recovery transactions, backup validation, reconstruction, and merge writes.
+- `src/familiarity.ts`: calendar filtering and per-location route/enclosure/run counts derived from active records.
+- `src/FamiliarityControls.tsx` and `src/FrequencyLegend.tsx`: period controls, numerical color legend and accessible location details.
 - `src/activity-names.ts`: time-of-day categories, localized display names and custom-name validation.
 - `src/i18n.ts`: complete English/Chinese message dictionaries and browser language matching.
 - `src/samples.ts`: public-path example activity fixtures. Their statistics are calculated by the same engine.
@@ -31,7 +33,7 @@ No application server, activity API, login, or automatic third-party integration
 | `automaticName`         | Optional persisted time-of-day category; absent for legacy/custom titles |
 | `nameEn`                | Optional English translation for curated sample or legacy titles         |
 | `source`                | `gpx`, `fit`, `tcx` or transient `sample`                                |
-| `activityType`          | `running` in v0.5                                                        |
+| `activityType`          | `running` in v0.6                                                        |
 | `tracks`                | Separate arrays of WGS84 points and optional original timestamps         |
 | `distanceKm`            | Calculated distance along retained segments                              |
 | `visited`, `influenced` | Disjoint H3 cell ID sets                                                 |
@@ -43,6 +45,14 @@ No application server, activity API, login, or automatic third-party integration
 The aggregate is derived from activity cell sets and is not stored as a second source of truth. Deleting an activity immediately changes derived coverage. A restore recalculates all geometry and fingerprints rather than trusting cell IDs or metrics in uploaded JSON.
 
 City metadata stores a stable catalog/custom ID and bilingual display names. The initial default is the most recent run’s city (run date, then track time), with a remembered manual selection and an All cities option. A newly saved import opens its newest run’s city. See [city data](city-data.md) for attribution and inference limits.
+
+## Familiarity aggregation
+
+Filter the selected city’s active records by the stored activity date before aggregation. The default window includes today and the preceding 29 local calendar dates; All time includes dates through today. Date arithmetic uses UTC calendar boundaries to avoid DST duration errors, with the reference day derived from the device’s local calendar. Samples use the explicit sample reference date. Duplicate IDs and deleted/invalid/future-dated records are excluded by the period selector.
+
+Each activity contributes at most one route visit and one enclosure visit per location. The original per-activity visited/interior sets remain disjoint. Across activities, a location can have both independent counters; the route footprint takes display precedence. A third run counter counts the union of both contributions once per activity and supplies revisited area. Last date is the latest included activity date. Counts are derived in memory and are never stored in backups as another source of truth.
+
+Map GeoJSON carries a count property for numerical color steps at 2, 4 and 8. React renders spot details as text, with a visible selected-location marker. The feature does not infer named route identities, assign competitive weights, or form new enclosures across activities. The geometry rules version stays at 0.4.
 
 ## Persistence and backup
 

@@ -56,6 +56,13 @@ import {
 } from "./cities";
 import { activityName } from "./activity-names";
 import { routeLinework } from "./route-geometry";
+import {
+  familiarity,
+  periodActivities,
+  localToday,
+  type Period,
+} from "./familiarity";
+import { FamiliarityControls } from "./FamiliarityControls";
 import { MapView } from "./MapView";
 
 function preference(key: string, fallback: string) {
@@ -176,7 +183,18 @@ export function App() {
     [toast, setToast] = useState<{ key: string; error?: boolean } | null>(null),
     [importError, setImportError] = useState<string | null>(null),
     [dragging, setDragging] = useState(false),
-    [all, setAll] = useState(false);
+    [all, setAll] = useState(true);
+  const [period, setPeriod] = useState<Period>("30d");
+  const [today, setToday] = useState(localToday);
+  useEffect(() => {
+    const refresh = () => setToday(localToday());
+    const timer = window.setInterval(refresh, 60000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
   const [cityPreference, setCityPreference] = useState(() =>
     preference("rc-city", "latest"),
   );
@@ -229,7 +247,13 @@ export function App() {
 
   const selected =
     preview ?? active.find((a) => a.id === selectedId) ?? active[0];
-  const allCells = useMemo(() => union(active), [active]),
+  const referenceDay = demo && page === "map" ? samples[0].date : today;
+  const periodRuns = useMemo(
+    () => periodActivities(active, period, referenceDay),
+    [active, period, referenceDay],
+  );
+  const heat = useMemo(() => familiarity(periodRuns), [periodRuns]);
+  const allCells = heat,
     personalCells = useMemo(() => union(records), [records]);
   const shownCells =
     all && !preview ? allCells : (selected ?? { visited: [], influenced: [] });
@@ -237,7 +261,7 @@ export function App() {
     areaKm2([...new Set([...cells.visited, ...cells.influenced])]);
   const shownDistance =
     all && !preview
-      ? active.reduce((sum, a) => sum + a.distanceKm, 0)
+      ? periodRuns.reduce((sum, a) => sum + a.distanceKm, 0)
       : (selected?.distanceKm ?? 0);
   const newArea = preview
     ? exploredArea(union([...records, preview])) - exploredArea(personalCells)
@@ -245,9 +269,9 @@ export function App() {
   const shownTracks = useMemo(
     () =>
       all && !preview
-        ? active.flatMap((a) => routeLinework(a.tracks))
+        ? periodRuns.flatMap((a) => routeLinework(a.tracks))
         : routeLinework(selected?.tracks ?? []),
-    [all, preview, active, selected],
+    [all, preview, periodRuns, selected],
   );
   const name = (a: Activity) => activityName(a, locale);
   const number = (n: number, digits = 0) =>
@@ -677,7 +701,7 @@ export function App() {
                   onClick={() => {
                     setDemo(false);
                     setSelectedId("");
-                    setAll(false);
+                    setAll(true);
                   }}
                 >
                   {t("yourMap")}
@@ -838,7 +862,7 @@ export function App() {
                     ))}
                   </div>
                   <section className="impact">
-                    <h2>{t(all ? "total" : "impact")}</h2>
+                    <h2>{t(all ? "familiarMap" : "impact")}</h2>
                     <div className="impact-stat-grid">
                       <div>
                         <span>{t("distance")}</span>
@@ -855,7 +879,11 @@ export function App() {
                         </strong>
                       </div>
                     </div>
-                    <p className="help-text">{t("repeat")}</p>
+                    <p className="help-text">
+                      {all
+                        ? `${t("revisitedArea")} ${number(areaKm2(heat.repeated), 2)} km² · ${t("uniqueAreaHint")}`
+                        : t("repeat")}
+                    </p>
                     <button
                       className="inline-link details-link"
                       onClick={() => {
@@ -864,7 +892,7 @@ export function App() {
                         setModal("details");
                       }}
                     >
-                      {t(all ? "total" : "details")}
+                      {t(all ? "periodSummary" : "details")}
                       <ArrowRight size={19} />
                     </button>
                     {!demo && !all && selected && (
@@ -891,7 +919,7 @@ export function App() {
                     onClick={() => setAll((v) => !v)}
                   >
                     <MapTrifold size={19} />
-                    {all ? t("one") : t("all")}
+                    {all ? t("one") : t("familiarMap")}
                     <ArrowUpRight size={15} />
                   </button>
                 </>
@@ -917,16 +945,37 @@ export function App() {
                 </div>
               )}
             </aside>
-            <MapView
-              tracks={shownTracks}
-              visited={shownCells.visited}
-              influenced={shownCells.influenced}
-              dark={dark}
-              locale={locale}
-              label={all ? t("total") : selected ? name(selected) : t("map")}
-              sample={demo && !preview}
-              focusKey={`${selectedCity}-${selected?.id ?? "empty"}-${all}`}
-            />
+            <div className="map-column">
+              {all && !preview && (
+                <FamiliarityControls
+                  locale={locale}
+                  period={period}
+                  onPeriod={setPeriod}
+                  count={periodRuns.length}
+                  today={referenceDay}
+                  sample={demo}
+                />
+              )}
+              <MapView
+                familiarity={all && !preview ? heat : undefined}
+                periodLabel={t(period === "30d" ? "last30Days" : "allTime")}
+                tracks={shownTracks}
+                fitTracks={
+                  all && !preview && !periodRuns.length
+                    ? selected?.tracks
+                    : undefined
+                }
+                visited={shownCells.visited}
+                influenced={shownCells.influenced}
+                dark={dark}
+                locale={locale}
+                label={
+                  all ? t("familiarMap") : selected ? name(selected) : t("map")
+                }
+                sample={demo && !preview}
+                focusKey={`${selectedCity}-${selected?.id ?? "empty"}-${all}-${period}`}
+              />
+            </div>
           </div>
         ) : (
           <section className="history-section">
@@ -1074,7 +1123,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.5</span>
+            <span>v0.6</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -1381,7 +1430,7 @@ export function App() {
               setPreview(null);
               setDemo(!demo);
               setSelectedId(samples[0].id);
-              setAll(false);
+              setAll(true);
               setPage("map");
               setModal(null);
             }}
@@ -1405,23 +1454,22 @@ export function App() {
               </section>
             ))}
           </div>
+          <p className="help-text">{t("frequencyRule")}</p>
           <p className="future-note">{t("ruleFuture")}</p>
         </Dialog>
       )}
       {modal === "details" && selected && (
-        <Dialog title={all ? t("total") : name(selected)} onClose={closeModal}>
+        <Dialog
+          title={all ? t("periodSummary") : name(selected)}
+          onClose={closeModal}
+        >
           <p className="dialog-intro">
             {all
-              ? `${active.length} ${t("runs")}`
+              ? `${periodRuns.length} ${t("runs")} · ${t(period === "30d" ? "last30Days" : "allTime")}`
               : `${date(selected.date, true)} · ${selected.source === "sample" ? t("sample") : selected.source.toUpperCase()}`}
           </p>
           <div className="detail-distance">
-            {number(
-              all
-                ? active.reduce((s, a) => s + a.distanceKm, 0)
-                : selected.distanceKm,
-              2,
-            )}
+            {number(all ? shownDistance : selected.distanceKm, 2)}
             <small> km</small>
           </div>
           <div className="detail-rows">

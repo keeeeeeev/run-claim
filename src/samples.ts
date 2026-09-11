@@ -58,3 +58,22 @@ export const samples: Activity[] = source.map((s) => {
     city: inferCity(tracks),
   };
 });
+
+// Fictional repeat sessions on the same public South Park geometry.
+for (const [i, date] of [
+  "2026-09-05",
+  "2026-09-04",
+  "2026-09-03",
+  "2026-09-02",
+  "2026-09-01",
+  "2026-08-31",
+  "2026-08-01",
+].entries()) {
+  samples.push({
+    ...samples[2],
+    id: `sample-repeat-${i}`,
+    fingerprint: `sample-repeat-${i}`,
+    date,
+    createdAt: date,
+  });
+}

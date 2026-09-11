@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.5.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
+**Status:** v0.6.0 — first playable, single-user Web/PWA. No account is required. Competitive ownership is not implemented.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
 
@@ -25,9 +25,10 @@ _Public Olympic Forest Park path geometry with example activity data. [Route sou
 
 The interface supports Simplified Chinese and English, selected from the browser's ordered language preferences. A manual selection takes priority. Light, dark, and system themes change both the interface and basemap. Settings persist in the current browser.
 
-## What v0.5 includes
+## What v0.6 includes
 
 - Responsive map and activity history for desktop and mobile browsers.
+- Familiar map with separate route/area frequencies, 30-day and all-time views, numerical color bands and exact place counts.
 - City selection defaults to the latest run’s city, remembers your selection, and includes All cities. City suggestions are calculated locally and can be corrected before or after saving.
 - Shared-boundary and crossing loops use the full route network of each activity. Small endpoint gaps up to about 30 m are repaired automatically; larger missing stretches are preserved.
 - MapLibre vector basemap, pan/zoom, fit-to-track, and running-route and enclosed-area layers.
@@ -43,6 +44,18 @@ The interface supports Simplified Chinese and English, selected from the browser
 - Public-path Olympic Forest Park examples, isolated from saved personal activities.
 
 The game does not record runs, read Apple Health, or automatically synchronize a watch. Multiplayer, dynamic control scores, 30-day decay, 90-day route titles, teams, and shoe brands remain future work.
+
+## Repeated runs on your Familiar map
+
+The map opens in a frequency view for the last 30 local calendar dates: today and the preceding 29 days. Switch to All time for history through today. City filtering applies before counting; individual run selection and import previews retain their original route/area view.
+
+- Each saved run contributes once per location. Repeated laps within one recording do not multiply the count, and recognized duplicate imports add nothing.
+- Routes count runs that passed through a location; enclosed areas count runs that surrounded it. Actual passage takes visual precedence where these overlap. Tap the map to see both exact counts and the latest included date; the legend also offers a keyboard-accessible most-revisited spot.
+- The four bands are **1**, **2–3**, **4–7**, and **8+** runs. Light mode uses increasingly deep blues; dark mode uses increasingly bright blues. Exact counts remain visible above eight.
+- Unique explored area never multiplies with repeated runs. Revisited area is the union of locations covered by at least two included activities, whether passed through or enclosed.
+- Deletion, recovery, imports and backup restore automatically rebuild counts. The app refreshes its date window on focus and once per minute. Future-dated records are excluded until their activity date arrives.
+
+The English screenshots use ten fictional sessions on the public Olympic Forest Park routes. Nine fall inside the labeled sample period; repeated South Park loops make the south stronger than the north. This is personal running frequency, not a control score or ownership claim. Named shared routes, automatic route matching and competitive weights remain future work.
 
 ## Run names
 

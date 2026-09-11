@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0] — 2026-09-11
+
+### Added
+
+- Familiar map as the initial view, showing repeated route passages and enclosures through four numerical color bands.
+- Last 30 days and All time views, filtered by city and activity date. The sample period has an explicit fixed reference date.
+- Clickable spot details with independent route/enclosure counts and latest included date, plus a keyboard-accessible most-revisited spot.
+- Revisited-area summary while retaining unique explored area.
+- Fictional repeated South Park sessions on public Olympic Forest Park geometry, with English light/dark screenshots.
+
+### Behavior
+
+- Count each run once per location, including repeated laps in the same recording. Recognized duplicate imports add nothing.
+- Rebuild counts from active records after import, deletion, recovery and backup restore; refresh the calendar window on focus and once per minute.
+- Single-run and import previews retain ordinary route and area rendering. Geometry rules remain at 0.4.
+- Isolate frequency aggregation, period controls and legend/details in dedicated modules. No competitive scores or new cross-activity enclosures are introduced.
+
+### Validation
+
+- 58 automated tests cover period boundaries, deleted and future records, repeat counts, independent route/area contributions, stable unique area, recovery, backups and existing import/geometry behavior.
+- Desktop/mobile browser checks for frequency views, exact spot counts, language/theme switching and time-period changes.
+
 ## [0.5.0] — 2026-09-11
 
 ### Added
