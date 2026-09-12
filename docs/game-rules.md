@@ -73,3 +73,9 @@ The main UI shows Distance and Area explored. The Running route toggle controls 
 ## Recovery
 
 Single and batch deletion move records to Recently deleted in the same browser. They stop contributing to map coverage and active backups immediately. Recovery preserves raw tracks and skips activities already present. There is no automatic purge; clearing site data removes both active and deleted records.
+
+## Shared contribution model — v0.7A.4
+
+Every effective contributor remains a participant. At each location, totalScore is the sum of participant scores, and each share is score / totalScore (a precise fraction from 0 to 1). Current leaders are all participants tied for the highest contribution under the existing 1e-9 comparison tolerance. The compatible winner field remains a participant ID or tie for map coloring. Non-leaders are never zeroed. Empty locations have no participant or ownership result.
+
+Whole display percentages use the largest-remainder method, with participant ID breaking equal remainder ties; this can display 34/33/33 for a true three-way tie. Leadership always follows exact scores. A positive share rounded to zero displays as <1%, while absent contributions display 0%. These are explanatory proportions, not permanent property rights. No additional laps multiplier, new contribution weights or cross-activity enclosure is introduced.

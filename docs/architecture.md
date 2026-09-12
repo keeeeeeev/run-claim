@@ -101,3 +101,7 @@ Competition maps receive no raw tracks. Fit bounds derive from aggregate polygon
 `activityContributions` derives one contribution per activity/location: maximum covering-face influence, then direct-passage override. Missing or old caches are analyzed from raw tracks, never converted into one union-sized face. `competition` accepts validated Claim parameters and returns the effective parameter values. `claim-scenarios.ts` provides deterministic synthetic track fixtures reused by the Lab and regression tests; synthetic activities never enter storage automatically.
 
 Loads and recovery upgrade face caches while preserving v0.4 metadata and recorded distance. Backup JSON omits face caches and restores them from cleaned original tracks; supplied caches are ignored. No new database, authentication, backend or remote sharing is introduced.
+
+### Shared contribution output — v0.7A.4
+
+ControlSpot adds totalScore, participantCount and leaders. Each Contribution adds share (full-precision 0–1 fraction) and sharePercent (apportioned whole percentage). The winner field remains compatible with aggregate map coloring. All fields are derived after the existing date filtering and activity contribution pass, so imports, deletion, recovery, parameters and replay recompute them together. They never enter IndexedDB or backups. Personal familiarity, geometry caches and imported raw data are unchanged.

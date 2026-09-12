@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.7.0-alpha.3 (v0.7A.3) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
+**Status:** v0.7.0-alpha.4 (v0.7A.4) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
 
@@ -57,7 +57,7 @@ The map opens in a frequency view for the last 30 local calendar dates: today an
 
 The English screenshots use ten fictional sessions on the public Olympic Forest Park routes. Nine fall inside the labeled sample period; repeated South Park loops make the south stronger than the north. This is personal running frequency, not a control score or ownership claim. Named shared routes and automatic route matching remain future work; the separate competition lab uses explicitly experimental weights.
 
-## Local competition lab — v0.7A.3
+## Local competition lab — v0.7A.4
 
 Switch from **My map** to **Local competition lab** to compare temporary influence.
 
@@ -73,6 +73,8 @@ Each face retains its own geodesic area and interior cells. A small loop in the 
 The Lab includes ten deterministic scenarios: one large/small session each, four versus twenty sessions, twenty laps versus twenty active days, direct passage versus enclosure, mixed loop sizes in one run, partial overlap, figure-eight, out-and-back plus loop, tie, and day-31 expiry. The original public Olympic Forest Park example remains available. Each scenario includes an observation guide and accessible buttons that inspect representative locations. Previous/next navigation makes comparison quick. Parameter controls distinguish unapplied edits from active values, show contribution examples, and reset to defaults; the 30-day window stays fixed. Parameters are transient and do not modify activity data.
 
 Older local records and recovery entries rebuild their face caches from raw tracks. Backups omit face caches and reconstruct them on import. Selected locations stay open when applied parameters change, with updated contribution totals. Details explain single-participant influence, leads and ties, and expose a per-participant calculation breakdown.
+
+Each location now retains its total contribution, participant count, all current leaders and every contributor’s exact fraction (`score / totalScore`). The Lab displays whole contribution percentages, including non-leaders. A largest-remainder allocation makes rounded values total 100; tiny positive shares display as <1%. Display rounding never determines who leads. Shares are derived on every aggregation and are not saved as historical ownership. Ordinary Territory filters and conditional action hints remain the next UI task.
 
 These constants are a testable starting point, not validated game balance. Profiles are **not accounts or access controls**: anyone using this browser can switch between them. The competition map renders aggregate areas rather than raw GPS tracks or start timestamps, but all original records remain in the local database and backups. No data is published to other runners.
 

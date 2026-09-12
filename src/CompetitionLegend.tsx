@@ -64,14 +64,16 @@ export function ControlDetails({
       </header>
       <p className="control-reason">{reason}</p>
       <p className="help-text">{t("controlScoreHint")}</p>
+      <p className="help-text">{t("shareExplanation")}</p>
       <table>
         <thead>
           <tr>
-            <th>{t("participant")}</th>
+            <th>{locale === "en" ? "Runner" : t("participant")}</th>
             <th>{t("score")}</th>
-            <th>{t("routeShort")}</th>
-            <th>{t("enclosedShort")}</th>
-            <th>{t("activeDays")}</th>
+            <th>{t("territoryShare")}</th>
+            <th>{locale === "en" ? "Passes" : t("routeShort")}</th>
+            <th>{locale === "en" ? "Enclosed" : t("enclosedShort")}</th>
+            <th>{locale === "en" ? "Days" : t("activeDays")}</th>
           </tr>
         </thead>
         <tbody>
@@ -81,6 +83,9 @@ export function ControlDetails({
               <tr key={id}>
                 <th>{id.toUpperCase()}</th>
                 <td>{(c?.score ?? 0).toFixed(2)}</td>
+                <td>
+                  {c && c.sharePercent === 0 ? "<1" : (c?.sharePercent ?? 0)}%
+                </td>
                 <td>{c?.route ?? 0}</td>
                 <td>{c?.enclosure ?? 0}</td>
                 <td>{c?.days.size ?? 0}</td>
@@ -91,6 +96,7 @@ export function ControlDetails({
       </table>
       <details className="score-explanation">
         <summary>{t("labCalculation")}</summary>
+        <p>{t("shareRounding")}</p>
         <p>{t("labCalculationHint")}</p>
         {participantIds
           .filter((id) => spot.contributions[id])

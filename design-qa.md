@@ -1,4 +1,4 @@
-# Design QA — v0.7.0-alpha.3
+# Design QA — v0.7.0-alpha.4
 
 Reviewed result: passed for Claim task 1. Further Lab presentation work remains task 2.
 
@@ -165,3 +165,10 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Browser verified scenario guide navigation and representative-location inspection. Changing the interior maximum from 3 to 2 updates the same open location to 2.00; reset restores default values.
 - At 390 × 844, the document has no horizontal overflow; contribution details scroll within the map and bottom navigation remains available.
 - 78 automated tests pass, including parameter draft/apply/reset validation and inspection target coverage for all ten synthetic scenarios.
+
+## v0.7A.4 shared contribution verification — 2026-09-12
+
+- 82 tests pass, covering all seven shared-contribution acceptance criteria alongside geometry, import, persistence, duplicate and backup regressions. TypeScript, production build and four Sites packaging checks pass.
+- Browser verified the public Olympic overlap: B remains leader at 83%, A retains 17%. English Lab details expose shares without changing map coloring.
+- At 390 × 844, both page and contribution card have no horizontal overflow. The contribution table uses compact headings; rounding details remain expandable. The English Olympic Lab screenshot is updated.
+- Core task only: ordinary Territory navigation, filters and near-lead hints remain task 2. No online sharing or storage migration.

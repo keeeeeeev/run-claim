@@ -2085,7 +2085,8 @@ legend {
   width: 350px;
 }
 .control-details table {
-  font-size: 11px;
+  table-layout: fixed;
+  font-size: 10px;
   width: 100%;
   border-collapse: collapse;
 }
@@ -2094,6 +2095,9 @@ legend {
   padding: 7px 3px;
   text-align: right;
   border-bottom: 1px solid var(--line);
+}
+.control-details th {
+  overflow-wrap: anywhere;
 }
 .control-details th:first-child {
   text-align: left;

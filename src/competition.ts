@@ -18,9 +18,16 @@ export type Contribution = {
   route: number;
   enclosure: number;
   score: number;
+  /** Exact fraction of all effective contributions at this location (0–1). */
+  share: number;
+  /** Whole percentages apportioned to total 100; never used for ranking. */
+  sharePercent: number;
   days: Set<string>;
 };
 export type ControlSpot = {
+  totalScore: number;
+  participantCount: number;
+  leaders: UserId[];
   winner: UserId | "tie";
   contributions: Partial<Record<UserId, Contribution>>;
 };
@@ -105,11 +112,19 @@ export function competition(
     summary.days.add(activity.date);
     summary.distanceKm += activity.distanceKm;
     for (const [id, entry] of activityContributions(activity, rules)) {
-      const spot = cells.get(id) ?? { winner: user, contributions: {} };
+      const spot: ControlSpot = cells.get(id) ?? {
+        winner: user,
+        contributions: {},
+        totalScore: 0,
+        participantCount: 0,
+        leaders: [],
+      };
       const contribution = spot.contributions[user] ?? {
         route: 0,
         enclosure: 0,
         score: 0,
+        share: 0,
+        sharePercent: 0,
         days: new Set<string>(),
       };
       if (entry.kind === "route") contribution.route++;
@@ -130,11 +145,29 @@ export function competition(
     const ranking = Object.entries(spot.contributions).sort(
       (a, b) => b[1]!.score - a[1]!.score,
     );
-    spot.winner =
-      ranking.length > 1 &&
-      Math.abs(ranking[0][1]!.score - ranking[1][1]!.score) < 1e-9
-        ? "tie"
-        : (ranking[0][0] as UserId);
+    spot.totalScore = ranking.reduce((total, [, c]) => total + c!.score, 0);
+    spot.participantCount = ranking.length;
+    spot.leaders = ranking
+      .filter(([, c]) => Math.abs(ranking[0][1]!.score - c!.score) < 1e-9)
+      .map(([user]) => user as UserId);
+    spot.winner = spot.leaders.length > 1 ? "tie" : spot.leaders[0];
+    // Largest remainder keeps whole percentages at 100 without changing scores or ties.
+    const remainders = ranking
+      .map(([user, c]) => {
+        c!.share = c!.score / spot.totalScore;
+        c!.sharePercent = Math.floor(c!.share * 100);
+        return {
+          user: user as UserId,
+          remainder: c!.share * 100 - c!.sharePercent,
+        };
+      })
+      .sort(
+        (a, b) => b.remainder - a.remainder || a.user.localeCompare(b.user),
+      );
+    const remaining =
+      100 - ranking.reduce((total, [, c]) => total + c!.sharePercent, 0);
+    for (const { user } of remainders.slice(0, remaining))
+      spot.contributions[user]!.sharePercent++;
     owned[spot.winner].push(id);
   }
   for (const id of participantIds) summaries[id].areaKm2 = areaKm2(owned[id]);

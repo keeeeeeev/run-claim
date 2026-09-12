@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.0-alpha.4] — 2026-09-12
+
+### Shared territory contribution model — task 1
+
+- Derive total contribution, participant count, current leaders and every participant’s exact share at each location. Non-leaders retain their full contribution and share.
+- Recompute shares from effective records in the existing 30-calendar-day window. Keep per-face weights, direct precedence, per-record deduplication and My map unchanged.
+- Add a bilingual share column to Lab location details. Whole percentages use largest-remainder rounding to total 100; positive shares rounded to zero display as <1%. Exact contributions determine ties, independent of displayed percentages.
+- Cover three-way shares, ties, rounding, expiry, removal/restoration, empty results, small shares and duplicate laps with regression tests. No database migration or online multiplayer is introduced.
+
 ## [0.7.0-alpha.3] — 2026-09-12
 
 ### Lab interaction — task 2
