@@ -1,4 +1,4 @@
-# Design QA — v0.7.0-alpha.4
+# Design QA — v0.7.0-alpha.5
 
 Reviewed result: passed for Claim task 1. Further Lab presentation work remains task 2.
 
@@ -172,3 +172,10 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Browser verified the public Olympic overlap: B remains leader at 83%, A retains 17%. English Lab details expose shares without changing map coloring.
 - At 390 × 844, both page and contribution card have no horizontal overflow. The contribution table uses compact headings; rounding details remain expandable. The English Olympic Lab screenshot is updated.
 - Core task only: ordinary Territory navigation, filters and near-lead hints remain task 2. No online sharing or storage migration.
+
+## v0.7A.5 ordinary Territory verification — 2026-09-12
+
+- 86 automated tests pass, including participation filters, conservative near-lead hints, real before/after import feedback, duplicate/expired records and ordinary details without Lab terms. Production build and four Sites packaging checks pass.
+- Browser verified English and Chinese territory navigation, Mine, Within reach, accessible spot inspection and a 44% / 56% conditional hint using the public Olympic example. The original low-share 4/20 example produced an empty Within reach view as expected.
+- 390 × 844 mobile view has no horizontal overflow. Dark-mode Chinese details show leader, shares and conditional hint within a scrollable card above bottom navigation. Desktop view keeps the map dominant and omits Lab controls.
+- Updated the English public Olympic territory screenshot. Individual and batch save handlers feed the tested before/after aggregator; no private records were uploaded, modified or removed during this UI QA.

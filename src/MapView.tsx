@@ -1,4 +1,7 @@
 import { controlGeoJSON, type Competition } from "./competition";
+import { TerritoryDetails } from "./TerritoryView";
+import type { TerritoryFilter } from "./territory";
+import type { UserId } from "./participants";
 import { participantColors } from "./participants";
 import { CompetitionLegend, ControlDetails } from "./CompetitionLegend";
 import { useEffect, useRef, useState } from "react";
@@ -31,6 +34,7 @@ type Props = {
   fitTracks?: Track[];
   familiarity?: Familiarity;
   competition?: Competition;
+  territory?: { user: UserId; filter: TerritoryFilter };
   periodLabel?: string;
   visited: string[];
   influenced: string[];
@@ -146,7 +150,9 @@ export function MapView(props: Props) {
         id,
         "fill-opacity",
         p.competition
-          ? 0.68
+          ? p.territory?.filter === "mine"
+            ? ["case", ["==", ["get", "winner"], p.territory.user], 0.78, 0.23]
+            : 0.68
           : p.familiarity
             ? 0.78
             : id === "visited-fill"
@@ -415,6 +421,7 @@ export function MapView(props: Props) {
     props.influenced,
     props.familiarity,
     props.competition,
+    props.territory,
     ready,
   ]);
   useEffect(() => {
@@ -481,7 +488,15 @@ export function MapView(props: Props) {
             aria-label={props.locale === "zh" ? "地图图层" : "Map layers"}
           >
             {props.competition ? (
-              <CompetitionLegend locale={props.locale} />
+              props.territory ? (
+                <span>
+                  {props.locale === "zh"
+                    ? "点击位置，查看你的参与"
+                    : "Select a spot to see your share"}
+                </span>
+              ) : (
+                <CompetitionLegend locale={props.locale} />
+              )
             ) : (
               (
                 [
@@ -528,7 +543,11 @@ export function MapView(props: Props) {
                   });
                 }}
               >
-                {t("inspectCompetition")}
+                {props.territory
+                  ? props.locale === "zh"
+                    ? "查看一个位置"
+                    : "Explore a spot"
+                  : t("inspectCompetition")}
               </button>
             )}
             {props.familiarity && (
@@ -550,14 +569,23 @@ export function MapView(props: Props) {
               />
             )}
           </div>
-          {controlSpot && (
-            <ControlDetails
-              parameters={props.competition!.parameters}
-              spot={controlSpot}
-              locale={props.locale}
-              onClose={() => setPlaceId(null)}
-            />
-          )}
+          {controlSpot &&
+            (props.territory ? (
+              <TerritoryDetails
+                spot={controlSpot}
+                user={props.territory.user}
+                locale={props.locale}
+                direct={props.competition!.parameters.direct}
+                onClose={() => setPlaceId(null)}
+              />
+            ) : (
+              <ControlDetails
+                parameters={props.competition!.parameters}
+                spot={controlSpot}
+                locale={props.locale}
+                onClose={() => setPlaceId(null)}
+              />
+            ))}
           {place && (
             <PlaceDetails
               locale={props.locale}
@@ -579,13 +607,24 @@ export function MapView(props: Props) {
             >
               <Minus />
             </button>
-            <button aria-label={t("fit")} onClick={() => fit()}>
+            <button
+              aria-label={
+                props.territory
+                  ? props.locale === "zh"
+                    ? "查看整张地图"
+                    : "Fit map"
+                  : t("fit")
+              }
+              onClick={() => fit()}
+            >
               <Crosshair />
             </button>
           </div>
           <div className="map-caption">
             {props.competition
-              ? t("simulationTitle")
+              ? props.territory
+                ? props.label
+                : t("simulationTitle")
               : props.familiarity
                 ? t("inspectPlace")
                 : props.sample

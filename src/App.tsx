@@ -5,6 +5,8 @@ import {
   participantName,
   type UserId,
 } from "./participants";
+import { TerritoryView } from "./TerritoryView";
+import { territoryUpdate } from "./territory";
 import { CompetitionView } from "./CompetitionView";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -24,6 +26,7 @@ import {
   Question,
   Trash,
   MapTrifold,
+  Flag,
   ClockCounterClockwise,
   X,
   FileArrowUp,
@@ -203,7 +206,19 @@ export function App() {
     return isUserId(id) ? id : "a";
   });
   const [importUser, setImportUser] = useState<UserId>(currentUser);
-  const [competitionMode, setCompetitionMode] = useState(false);
+  const [mapKind, setMapKind] = useState<"personal" | "territory" | "lab">(
+    "personal",
+  );
+  const competitionMode = mapKind === "lab",
+    territoryMode = mapKind === "territory",
+    sharedMode = competitionMode || territoryMode;
+  const setCompetitionMode = (value: boolean) =>
+    setMapKind(value ? "lab" : "personal");
+  const [territoryRequest, setTerritoryRequest] = useState(0);
+  const [feedbackCity, setFeedbackCity] = useState("");
+  const [runFeedback, setRunFeedback] = useState<ReturnType<
+    typeof territoryUpdate
+  > | null>(null);
   const [historyCity, setHistoryCity] = useState(() =>
     preference("rc-history-city", "all"),
   );
@@ -459,7 +474,15 @@ export function App() {
         setImportError("duplicate");
         return;
       }
+      const feedback = territoryUpdate(
+        records,
+        activities,
+        activityUser(activities[0]),
+        today,
+      );
       await saveBatch(activities);
+      setRunFeedback(feedback);
+      setFeedbackCity(activityCity(activities[0]).id);
       chooseUser(activityUser(activities[0]));
       setCompetitionMode(false);
       setRecords((old) => [...old, ...activities]);
@@ -506,7 +529,15 @@ export function App() {
         name: preview.name.trim(),
         fingerprint: identity,
       };
+      const feedback = territoryUpdate(
+        records,
+        [activity],
+        activityUser(activity),
+        today,
+      );
       await saveActivity(activity);
+      setRunFeedback(feedback);
+      setFeedbackCity(activityCity(activity).id);
       chooseUser(activityUser(activity));
       setAll(false);
       setRecords((old) => [...old, activity]);
@@ -692,10 +723,20 @@ export function App() {
           aria-label={locale === "zh" ? "主导航" : "Main navigation"}
         >
           <button
-            className={page === "map" ? "active" : ""}
+            className={page === "map" && !sharedMode ? "active" : ""}
             onClick={returnToMap}
           >
             {t("map")}
+          </button>
+          <button
+            className={page === "map" && territoryMode ? "active" : ""}
+            onClick={() => {
+              setMapKind("territory");
+              setPage("map");
+              setPreview(null);
+            }}
+          >
+            {locale === "zh" ? "领地地图" : "Territory"}
           </button>
           <button
             className={page === "history" ? "active" : ""}
@@ -742,7 +783,9 @@ export function App() {
           {t("offline")}
         </div>
       )}
-      <main className={`app-main ${preview ? "is-preview" : ""}`}>
+      <main
+        className={`app-main ${territoryMode && page === "map" && !preview ? "is-territory" : ""} ${preview ? "is-preview" : ""}`}
+      >
         <section className="page-heading">
           <div>
             <p className="eyebrow mobile-eyebrow">RUN & CLAIM / 01</p>
@@ -751,11 +794,15 @@ export function App() {
                 ? t("previewText")
                 : page === "history"
                   ? t("historySubtitle")
-                  : t("headline")}
+                  : territoryMode
+                    ? locale === "zh"
+                      ? "每次跑步，都有你的一份。"
+                      : "Every run. Your part of the map."
+                    : t("headline")}
             </h1>
             <div
               className="subtitle"
-              hidden={competitionMode && page === "map" && !preview}
+              hidden={sharedMode && page === "map" && !preview}
             >
               <span
                 className={`status-dot ${demo && !preview ? "sample-dot" : ""}`}
@@ -794,35 +841,103 @@ export function App() {
             </div>
           </div>
         </section>
+        {runFeedback && !preview && (
+          <section className="run-feedback" role="status">
+            <div>
+              <strong>
+                {locale === "zh"
+                  ? "这次跑步更新了你的地图"
+                  : "Your run updated your map"}
+              </strong>
+              <p>
+                {locale === "zh" ? "新参与" : "New participation"}{" "}
+                {runFeedback.joined > 0 && runFeedback.joined < 0.01
+                  ? "<0.01"
+                  : runFeedback.joined.toFixed(2)}{" "}
+                km² · {locale === "zh" ? "份额提高" : "Share increased"}{" "}
+                {runFeedback.increased > 0 && runFeedback.increased < 0.01
+                  ? "<0.01"
+                  : runFeedback.increased.toFixed(2)}{" "}
+                km² · {locale === "zh" ? "新领先" : "New leads"}{" "}
+                {runFeedback.leading > 0 && runFeedback.leading < 0.01
+                  ? "<0.01"
+                  : runFeedback.leading.toFixed(2)}{" "}
+                km²
+              </p>
+              {!runFeedback.joined &&
+                !runFeedback.increased &&
+                !runFeedback.leading && (
+                  <small>
+                    {locale === "zh"
+                      ? "记录已保存，最近 30 天的领地暂时没有这些变化。"
+                      : "Run saved. No changes in these categories for the last 30 days."}
+                  </small>
+                )}
+            </div>
+            <button
+              className="primary"
+              onClick={() => {
+                setMapKind("territory");
+                setTerritoryRequest((n) => n + 1);
+                try {
+                  const stored = JSON.parse(
+                    localStorage.getItem("rc-territory-cities") || "{}",
+                  );
+                  localStorage.setItem(
+                    "rc-territory-cities",
+                    JSON.stringify({
+                      ...stored,
+                      "rc-territory-city-personal": feedbackCity,
+                    }),
+                  );
+                } catch {}
+                setPage("map");
+                setDemo(false);
+                setRunFeedback(null);
+              }}
+            >
+              {locale === "zh" ? "查看我的领地地图" : "View my territory"}
+            </button>
+            <button
+              className="icon-button"
+              aria-label={locale === "zh" ? "关闭反馈" : "Dismiss update"}
+              onClick={() => setRunFeedback(null)}
+            >
+              ×
+            </button>
+          </section>
+        )}
         {!preview && (
           <div className="mode-toolbar">
             {page === "map" && (
               <div
-                className="period-options"
+                className="period-options map-kind-switch"
                 role="group"
                 aria-label={t("mapMode")}
               >
-                <button aria-pressed={!competitionMode} onClick={returnToMap}>
+                <button aria-pressed={!sharedMode} onClick={returnToMap}>
                   {t("map")}
                 </button>
                 <button
-                  aria-pressed={competitionMode}
-                  onClick={() => setCompetitionMode(true)}
+                  aria-pressed={territoryMode}
+                  onClick={() => setMapKind("territory")}
                 >
-                  {t("simulationTitle")}
+                  {locale === "zh" ? "领地地图" : "Territory"}
                 </button>
               </div>
             )}
-            <ParticipantPicker
-              locale={locale}
-              value={currentUser}
-              onChange={chooseUser}
-              disabled={busy}
-              label={t("currentParticipant")}
-            />
+            {!(territoryMode && page === "map") && (
+              <ParticipantPicker
+                locale={locale}
+                value={currentUser}
+                onChange={chooseUser}
+                disabled={busy}
+                label={t("currentParticipant")}
+              />
+            )}
           </div>
         )}
-        {!preview && !(competitionMode && page === "map") && (
+        {!preview && !(sharedMode && page === "map") && (
           <div className="city-toolbar">
             <label>
               {t("city")}
@@ -848,7 +963,19 @@ export function App() {
             <span>{t("cityScope")}</span>
           </div>
         )}
-        {page === "map" && competitionMode && !preview ? (
+        {page === "map" && territoryMode && !preview ? (
+          <TerritoryView
+            mineRequest={territoryRequest}
+            records={records}
+            today={today}
+            locale={locale}
+            dark={dark}
+            user={currentUser}
+            demo={demo}
+            onDemo={() => setDemo(!demo)}
+            onImport={openImport}
+          />
+        ) : page === "map" && competitionMode && !preview ? (
           <CompetitionView
             records={records}
             today={today}
@@ -1263,14 +1390,16 @@ export function App() {
           </section>
         )}
         <footer className="app-footer">
-          <button onClick={() => setModal("rules")}>
-            <Question size={18} />
-            {t("rules")}
-          </button>
+          {!(territoryMode && page === "map") && (
+            <button onClick={() => setModal("rules")}>
+              <Question size={18} />
+              {t("rules")}
+            </button>
+          )}
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.7A.4</span>
+            <span>v0.7A.5</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -1286,11 +1415,22 @@ export function App() {
         aria-label={locale === "zh" ? "底部导航" : "Bottom navigation"}
       >
         <button
-          className={page === "map" ? "active" : ""}
+          className={page === "map" && !sharedMode ? "active" : ""}
           onClick={returnToMap}
         >
           <MapTrifold size={22} weight={page === "map" ? "fill" : "regular"} />
           {t("map")}
+        </button>
+        <button
+          className={page === "map" && territoryMode ? "active" : ""}
+          onClick={() => {
+            setMapKind("territory");
+            setPage("map");
+            setPreview(null);
+          }}
+        >
+          <Flag size={22} />
+          {locale === "zh" ? "领地地图" : "Territory"}
         </button>
         <button
           className={page === "history" ? "active" : ""}
@@ -1564,6 +1704,17 @@ export function App() {
               ))}
             </div>
           </fieldset>
+          <button
+            className="secondary"
+            onClick={() => {
+              setMapKind("lab");
+              setPage("map");
+              setPreview(null);
+              setModal(null);
+            }}
+          >
+            {t("simulationTitle")}
+          </button>
           <div className="settings-backup">
             <button className="secondary" onClick={exportBackup}>
               <DownloadSimple size={18} />

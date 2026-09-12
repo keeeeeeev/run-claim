@@ -2257,3 +2257,134 @@ legend {
     max-height: 300px;
   }
 }
+
+.territory-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.territory-toolbar label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.territory-toolbar select {
+  min-width: 160px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.territory-intro {
+  font-size: 14px;
+  margin: 20px 0;
+  color: var(--muted);
+}
+.territory-view .map-surface {
+  height: min(68vh, 720px);
+  min-height: 440px;
+}
+.territory-details {
+  width: 320px;
+  max-height: calc(100% - 100px);
+  overflow: auto;
+}
+.territory-runners {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+}
+.territory-runners li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.territory-runners i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.territory-hint {
+  color: var(--blue);
+  background: var(--surface);
+  padding: 12px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+.territory-empty {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.run-feedback {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.run-feedback p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.run-feedback > div {
+  flex: 1;
+}
+@media (max-width: 700px) {
+  .run-feedback {
+    flex-wrap: wrap;
+  }
+  .territory-details {
+    max-height: 310px;
+  }
+  .territory-toolbar {
+    gap: 14px;
+  }
+}
+.is-territory .mobile-eyebrow {
+  display: none;
+}
+.is-territory .page-heading {
+  margin-bottom: 20px;
+}
+@media (max-width: 700px) {
+  .is-territory .page-heading {
+    margin: 16px 0;
+  }
+  .is-territory .page-heading h1 {
+    font-size: 22px;
+    line-height: 1.4;
+  }
+  .is-territory .territory-toolbar {
+    align-items: center;
+    gap: 10px;
+  }
+  .is-territory .territory-toolbar label {
+    font-size: 0;
+    gap: 0;
+  }
+  .is-territory .territory-toolbar select {
+    font-size: 12px;
+    min-width: 110px;
+    width: 110px;
+  }
+  .is-territory .territory-intro {
+    margin: 12px 0;
+    font-size: 13px;
+  }
+}
+@media(min-width:821px), (max-width:640px) {
+ .map-kind-switch { display:none; }
+ .is-territory .mode-toolbar { display:none; }
+}

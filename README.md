@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.7.0-alpha.4 (v0.7A.4) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
+**Status:** v0.7.0-alpha.5 (v0.7A.5) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
 
@@ -57,7 +57,19 @@ The map opens in a frequency view for the last 30 local calendar dates: today an
 
 The English screenshots use ten fictional sessions on the public Olympic Forest Park routes. Nine fall inside the labeled sample period; repeated South Park loops make the south stronger than the north. This is personal running frequency, not a control score or ownership claim. Named shared routes and automatic route matching remain future work; the separate competition lab uses explicitly experimental weights.
 
-## Local competition lab — v0.7A.4
+## Territory — a lighter map experience
+
+Open **Territory** from navigation. Choose a city and one of three filters: **All**, **Mine**, or **Within reach**. Mine includes every location you contribute to, with stronger color where you lead and lighter color where another runner leads. Location details show the current leader, your share and up to three contributing local runners.
+
+Within reach only includes existing participation of at least 20% where one additional independent direct passage would produce a strict lead at current contributions. This conservative experimental hint assumes other contributions and the date window remain unchanged; it is not a guarantee or a route recommendation. Low shares get no chase target.
+
+Saving a run or batch shows a lightweight result: newly participated area, area with increased share and newly leading area. View my territory opens the Mine filter. Old records still save to history even when they do not change the current 30-day map. Figures describe area, not user-visible H3 counts.
+
+The ordinary public Olympic example uses four large-loop sessions and five small-loop sessions so visitors can try all three filters. It is transient and labeled as simulated. Lab keeps its original four-versus-twenty example and is accessible from Preferences. This remains browser-local; no online users, social roles, defensive reminders or additional scoring rules are introduced.
+
+![Territory in English — Olympic Forest Park](docs/design/preview-territory.jpg)
+
+## Local competition lab — v0.7A.5
 
 Switch from **My map** to **Local competition lab** to compare temporary influence.
 
@@ -74,7 +86,7 @@ The Lab includes ten deterministic scenarios: one large/small session each, four
 
 Older local records and recovery entries rebuild their face caches from raw tracks. Backups omit face caches and reconstruct them on import. Selected locations stay open when applied parameters change, with updated contribution totals. Details explain single-participant influence, leads and ties, and expose a per-participant calculation breakdown.
 
-Each location now retains its total contribution, participant count, all current leaders and every contributor’s exact fraction (`score / totalScore`). The Lab displays whole contribution percentages, including non-leaders. A largest-remainder allocation makes rounded values total 100; tiny positive shares display as <1%. Display rounding never determines who leads. Shares are derived on every aggregation and are not saved as historical ownership. Ordinary Territory filters and conditional action hints remain the next UI task.
+Each location now retains its total contribution, participant count, all current leaders and every contributor’s exact fraction (`score / totalScore`). The Lab displays whole contribution percentages, including non-leaders. A largest-remainder allocation makes rounded values total 100; tiny positive shares display as <1%. Display rounding never determines who leads. Shares are derived on every aggregation and are not saved as historical ownership. The ordinary Territory view now presents these contributions without Lab terminology.
 
 These constants are a testable starting point, not validated game balance. Profiles are **not accounts or access controls**: anyone using this browser can switch between them. The competition map renders aggregate areas rather than raw GPS tracks or start timestamps, but all original records remain in the local database and backups. No data is published to other runners.
 

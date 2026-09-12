@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0-alpha.5] — 2026-09-12
+
+### Ordinary Territory experience — task 2
+
+- Add a dedicated Territory navigation entry with All, Mine and Within reach filters. Retain every participant's places in Mine and distinguish own leads with stronger fill.
+- Replace Lab tables with simple leader, share and participant cards. Keep experimental controls accessible from Preferences.
+- Show conditional one-more-run hints only for meaningful existing participation and a strict projected lead; no defensive tasks or low-share chase prompts.
+- Show lightweight area-based feedback after single and batch imports, linking directly to Mine. Keep historical imports and personal My map behavior intact.
+- Add bilingual, responsive light/dark layouts and a clearly labeled Olympic 4/5-session example; keep Lab's 4/20 scenario unchanged.
+
 ## [0.7.0-alpha.4] — 2026-09-12
 
 ### Shared territory contribution model — task 1
