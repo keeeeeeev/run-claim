@@ -1,6 +1,32 @@
 import type { Locale } from "./types";
 export const messages = {
   en: {
+    labGuide: "What to look for",
+    labGuideHint:
+      "A test prompt, not an automatic pass/fail result. Inspect actual values using the applied parameters and date.",
+    labPrevious: "Previous scenario",
+    labNext: "Next scenario",
+    labProbe_small: "Inspect small-loop interior",
+    labProbe_large: "Inspect large-loop interior",
+    labProbe_overlap: "Inspect overlap",
+    labProbe_left: "Inspect left interior",
+    labProbe_right: "Inspect right interior",
+    labProbe_route: "Inspect running route",
+    labParameterHint:
+      "Edit values, then apply to recalculate the map. Changes stay in this Lab session; your saved runs are unchanged.",
+    labApplied: "Parameters applied. The map and spot details are up to date.",
+    labResetDone: "Default parameters restored.",
+    labUnapplied:
+      "Unapplied changes — the map still uses the active parameters.",
+    labCurrent: "The map uses the active parameters below.",
+    labExamples: "Interior points per run, using active parameters",
+    labTieReason: "The highest contributions are equal; this spot stays tied.",
+    labSoloReason:
+      "Only this participant contributes here during the selected window.",
+    labLeadBy: "Lead over the next participant:",
+    labCalculation: "How these points add up",
+    labCalculationHint:
+      "Passage sessions × direct points + total enclosure points = total. Each run contributes once here; overlapping enclosures use the strongest face.",
     claimParameters: "Claim parameters (experimental)",
     claim_direct: "Direct passage",
     claim_interiorMax: "Interior maximum",
@@ -168,7 +194,7 @@ export const messages = {
     influenceLayer: "Enclosed area",
     rules: "How claiming works",
     local: "Saved in this browser",
-    version: "Local competition lab · v0.7A.2",
+    version: "Local competition lab · v0.7A.3",
     samples: "Try sample runs",
     yourMap: "Open my map",
     sampleNote: "Example route · not navigation",
@@ -295,6 +321,30 @@ export const messages = {
     loading: "Loading your map…",
   },
   zh: {
+    labGuide: "这个场景看什么",
+    labGuideHint:
+      "这里提供观察目标，不自动判定通过。请结合当前已应用参数和日期查看实际贡献。",
+    labPrevious: "上一个场景",
+    labNext: "下一个场景",
+    labProbe_small: "查看小圈内部",
+    labProbe_large: "查看大圈内部",
+    labProbe_overlap: "查看重叠位置",
+    labProbe_left: "查看左侧内部",
+    labProbe_right: "查看右侧内部",
+    labProbe_route: "查看跑过的路线",
+    labParameterHint:
+      "修改后点击“应用参数”重算地图。参数只用于本次实验，不修改已保存的跑步记录。",
+    labApplied: "参数已应用，地图与位置详情已更新。",
+    labResetDone: "已恢复默认参数。",
+    labUnapplied: "有未应用的修改，地图仍使用当前生效参数。",
+    labCurrent: "地图正在使用下方的生效参数。",
+    labExamples: "按生效参数计算：每次跑步的圈内贡献",
+    labTieReason: "最高贡献相同，这个位置保持并列。",
+    labSoloReason: "所选时间窗口内，只有这位参与者在此留下贡献。",
+    labLeadBy: "比下一位参与者高",
+    labCalculation: "这些贡献分怎么算",
+    labCalculationHint:
+      "跑过的独立记录数 × 直接贡献 + 圈内贡献合计 = 总分。每条记录在此只贡献一次，重叠闭环取最高贡献。",
     claimParameters: "Claim 实验参数",
     claim_direct: "直接跑过贡献",
     claim_interiorMax: "圈内贡献上限",
@@ -454,7 +504,7 @@ export const messages = {
     influenceLayer: "圈出的区域",
     rules: "了解圈地规则",
     local: "记录保存在当前浏览器",
-    version: "本地竞争实验 · v0.7A.2",
+    version: "本地竞争实验 · v0.7A.3",
     samples: "体验示例轨迹",
     yourMap: "回到我的地图",
     sampleNote: "示例路线 · 不用于导航",

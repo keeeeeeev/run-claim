@@ -6,6 +6,7 @@ import {
   CONTROL_RULES,
   type ClaimParameters,
 } from "./competition";
+import { ScenarioGuide } from "./ScenarioGuide";
 import { ClaimParameterControls } from "./ClaimParameterControls";
 import {
   buildClaimScenario,
@@ -42,6 +43,20 @@ export function CompetitionView({
   const [parameters, setParameters] = useState<ClaimParameters>({
     ...CONTROL_RULES,
   });
+  const [inspection, setInspection] = useState<{
+    cellId: string;
+    request: number;
+  }>();
+  const scenarioIds: (ClaimScenarioId | "olympic")[] = [
+    "olympic",
+    ...claimScenarios.map((s) => s.id),
+  ];
+  function chooseScenario(id: ClaimScenarioId | "olympic") {
+    setScenarioId(id);
+    setAsOf(today);
+    setCity("");
+    setInspection(undefined);
+  }
   const [asOf, setAsOf] = useState(today);
   const [city, setCity] = useState("");
   const scenario = useMemo(
@@ -88,6 +103,7 @@ export function CompetitionView({
             value={dataset}
             onChange={(e) => {
               setDataset(e.target.value as "scenario" | "records");
+              setInspection(undefined);
               setCity("");
               setAsOf(today);
             }}
@@ -102,9 +118,7 @@ export function CompetitionView({
             <select
               value={scenarioId}
               onChange={(e) => {
-                setScenarioId(e.target.value as ClaimScenarioId | "olympic");
-                setAsOf(today);
-                setCity("");
+                chooseScenario(e.target.value as ClaimScenarioId | "olympic");
               }}
             >
               <option value="olympic">{t("nestedScenario")}</option>
@@ -121,7 +135,10 @@ export function CompetitionView({
           <select
             aria-label={t("city")}
             value={selectedCity}
-            onChange={(e) => setCity(e.target.value)}
+            onChange={(e) => {
+              setCity(e.target.value);
+              setInspection(undefined);
+            }}
             disabled={!choices.length}
           >
             {!choices.length && <option value="">{t("noCity")}</option>}
@@ -160,6 +177,24 @@ export function CompetitionView({
           <button onClick={() => setAsOf(today)}>{t("resetDate")}</button>
         </div>
       </div>
+      {dataset === "scenario" && (
+        <ScenarioGuide
+          id={scenarioId}
+          locale={locale}
+          available={new Set(data.cells.keys())}
+          index={scenarioIds.indexOf(scenarioId)}
+          total={scenarioIds.length}
+          onStep={(step) =>
+            chooseScenario(scenarioIds[scenarioIds.indexOf(scenarioId) + step])
+          }
+          onInspect={(cellId) =>
+            setInspection((old) => ({
+              cellId,
+              request: (old?.request ?? 0) + 1,
+            }))
+          }
+        />
+      )}
       <ClaimParameterControls
         value={parameters}
         onChange={setParameters}
@@ -209,6 +244,7 @@ export function CompetitionView({
             </p>
           )}
           <MapView
+            inspection={inspection}
             tracks={[]}
             fitTracks={bounds}
             visited={[]}
@@ -218,7 +254,7 @@ export function CompetitionView({
             locale={locale}
             label={t("controlMap")}
             sample={dataset === "scenario"}
-            focusKey={`${dataset}-${scenarioId}-${selectedCity}-${asOf}`}
+            focusKey={`${dataset}-${scenarioId}-${selectedCity}`}
           />
           <p className="help-text">
             {dataset === "scenario"

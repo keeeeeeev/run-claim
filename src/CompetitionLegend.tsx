@@ -5,7 +5,7 @@ import {
   participantColors,
   participantName,
 } from "./participants";
-import type { ControlSpot } from "./competition";
+import type { ControlSpot, ClaimParameters } from "./competition";
 import type { Locale } from "./types";
 export function CompetitionLegend({ locale }: { locale: Locale }) {
   return (
@@ -25,14 +25,27 @@ export function CompetitionLegend({ locale }: { locale: Locale }) {
 }
 export function ControlDetails({
   spot,
+  parameters,
   locale,
   onClose,
 }: {
   spot: ControlSpot;
+  parameters: ClaimParameters;
   locale: Locale;
   onClose: () => void;
 }) {
   const t = (key: string) => copy(locale, key);
+  const ranking = Object.entries(spot.contributions).sort(
+    (a, b) => b[1]!.score - a[1]!.score,
+  );
+  const margin =
+    ranking.length > 1 ? ranking[0][1]!.score - ranking[1][1]!.score : 0;
+  const reason =
+    spot.winner === "tie"
+      ? t("labTieReason")
+      : ranking.length === 1
+        ? t("labSoloReason")
+        : `${t("labLeadBy")} ${margin.toFixed(2)} ${t("score")}`;
   return (
     <section
       className="place-details control-details"
@@ -49,6 +62,7 @@ export function ControlDetails({
           <X size={18} />
         </button>
       </header>
+      <p className="control-reason">{reason}</p>
       <p className="help-text">{t("controlScoreHint")}</p>
       <table>
         <thead>
@@ -75,6 +89,22 @@ export function ControlDetails({
           })}
         </tbody>
       </table>
+      <details className="score-explanation">
+        <summary>{t("labCalculation")}</summary>
+        <p>{t("labCalculationHint")}</p>
+        {participantIds
+          .filter((id) => spot.contributions[id])
+          .map((id) => {
+            const c = spot.contributions[id]!;
+            return (
+              <p key={id}>
+                <b>{id.toUpperCase()}</b> · {c.route} × {parameters.direct} +{" "}
+                {Math.max(0, c.score - c.route * parameters.direct).toFixed(2)}{" "}
+                = {c.score.toFixed(2)}
+              </p>
+            );
+          })}
+      </details>
     </section>
   );
 }

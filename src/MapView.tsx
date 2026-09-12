@@ -39,6 +39,7 @@ type Props = {
   label: string;
   sample: boolean;
   focusKey: string;
+  inspection?: { cellId: string; request: number };
 };
 export function MapView(props: Props) {
   const container = useRef<HTMLDivElement>(null),
@@ -59,8 +60,26 @@ export function MapView(props: Props) {
     ? props.competition?.cells.get(placeId)
     : undefined;
   useEffect(() => {
-    setPlaceId(null);
+    setPlaceId((previous) =>
+      props.competition && previous && props.competition.cells.has(previous)
+        ? previous
+        : null,
+    );
   }, [props.familiarity, props.competition]);
+  useEffect(() => {
+    setPlaceId(null);
+  }, [props.focusKey]);
+  useEffect(() => {
+    const id = props.inspection?.cellId;
+    if (!ready || !id || !latest.current.competition?.cells.has(id)) return;
+    setPlaceId(id);
+    const [lat, lon] = cellToLatLng(id);
+    map.current?.easeTo({ center: [lon, lat], zoom: 16, duration: 400 });
+    container.current?.parentElement?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }, [props.inspection, ready]);
   const t = (k: string) => copy(props.locale, k);
   function fit(animated = true) {
     const m = map.current,
@@ -388,7 +407,6 @@ export function MapView(props: Props) {
   useEffect(() => {
     if (ready) {
       updateData();
-      fit();
     }
   }, [
     props.focusKey,
@@ -399,6 +417,9 @@ export function MapView(props: Props) {
     props.competition,
     ready,
   ]);
+  useEffect(() => {
+    if (ready) fit();
+  }, [props.focusKey, props.fitTracks ?? props.tracks, ready]);
   useEffect(() => {
     const m = map.current;
     if (!ready || !m) return;
@@ -531,6 +552,7 @@ export function MapView(props: Props) {
           </div>
           {controlSpot && (
             <ControlDetails
+              parameters={props.competition!.parameters}
               spot={controlSpot}
               locale={props.locale}
               onClose={() => setPlaceId(null)}

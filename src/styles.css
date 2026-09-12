@@ -2127,3 +2127,129 @@ legend {
     max-width: 165px;
   }
 }
+.scenario-guide {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin: 16px 0;
+  background: var(--surface);
+}
+.scenario-guide-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.scenario-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.scenario-pager button {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  width: 32px;
+  min-height: 32px;
+  background: var(--panel);
+}
+.scenario-guide p {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.scenario-guide small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.scenario-probes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scenario-probes .secondary {
+  width: auto;
+  min-height: 36px;
+  font-size: 12px;
+  padding: 7px 12px;
+}
+.claim-parameters {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 16px 0 22px;
+  background: var(--panel);
+}
+.claim-parameters summary {
+  font-weight: 600;
+}
+.parameter-summary {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 18px;
+}
+.parameter-status {
+  color: var(--blue);
+  font-size: 12px;
+}
+.parameter-error {
+  color: var(--danger);
+}
+.parameter-examples {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.parameter-examples strong {
+  color: var(--muted);
+  font-weight: 400;
+}
+.control-reason {
+  font-size: 12px;
+  color: var(--blue);
+  line-height: 1.5;
+}
+.score-explanation {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.score-explanation summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.control-details {
+  max-height: calc(100% - 100px);
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .scenario-guide,
+  .claim-parameters {
+    padding: 12px;
+  }
+  .parameter-summary {
+    display: block;
+    margin: 6px 0 0 14px;
+    line-height: 1.6;
+  }
+  .scenario-pager button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .parameter-examples strong {
+    flex-basis: 100%;
+  }
+  .control-details {
+    max-height: 300px;
+  }
+}

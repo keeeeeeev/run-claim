@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0-alpha.3] — 2026-09-12
+
+### Lab interaction — task 2
+
+- Add bilingual scenario guides, previous/next navigation and accessible representative-location inspection.
+- Distinguish pending parameter edits from applied values, validate before applying, show contribution examples and provide reset feedback.
+- Preserve the selected location and map view while applying parameters; refresh its contribution details immediately.
+- Explain leads, ties and single-participant contributions, with an expandable calculation breakdown.
+- Improve mobile guide, controls and scrollable location details. Claim geometry and scoring rules are unchanged.
+- Validate with 78 automated tests, including parameter interaction and scenario inspection targets.
+
 ## [0.7.0-alpha.2] — 2026-09-12
 
 ### Claim core — task 1

@@ -1,4 +1,4 @@
-# Design QA — v0.7.0-alpha.2
+# Design QA — v0.7.0-alpha.3
 
 Reviewed result: passed for Claim task 1. Further Lab presentation work remains task 2.
 
@@ -159,3 +159,9 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Test installation, service-worker activation, offline reopening, and storage pressure on actual iOS/Android devices over HTTPS. Manifest, icons, worker bundling, and app-shell precache were build-verified only.
 - Test real watch-exported GPX and network access from intended users' locations. Current geometry is a documented loop heuristic.
 - GitHub authentication and push status are reported separately; they do not determine visual acceptance.
+
+## v0.7A.3 interaction verification — 2026-09-12
+
+- Browser verified scenario guide navigation and representative-location inspection. Changing the interior maximum from 3 to 2 updates the same open location to 2.00; reset restores default values.
+- At 390 × 844, the document has no horizontal overflow; contribution details scroll within the map and bottom navigation remains available.
+- 78 automated tests pass, including parameter draft/apply/reset validation and inspection target coverage for all ten synthetic scenarios.
