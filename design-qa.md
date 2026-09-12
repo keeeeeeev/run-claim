@@ -1,4 +1,17 @@
-# Design QA — v0.7.0-alpha.1
+# Design QA — v0.7.0-alpha.2
+
+Reviewed result: passed for Claim task 1. Further Lab presentation work remains task 2.
+
+## v0.7A.2 core verification — 2026-09-12
+
+- 76 tests pass across nine files, including the ten standard synthetic scenarios. Core acceptance: the small face of a mixed-size activity receives 3 points independently, while the large interior receives approximately 0.62. Browser clicks confirmed these exact displayed results in scenario 05.
+- Applying 10 / 2 / 0.5 changed the same small interior to 2.00 points. Direct 1 with interior maximum 2 was rejected without applying invalid rules. Reset restored 10 / 3 / 1. Advancing scenario 10 by one day expired A's contribution and left B leading.
+- Regression coverage includes per-face membership and area, exact overlap decomposition, maximum-once scoring, direct precedence, figure-eight, out-and-back plus loop, equal distance but different sessions/days, ties, day-31 expiry, short-gap repair, long gaps, no cross-activity enclosure, and unchanged footprint unions.
+- Legacy load and recovery rebuild missing faces; v0.4 raw tracks, recorded distance, names and identities remain unchanged. Backup tests verify that face caches are omitted and forged caches are ignored on restore. GPX, FIT and TCX imports all produce face coverage matching their interior union. Earlier duplicate, naming, city and persistence regressions remain green.
+- Basic Lab controls reuse existing layout styles. Chinese 390 × 844 layout has document/scroll widths of 390. No substantial visual redesign was attempted in task 1. Product screenshots below remain from v0.7A unless labeled otherwise.
+- TypeScript, production build and four Sites packaging checks pass. Production preview confirmed v0.7A.2 after service-worker activation and opened scenario 05. The existing large-bundle warning remains. Experimental balance, noisy GPS edge cases and physical-device PWA behavior remain pilot work; this release does not add accounts or shared storage.
+
+## Archived v0.7A verification
 
 Reviewed result: passed for the tested local competition and navigation flows.
 

@@ -44,7 +44,7 @@ describe("persistent activity lifecycle", () => {
     };
     await saveActivity(legacy);
     const upgraded = (await loadActivities()).find((a) => a.id === "legacy")!;
-    expect(upgraded.rulesVersion).toBe("0.4");
+    expect(upgraded.rulesVersion).toBe("0.7A.2");
     expect(upgraded.fingerprint).toBe(legacy.fingerprint);
     expect(upgraded.influenced).toEqual(samples[0].influenced);
     expect(upgraded.source).toBe("fit");

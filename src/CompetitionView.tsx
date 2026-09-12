@@ -1,6 +1,17 @@
 import { useMemo, useState } from "react";
 import { cellToLatLng } from "h3-js";
-import { competition, shiftDate } from "./competition";
+import {
+  competition,
+  shiftDate,
+  CONTROL_RULES,
+  type ClaimParameters,
+} from "./competition";
+import { ClaimParameterControls } from "./ClaimParameterControls";
+import {
+  buildClaimScenario,
+  claimScenarios,
+  type ClaimScenarioId,
+} from "./claim-scenarios";
 import { competitionSamples } from "./competition-samples";
 import { activityCity, cityChoices, cityName, mapCity } from "./cities";
 import {
@@ -25,9 +36,21 @@ export function CompetitionView({
   onImport: () => void;
 }) {
   const [dataset, setDataset] = useState<"scenario" | "records">("scenario");
+  const [scenarioId, setScenarioId] = useState<ClaimScenarioId | "olympic">(
+    "olympic",
+  );
+  const [parameters, setParameters] = useState<ClaimParameters>({
+    ...CONTROL_RULES,
+  });
   const [asOf, setAsOf] = useState(today);
   const [city, setCity] = useState("");
-  const scenario = useMemo(() => competitionSamples(today), [today]);
+  const scenario = useMemo(
+    () =>
+      scenarioId === "olympic"
+        ? competitionSamples(today)
+        : buildClaimScenario(scenarioId, today),
+    [today, scenarioId],
+  );
   const source = dataset === "scenario" ? scenario : records;
   const selectedCity = mapCity(source, city);
   const choices = useMemo(() => cityChoices(source), [source]);
@@ -35,7 +58,10 @@ export function CompetitionView({
     () => source.filter((a) => activityCity(a).id === selectedCity),
     [source, selectedCity],
   );
-  const data = useMemo(() => competition(active, asOf), [active, asOf]);
+  const data = useMemo(
+    () => competition(active, asOf, parameters),
+    [active, asOf, parameters],
+  );
   // Only aggregate geometry goes to the shared map, never individual raw tracks.
   const bounds = useMemo(
     () => [
@@ -66,10 +92,30 @@ export function CompetitionView({
               setAsOf(today);
             }}
           >
-            <option value="scenario">{t("nestedScenario")}</option>
+            <option value="scenario">{t("claimScenarioSource")}</option>
             <option value="records">{t("importedParticipants")}</option>
           </select>
         </label>
+        {dataset === "scenario" && (
+          <label>
+            {t("claimScenario")}
+            <select
+              value={scenarioId}
+              onChange={(e) => {
+                setScenarioId(e.target.value as ClaimScenarioId | "olympic");
+                setAsOf(today);
+                setCity("");
+              }}
+            >
+              <option value="olympic">{t("nestedScenario")}</option>
+              {claimScenarios.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s[locale]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           {t("city")}
           <select
@@ -114,6 +160,11 @@ export function CompetitionView({
           <button onClick={() => setAsOf(today)}>{t("resetDate")}</button>
         </div>
       </div>
+      <ClaimParameterControls
+        value={parameters}
+        onChange={setParameters}
+        locale={locale}
+      />
       <div className="map-layout competition-layout">
         <aside className="run-sidebar">
           <h2>{t("controlOverview")}</h2>
@@ -167,11 +218,15 @@ export function CompetitionView({
             locale={locale}
             label={t("controlMap")}
             sample={dataset === "scenario"}
-            focusKey={`${dataset}-${selectedCity}-${asOf}`}
+            focusKey={`${dataset}-${scenarioId}-${selectedCity}-${asOf}`}
           />
           <p className="help-text">
             {dataset === "scenario"
-              ? t("scenarioExplanation")
+              ? t(
+                  scenarioId === "olympic"
+                    ? "scenarioExplanation"
+                    : "claimSynthetic",
+                )
               : t("sharedGeometryOnly")}
           </p>
         </div>

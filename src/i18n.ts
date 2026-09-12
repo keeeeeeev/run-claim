@@ -1,6 +1,20 @@
 import type { Locale } from "./types";
 export const messages = {
   en: {
+    claimParameters: "Claim parameters (experimental)",
+    claim_direct: "Direct passage",
+    claim_interiorMax: "Interior maximum",
+    claim_referenceKm2: "Reference area (km²)",
+    claimFixedWindow: "Window: 30 calendar days",
+    claimApply: "Apply parameters",
+    claimReset: "Reset defaults",
+    claimInvalid:
+      "Use positive finite values; direct passage must exceed the interior maximum.",
+    claimActive: "Active parameters",
+    claimScenarioSource: "Standard scenarios",
+    claimScenario: "Scenario",
+    claimSynthetic:
+      "Synthetic geometry for rule validation, not actual running records or route guidance.",
     participant: "Participant",
     currentParticipant: "Viewing as",
     belongsTo: "Run belongs to",
@@ -24,7 +38,7 @@ export const messages = {
     importForParticipant: "Import participant runs",
     experimentalRules: "How this experiment works",
     controlFormula:
-      "At each spot, a run adds 10 points for direct passage. Enclosing it adds up to 3 points: 3 divided by the run’s total enclosed area in km², capped at 3. Larger loops spread their influence more thinly.",
+      "Each face uses its own area: interior maximum × min(1, reference area / face area). Within one run, the strongest covering face contributes once; direct passage takes precedence. Active experimental parameters are shown above.",
     controlWindow:
       "Only the selected date and its previous 29 calendar dates count. The highest total leads; equal totals are tied. Moving the date forward removes expired contributions.",
     controlLimits:
@@ -154,7 +168,7 @@ export const messages = {
     influenceLayer: "Enclosed area",
     rules: "How claiming works",
     local: "Saved in this browser",
-    version: "Local competition lab · v0.7A",
+    version: "Local competition lab · v0.7A.2",
     samples: "Try sample runs",
     yourMap: "Open my map",
     sampleNote: "Example route · not navigation",
@@ -281,6 +295,19 @@ export const messages = {
     loading: "Loading your map…",
   },
   zh: {
+    claimParameters: "Claim 实验参数",
+    claim_direct: "直接跑过贡献",
+    claim_interiorMax: "圈内贡献上限",
+    claim_referenceKm2: "参考面积（平方公里）",
+    claimFixedWindow: "窗口：30 个自然日",
+    claimApply: "应用参数",
+    claimReset: "恢复默认",
+    claimInvalid: "请填写有限的正数，直接跑过贡献必须高于圈内贡献上限。",
+    claimActive: "当前参数",
+    claimScenarioSource: "标准测试场景",
+    claimScenario: "场景",
+    claimSynthetic:
+      "用于规则验证的合成轨迹，不是真实跑步记录，也不作为路线指引。",
     participant: "参与者",
     currentParticipant: "当前查看身份",
     belongsTo: "记录归属",
@@ -304,7 +331,7 @@ export const messages = {
     importForParticipant: "导入参与者记录",
     experimentalRules: "这项实验如何计算",
     controlFormula:
-      "在每个位置，每条记录直接跑过贡献 10 分；圈内影响贡献最多 3 分，计算为 3 ÷ 该次跑步圈出的总面积（平方公里），上限为 3。大圈的影响会随面积摊薄。",
+      "每个闭环按自身面积计算：圈内上限 × min(1, 参考面积 ÷ 闭环面积)。同次跑步的多个圈覆盖同一点时只取最高贡献；直接跑过优先。当前实验参数显示在上方。",
     controlWindow:
       "只计算观察当天及之前 29 个自然日。累计贡献最高者领先，相同则并列。向后调整日期，过期贡献会退出计算。",
     controlLimits:
@@ -427,7 +454,7 @@ export const messages = {
     influenceLayer: "圈出的区域",
     rules: "了解圈地规则",
     local: "记录保存在当前浏览器",
-    version: "本地竞争实验 · v0.7A",
+    version: "本地竞争实验 · v0.7A.2",
     samples: "体验示例轨迹",
     yourMap: "回到我的地图",
     sampleNote: "示例路线 · 不用于导航",

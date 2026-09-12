@@ -2,7 +2,7 @@ import { isUserId } from "./participants";
 import { isAutomaticName, withCustomName } from "./activity-names";
 import { openDB } from "idb";
 import type { Activity, Track } from "./types";
-import { analyze, cleanTracks, TrackError } from "./engine";
+import { analyze, cleanTracks, TrackError, GEOMETRY_VERSION } from "./engine";
 import { inferCity } from "./cities";
 import { fingerprint, sameActivity } from "./importer";
 const database = () =>
@@ -11,29 +11,35 @@ const database = () =>
       db.createObjectStore("activities", { keyPath: "id" });
     },
   });
+function needsUpgrade(a: Activity) {
+  return (
+    a.rulesVersion !== GEOMETRY_VERSION || !Array.isArray(a.faces) || !a.city
+  );
+}
+function upgradeActivity(a: Activity): Activity {
+  const metrics = analyze(a.tracks);
+  return {
+    ...a,
+    ...metrics,
+    distanceKm:
+      a.rulesVersion === "0.4" || a.rulesVersion === GEOMETRY_VERSION
+        ? a.distanceKm
+        : metrics.distanceKm,
+    city: a.city ?? inferCity(a.tracks),
+    rulesVersion: GEOMETRY_VERSION,
+    warnings: [
+      ...new Set([
+        ...a.warnings.filter((w) => w !== "complexLoop" && w !== "largeLoop"),
+        ...metrics.warnings,
+        ...(a.tracks.length > 1 ? ["recordingBreaks"] : []),
+      ]),
+    ],
+  };
+}
 export async function loadActivities(): Promise<Activity[]> {
   const all: Activity[] = await (await database()).getAll("activities");
   const records = all.filter((a) => !a.deletedAt);
-  const updated = records
-    .filter((a) => a.rulesVersion !== "0.4" || !a.city)
-    .map((a) => {
-      const metrics = analyze(a.tracks);
-      return {
-        ...a,
-        ...metrics,
-        city: a.city ?? inferCity(a.tracks),
-        rulesVersion: "0.4" as const,
-        warnings: [
-          ...new Set([
-            ...a.warnings.filter(
-              (w) => w !== "complexLoop" && w !== "largeLoop",
-            ),
-            ...metrics.warnings,
-            ...(a.tracks.length > 1 ? ["recordingBreaks"] : []),
-          ]),
-        ],
-      };
-    });
+  const updated = records.filter(needsUpgrade).map(upgradeActivity);
   if (updated.length) await saveBatch(updated);
   const replacements = new Map(updated.map((a) => [a.id, a]));
   return records.map((a) => replacements.get(a.id) ?? a);
@@ -83,8 +89,9 @@ export async function restoreActivities(ids: string[]) {
   for (const record of all.filter((a) => a.deletedAt && wanted.has(a.id))) {
     if (active.some((a) => sameActivity(a, record))) continue;
     const { deletedAt, ...run } = record;
-    await tx.store.put(run);
-    active.push(run);
+    const recovered = needsUpgrade(run) ? upgradeActivity(run) : run;
+    await tx.store.put(recovered);
+    active.push(recovered);
     restored++;
   }
   await tx.done;
@@ -102,7 +109,7 @@ export function backupData(activities: Activity[]) {
       format: "run-claim",
       version: 1,
       exportedAt: new Date().toISOString(),
-      activities,
+      activities: activities.map(({ faces, ...original }) => original),
     },
     null,
     2,
@@ -188,7 +195,7 @@ export async function readBackup(text: string): Promise<Activity[]> {
       activityType: "running",
       tracks,
       createdAt: new Date().toISOString(),
-      rulesVersion: "0.4" as const,
+      rulesVersion: GEOMETRY_VERSION,
       warnings: [
         ...new Set([
           ...warnings,

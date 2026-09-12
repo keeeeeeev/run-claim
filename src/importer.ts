@@ -1,3 +1,4 @@
+import { GEOMETRY_VERSION } from "./engine";
 import { activityUser } from "./participants";
 import { suggestedName, runNames } from "./activity-names";
 import { inferCity } from "./cities";
@@ -70,7 +71,7 @@ async function activity(
     activityType: "running",
     tracks,
     createdAt: new Date().toISOString(),
-    rulesVersion: "0.4",
+    rulesVersion: GEOMETRY_VERSION,
     city: inferCity(tracks),
     warnings: [
       ...new Set([

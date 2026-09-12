@@ -2,7 +2,9 @@ export type Locale = "zh" | "en";
 export type Theme = "system" | "light" | "dark";
 export type Point = { lat: number; lon: number; time?: string };
 export type Track = Point[];
+export type ClaimFace = { id: string; areaKm2: number; cells: string[] };
 export type Analysis = {
+  faces: ClaimFace[];
   distanceKm: number;
   visited: string[];
   influenced: string[];
@@ -17,7 +19,8 @@ export type City = {
   lat?: number;
   lon?: number;
 };
-export type Activity = Analysis & {
+export type Activity = Omit<Analysis, "faces"> & {
+  faces?: ClaimFace[];
   id: string;
   userId?: import("./participants").UserId;
   fingerprint: string;
@@ -31,5 +34,5 @@ export type Activity = Analysis & {
   tracks: Track[];
   createdAt: string;
   deletedAt?: string;
-  rulesVersion: "0.1" | "0.2" | "0.3" | "0.4";
+  rulesVersion: "0.1" | "0.2" | "0.3" | "0.4" | "0.7A.2";
 };

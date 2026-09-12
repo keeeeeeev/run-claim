@@ -26,6 +26,10 @@ Validate whether repeated familiar runs make the personal map more meaningful. S
 
 Three local participants, import assignment, participant-scoped records, single-city competitive maps, a 30-day replay window, explicit ties and experimental direct/interior contributions. Validate the large-loop four-session versus small-loop twenty-session scenario before investing in backend infrastructure. Inspect contributions rather than assuming the colors prove good balance.
 
+## v0.7A.2 — Claim core (task 1)
+
+Independent face areas/cells, maximum-once overlap scoring, validated experimental parameters, ten synthetic regression scenarios and safe legacy/backup reconstruction. Basic scenario and apply/reset controls are available for verification; task 2 can refine Lab explanations and presentation. The acceptance gate is that a small loop in a mixed-size activity keeps its independent influence.
+
 ## v0.7B — small online pilot (next)
 
 Add accounts, a hosted activity database and authenticated file processing only after reviewing the simulation. Each runner uploads and manages their own records. Define access rules, location privacy, aggregate visibility, deletion and backup behavior before sharing any data. A backend such as Supabase is a candidate, not a current integration. Real multi-device testing and service costs must be established before launch.

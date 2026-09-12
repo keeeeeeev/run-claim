@@ -34,6 +34,10 @@ describe("watch formats", () => {
       expect(activity.automaticName).toBeDefined();
       expect(activity.automaticName).toBe(activities[0].automaticName);
       expect(activity.loops).toBeGreaterThanOrEqual(2);
+      expect(activity.faces!.length).toBeGreaterThanOrEqual(2);
+      expect(
+        [...new Set(activity.faces!.flatMap((f) => f.cells))].sort(),
+      ).toEqual([...activity.influenced].sort());
       expect(activity.warnings).not.toContain("complexLoop");
     }
     expect(activities[1].fingerprint).toBe(activities[0].fingerprint);

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0-alpha.2] — 2026-09-12
+
+### Claim core — task 1
+
+- Retain per-face areas and interior cells instead of diluting every enclosure by the activity-wide union area. A small loop keeps its contribution alongside a large loop in the same recording.
+- Score the strongest covering face once per activity/location, with direct passage taking precedence. Exact planar faces are authoritative; short-gap recovery supplies uncovered cells only.
+- Add validated experimental parameter input and ten deterministic geometry scenarios, with basic Lab scenario/apply/reset controls. The 30-calendar-day window remains fixed.
+- Upgrade legacy face caches on load and recovery without changing v0.4 raw tracks, identity, names, participant, city or recorded distance. Omit face caches from backups and reconstruct them during restore.
+- Preserve the personal footprint and explored-area model, import duplicate scope and aggregate-only competition map. No accounts or backend added.
+
 ## [0.7.0-alpha.1] — 2026-09-11
 
 ### Added

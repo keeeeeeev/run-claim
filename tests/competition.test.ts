@@ -38,6 +38,7 @@ const run = (
   date,
   visited: [x, x],
   influenced: [x, y, y],
+  faces: [{ id: "test-face", areaKm2: 0.1, cells: [y] }],
 });
 describe("local competition", () => {
   it("weights direct passage above interior and dilutes large enclosures", () => {
@@ -45,7 +46,15 @@ describe("local competition", () => {
     expect(enclosureWeight(1)).toBe(3);
     expect(enclosureWeight(20)).toBe(0.15);
     const data = competition(
-      [run("a"), { ...run("b", "b"), visited: [], influenced: [x] }],
+      [
+        run("a"),
+        {
+          ...run("b", "b"),
+          visited: [],
+          influenced: [x],
+          faces: [{ id: "face", areaKm2: 0.1, cells: [x] }],
+        },
+      ],
       "2026-09-11",
     );
     expect(data.cells.get(x)?.winner).toBe("a");
@@ -75,11 +84,13 @@ describe("local competition", () => {
       ...run(`a${i}`),
       visited: [x],
       influenced: [y, z],
+      faces: [{ id: "face", areaKm2: 5, cells: [y, z] }],
     }));
     const small = Array.from({ length: 20 }, (_, i) => ({
       ...run(`b${i}`, "b"),
       visited: [y],
       influenced: [z],
+      faces: [{ id: "face", areaKm2: 0.2, cells: [z] }],
     }));
     const data = competition([...large, ...small], "2026-09-11");
     expect(data.cells.get(x)?.winner).toBe("a");
@@ -115,7 +126,10 @@ describe("local competition", () => {
     ).features;
     expect(features).toHaveLength(2);
     expect(features.every((f) => f.geometry.type === "Polygon")).toBe(true);
-    expect(features[0].properties).toEqual({ id: x, winner: "a" });
+    expect(features.find((f) => f.properties?.id === x)?.properties).toEqual({
+      id: x,
+      winner: "a",
+    });
     expect(JSON.stringify(features)).not.toContain("private-name");
   });
   it("scopes duplicates to a participant and maps legacy runs to A", () => {

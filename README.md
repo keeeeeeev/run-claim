@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.7.0-alpha.1 (v0.7A) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
+**Status:** v0.7.0-alpha.2 (v0.7A.2) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
 
@@ -57,7 +57,7 @@ The map opens in a frequency view for the last 30 local calendar dates: today an
 
 The English screenshots use ten fictional sessions on the public Olympic Forest Park routes. Nine fall inside the labeled sample period; repeated South Park loops make the south stronger than the north. This is personal running frequency, not a control score or ownership claim. Named shared routes and automatic route matching remain future work; the separate competition lab uses explicitly experimental weights.
 
-## Local competition lab — v0.7A
+## Local competition lab — v0.7A.2
 
 Switch from **My map** to **Local competition lab** to compare temporary influence.
 
@@ -66,7 +66,13 @@ Switch from **My map** to **Local competition lab** to compare temporary influen
 - My map, Activities, renaming, deletion and recovery follow the selected participant. Every single-run view has a visible **Back to my map** action. Backups include all participants and preserve assignments.
 - Choose one city and an observation date. Contributions cover that date plus its previous 29 calendar dates. Advance by one or 30 days, or return to today.
 - Blue, orange and purple identify A/B/C; gray indicates an exact tie. Click a colored location or use **Inspect a contested spot** for points, passages, enclosures and active days.
-- A direct passage contributes **10** points per activity per spot. Interior contribution is **min(3, 3 / enclosed area in km²)**, so larger loops dilute local influence. Independent sessions add; repeated laps within one session do not. Highest total leads. Unique explored area remains unchanged on My map.
+- A direct passage contributes **10** points per activity per spot. Interior contribution is **min(3, 3 / individual face area in km²)**, so larger loops dilute local influence. Independent sessions add; repeated laps within one session do not. Highest total leads. Unique explored area remains unchanged on My map.
+
+Each face retains its own geodesic area and interior cells. A small loop in the same recording as a large loop is no longer diluted by their combined area. Overlapping faces contribute the strongest value once per recording per spot, with direct passage taking precedence. Exact noded faces are authoritative; short-gap recovery only supplies otherwise uncovered cells.
+
+The Lab includes ten deterministic scenarios: one large/small session each, four versus twenty sessions, twenty laps versus twenty active days, direct passage versus enclosure, mixed loop sizes in one run, partial overlap, figure-eight, out-and-back plus loop, tie, and day-31 expiry. The original public Olympic Forest Park example remains available. Basic parameter controls apply direct/interior/reference-area values or reset to defaults; the 30-day window stays fixed. Parameters are transient and do not modify activity data.
+
+Older local records and recovery entries rebuild their face caches from raw tracks. Backups omit face caches and reconstruct them on import. Further Lab presentation work belongs to task 2.
 
 These constants are a testable starting point, not validated game balance. Profiles are **not accounts or access controls**: anyone using this browser can switch between them. The competition map renders aggregate areas rather than raw GPS tracks or start timestamps, but all original records remain in the local database and backups. No data is published to other runners.
 

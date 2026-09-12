@@ -10,9 +10,10 @@ import { enclosedFaces } from "./planar-areas";
 import area from "@turf/area";
 import { polygon } from "@turf/helpers";
 import unkinkPolygon from "@turf/unkink-polygon";
-import type { Activity, Analysis, Point, Track } from "./types";
+import type { Activity, Analysis, ClaimFace, Point, Track } from "./types";
 import type { FeatureCollection, Polygon, MultiLineString } from "geojson";
 
+export const GEOMETRY_VERSION = "0.7A.2" as const;
 export const RULES = {
   resolution: 11,
   stepM: 15,
@@ -113,6 +114,16 @@ export function analyze(tracks: Track[]): Analysis {
   const visited = new Set<string>(),
     influenced = new Set<string>(),
     warnings = new Set<string>();
+  const faces: ClaimFace[] = [];
+  // Exact noded faces are authoritative. Near-return recovery contributes only
+  // cells not already explained by exact faces; it must not rescore a whole face.
+  const addFace = (cells: string[], size: number, supplemental = false) => {
+    const owned = [...new Set(cells)]
+      .filter((c) => !supplemental || !influenced.has(c))
+      .sort();
+    if (owned.length) faces.push({ id: "", areaKm2: size / 1e6, cells: owned });
+    cells.forEach((c) => influenced.add(c));
+  };
   let faceCount = 0;
   try {
     for (const geometry of enclosedFaces(routeLinework(tracks))) {
@@ -143,7 +154,7 @@ export function analyze(tracks: Track[]): Analysis {
         warnings.add("largeLoop");
         continue;
       }
-      cells.forEach((c) => influenced.add(c));
+      addFace(cells, size);
       faceCount++;
     }
   } catch {
@@ -243,7 +254,7 @@ export function analyze(tracks: Track[]): Analysis {
                 warnings.add("largeLoop");
                 continue;
               }
-              cells.forEach((c) => influenced.add(c));
+              addFace(cells, size, true);
               found = true;
             }
             if (found) {
@@ -266,7 +277,20 @@ export function analyze(tracks: Track[]): Analysis {
   }
   loops = Math.max(loops, faceCount);
   visited.forEach((c) => influenced.delete(c));
+  const uniqueFaces = new Map<string, ClaimFace>();
+  for (const face of faces) {
+    face.cells = face.cells.filter((c) => !visited.has(c));
+    if (!face.cells.length) continue;
+    const key = face.cells.join(",");
+    const previous = uniqueFaces.get(key);
+    if (!previous || face.areaKm2 < previous.areaKm2)
+      uniqueFaces.set(key, face);
+  }
+  const claimFaces = [...uniqueFaces.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, face], i) => ({ ...face, id: `face-${i + 1}` }));
   return {
+    faces: claimFaces,
     distanceKm: distanceM / 1000,
     visited: [...visited],
     influenced: [...influenced],

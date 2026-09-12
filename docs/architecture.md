@@ -58,7 +58,7 @@ Filter the selected city’s active records by the stored activity date before a
 
 Each activity contributes at most one route visit and one enclosure visit per location. The original per-activity visited/interior sets remain disjoint. Across activities, a location can have both independent counters; the route footprint takes display precedence. A third run counter counts the union of both contributions once per activity and supplies revisited area. Last date is the latest included activity date. Counts are derived in memory and are never stored in backups as another source of truth.
 
-Map GeoJSON carries a count property for numerical color steps at 2, 4 and 8. React renders spot details as text, with a visible selected-location marker. The feature does not infer named route identities, assign competitive weights, or form new enclosures across activities. The geometry rules version stays at 0.4.
+Map GeoJSON carries a count property for numerical color steps at 2, 4 and 8. React renders spot details as text, with a visible selected-location marker. The feature does not infer named route identities, assign competitive weights, or form new enclosures across activities. Face caches now use geometry rules version 0.7A.2; the footprint/closure thresholds remain unchanged.
 
 ## Persistence and backup
 
@@ -90,6 +90,14 @@ Browser clearing, storage eviction, or use of another origin can make local reco
 
 ## Local participant boundaries
 
-The original activity store and geometry version remain unchanged. Profile selection filters personal history and maps before any aggregation; city filtering precedes period filtering. The map resolves an old All cities preference to the latest activity city, while history keeps its independent All cities preference. Imports assign a participant before batch duplicate checks. Backup reconstruction validates assignments, generates new record IDs and preserves identity, raw tracks, names and city metadata. Backups contain active records for all profiles; competition aggregates are never stored.
+The original IndexedDB store stays at version 1. Derived geometry is marked 0.7A.2. Profile selection filters personal history and maps before any aggregation; city filtering precedes period filtering. The map resolves an old All cities preference to the latest activity city, while history keeps its independent All cities preference. Imports assign a participant before batch duplicate checks. Backup reconstruction validates assignments, generates new record IDs and preserves identity, raw tracks, names and city metadata. Backups contain active records for all profiles; competition aggregates are never stored.
 
 Competition maps receive no raw tracks. Fit bounds derive from aggregate polygon centers. Scores, session/day totals and leading areas rebuild on data/city/date changes. Replay dates are intentionally explicit; scenario dates move with the current local date. This is a local rule experiment, not a security boundary between real users. No backend or authentication dependency was added.
+
+## Independent face scoring — v0.7A.2
+
+`Analysis.faces` is a required array of `{ id, areaKm2, cells }`. `Activity.faces` is optional only to represent legacy persisted records. IDs are local deterministic labels, not global route identities. Geodesic polygon area is computed with holes before removing route cells; `visited` and `influenced` remain the same union representation for personal maps. Exact planar faces take priority. Near-return candidates contribute only newly covered cells, using their own polygon area, so approximate candidates cannot override exact faces. The legacy `loops` counter is retained and is not the number of unique face identities.
+
+`activityContributions` derives one contribution per activity/location: maximum covering-face influence, then direct-passage override. Missing or old caches are analyzed from raw tracks, never converted into one union-sized face. `competition` accepts validated Claim parameters and returns the effective parameter values. `claim-scenarios.ts` provides deterministic synthetic track fixtures reused by the Lab and regression tests; synthetic activities never enter storage automatically.
+
+Loads and recovery upgrade face caches while preserving v0.4 metadata and recorded distance. Backup JSON omits face caches and restores them from cleaned original tracks; supplied caches are ignored. No new database, authentication, backend or remote sharing is introduced.

@@ -1,4 +1,4 @@
-# Game rules — v0.7A local competition / geometry 0.4
+# Game rules — v0.7A.2 local competition / geometry 0.7A.2
 
 ## Meaning of the layers
 
@@ -46,11 +46,11 @@ A SHA-256 fingerprint uses normalized cleaned track coordinates (five decimal pl
 
 This detects exact normalized duplicates, not every cross-platform re-export or every adversarial file edit. There is no public competitive outcome in this version.
 
-## Local competition experiment — v0.7A
+## Local competition experiment — v0.7A.2
 
 This separate view uses one city and one observation date. It includes the observation date and its previous 29 calendar dates. Future, expired and deleted records are excluded. Contributions are recomputed from active activities, never persisted as ownership.
 
-At each H3 location, an activity contributes either 10 points for direct passage or `min(3, 3 / A)` for enclosure, where A is the activity's total enclosed interior area in square kilometres. Direct passage takes precedence within an activity. Unique sets prevent repeated laps from adding points. Summed points determine the leading participant; equal maxima produce a neutral tie. There is no within-window age multiplier or active-day multiplier. Distance, sessions and active days remain separate observations.
+At each H3 location, an activity contributes either 10 points for direct passage or `min(3, 3 / A)` for enclosure, where A is the individual face's geodesic polygon area in square kilometres, including hole subtraction and measured before removing route-footprint cells. Each exact noded face has its own local ID, area and cells. Short-gap recovery adds only cells not already explained by exact faces. Multiple covering faces contribute their maximum once per activity; direct passage takes precedence within an activity. Unique sets prevent repeated laps from adding points. Summed points determine the leading participant; equal maxima produce a neutral tie. Parameters can be applied/reset in the Lab; finite positive inputs and direct > interior maximum are required. The window remains fixed at 30 calendar dates. There is no within-window age multiplier or active-day multiplier. Distance, sessions and active days remain separate observations.
 
 The public scenario contains four full South + North Park sessions for A and twenty South Park sessions for B, on fictional dates relative to today. More frequent local sessions can lead inside the overlapping region while A retains its exclusive exterior. Advancing 30 days removes all of these sessions.
 
