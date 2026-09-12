@@ -5,6 +5,7 @@ import {
   participantName,
   type UserId,
 } from "./participants";
+import { RunFeedback } from "./RunFeedback";
 import { TerritoryView } from "./TerritoryView";
 import { territoryUpdate } from "./territory";
 import { CompetitionView } from "./CompetitionView";
@@ -201,17 +202,19 @@ export function App() {
     [importError, setImportError] = useState<string | null>(null),
     [dragging, setDragging] = useState(false),
     [all, setAll] = useState(true);
-  const [currentUser, setCurrentUser] = useState<UserId>(() => {
+  const [labUser, setLabUser] = useState<UserId>(() => {
     const id = preference("rc-user", "a");
     return isUserId(id) ? id : "a";
   });
-  const [importUser, setImportUser] = useState<UserId>(currentUser);
+  const [importUser, setImportUser] = useState<UserId>("a");
+  const [importFromLab, setImportFromLab] = useState(false);
   const [mapKind, setMapKind] = useState<"personal" | "territory" | "lab">(
     "personal",
   );
   const competitionMode = mapKind === "lab",
     territoryMode = mapKind === "territory",
     sharedMode = competitionMode || territoryMode;
+  const currentUser: UserId = competitionMode ? labUser : "a";
   const setCompetitionMode = (value: boolean) =>
     setMapKind(value ? "lab" : "personal");
   const [territoryRequest, setTerritoryRequest] = useState(0);
@@ -223,7 +226,7 @@ export function App() {
     preference("rc-history-city", "all"),
   );
   function chooseUser(id: UserId) {
-    setCurrentUser(id);
+    setLabUser(id);
     storePreference("rc-user", id);
     setDemo(false);
     setAll(true);
@@ -424,6 +427,7 @@ export function App() {
     return () => clearTimeout(timeout);
   }, [toast]);
   function openImport() {
+    setImportFromLab(competitionMode);
     setImportUser(currentUser);
     setImportError(null);
     setModal("upload");
@@ -440,7 +444,7 @@ export function App() {
         (done) => setImportProgress({ done, total: files.length }),
         async (file) => ({
           ...(await parseActivityFile(file)),
-          userId: importUser,
+          userId: importFromLab ? importUser : "a",
         }),
       );
       if (entries.length === 1) {
@@ -481,10 +485,10 @@ export function App() {
         today,
       );
       await saveBatch(activities);
-      setRunFeedback(feedback);
+      setRunFeedback(importFromLab ? null : feedback);
       setFeedbackCity(activityCity(activities[0]).id);
-      chooseUser(activityUser(activities[0]));
-      setCompetitionMode(false);
+      if (importFromLab) chooseUser(activityUser(activities[0]));
+      setCompetitionMode(importFromLab);
       setRecords((old) => [...old, ...activities]);
       setDemo(false);
       showSavedCity(activities);
@@ -536,15 +540,17 @@ export function App() {
         today,
       );
       await saveActivity(activity);
-      setRunFeedback(feedback);
+      setRunFeedback(importFromLab ? null : feedback);
       setFeedbackCity(activityCity(activity).id);
-      chooseUser(activityUser(activity));
+      if (importFromLab) chooseUser(activityUser(activity));
       setAll(false);
       setRecords((old) => [...old, activity]);
       setDemo(false);
       showSavedCity([activity]);
       setSelectedId(activity.id);
       setPreview(null);
+      setCompetitionMode(importFromLab);
+      if (importFromLab) setAll(true);
       setToast({ key: "saved" });
     } catch {
       setToast({ key: "storageError", error: true });
@@ -662,7 +668,7 @@ export function App() {
       setRecords((old) => [...old, ...backupPreview]);
       setDemo(false);
       if (backupPreview.length) {
-        chooseUser(activityUser(backupPreview[0]));
+        if (competitionMode) chooseUser(activityUser(backupPreview[0]));
         showSavedCity(backupPreview);
       }
       setSelectedId(backupPreview[0]?.id ?? "");
@@ -736,12 +742,13 @@ export function App() {
               setPreview(null);
             }}
           >
-            {locale === "zh" ? "领地地图" : "Territory"}
+            {locale === "zh" ? "领地" : "Territory"}
           </button>
           <button
             className={page === "history" ? "active" : ""}
             onClick={() => {
               setPreview(null);
+              setMapKind("personal");
               setPage("history");
             }}
           >
@@ -841,100 +848,59 @@ export function App() {
             </div>
           </div>
         </section>
-        {runFeedback && !preview && (
-          <section className="run-feedback" role="status">
-            <div>
-              <strong>
-                {locale === "zh"
-                  ? "这次跑步更新了你的地图"
-                  : "Your run updated your map"}
-              </strong>
-              <p>
-                {locale === "zh" ? "新参与" : "New participation"}{" "}
-                {runFeedback.joined > 0 && runFeedback.joined < 0.01
-                  ? "<0.01"
-                  : runFeedback.joined.toFixed(2)}{" "}
-                km² · {locale === "zh" ? "份额提高" : "Share increased"}{" "}
-                {runFeedback.increased > 0 && runFeedback.increased < 0.01
-                  ? "<0.01"
-                  : runFeedback.increased.toFixed(2)}{" "}
-                km² · {locale === "zh" ? "新领先" : "New leads"}{" "}
-                {runFeedback.leading > 0 && runFeedback.leading < 0.01
-                  ? "<0.01"
-                  : runFeedback.leading.toFixed(2)}{" "}
-                km²
-              </p>
-              {!runFeedback.joined &&
-                !runFeedback.increased &&
-                !runFeedback.leading && (
-                  <small>
-                    {locale === "zh"
-                      ? "记录已保存，最近 30 天的领地暂时没有这些变化。"
-                      : "Run saved. No changes in these categories for the last 30 days."}
-                  </small>
-                )}
-            </div>
+        {runFeedback && !preview && !competitionMode && (
+          <RunFeedback
+            update={runFeedback}
+            locale={locale}
+            onDismiss={() => setRunFeedback(null)}
+            onReturn={() => {
+              returnToMap();
+              setRunFeedback(null);
+            }}
+            onView={() => {
+              setMapKind("territory");
+              setTerritoryRequest((n) => n + 1);
+              try {
+                const stored = JSON.parse(
+                  localStorage.getItem("rc-territory-cities") || "{}",
+                );
+                localStorage.setItem(
+                  "rc-territory-cities",
+                  JSON.stringify({
+                    ...stored,
+                    "rc-territory-city-personal": feedbackCity,
+                  }),
+                );
+              } catch {}
+              setPage("map");
+              setDemo(false);
+              setRunFeedback(null);
+            }}
+          />
+        )}
+        {!preview && competitionMode && (
+          <div className="mode-toolbar">
+            <strong>{t("simulationTitle")}</strong>
+            <ParticipantPicker
+              locale={locale}
+              value={labUser}
+              onChange={chooseUser}
+              disabled={busy}
+              label={t("currentParticipant")}
+            />
             <button
-              className="primary"
+              className="inline-link"
               onClick={() => {
-                setMapKind("territory");
-                setTerritoryRequest((n) => n + 1);
-                try {
-                  const stored = JSON.parse(
-                    localStorage.getItem("rc-territory-cities") || "{}",
-                  );
-                  localStorage.setItem(
-                    "rc-territory-cities",
-                    JSON.stringify({
-                      ...stored,
-                      "rc-territory-city-personal": feedbackCity,
-                    }),
-                  );
-                } catch {}
-                setPage("map");
-                setDemo(false);
-                setRunFeedback(null);
+                setPage(page === "history" ? "map" : "history");
+                setAll(true);
               }}
             >
-              {locale === "zh" ? "查看我的领地地图" : "View my territory"}
+              {page === "history"
+                ? t("simulationTitle")
+                : locale === "zh"
+                  ? "管理此测试身份的记录"
+                  : "Manage this test participant’s runs"}
             </button>
-            <button
-              className="icon-button"
-              aria-label={locale === "zh" ? "关闭反馈" : "Dismiss update"}
-              onClick={() => setRunFeedback(null)}
-            >
-              ×
-            </button>
-          </section>
-        )}
-        {!preview && (
-          <div className="mode-toolbar">
-            {page === "map" && (
-              <div
-                className="period-options map-kind-switch"
-                role="group"
-                aria-label={t("mapMode")}
-              >
-                <button aria-pressed={!sharedMode} onClick={returnToMap}>
-                  {t("map")}
-                </button>
-                <button
-                  aria-pressed={territoryMode}
-                  onClick={() => setMapKind("territory")}
-                >
-                  {locale === "zh" ? "领地地图" : "Territory"}
-                </button>
-              </div>
-            )}
-            {!(territoryMode && page === "map") && (
-              <ParticipantPicker
-                locale={locale}
-                value={currentUser}
-                onChange={chooseUser}
-                disabled={busy}
-                label={t("currentParticipant")}
-              />
-            )}
           </div>
         )}
         {!preview && !(sharedMode && page === "map") && (
@@ -975,7 +941,7 @@ export function App() {
             onDemo={() => setDemo(!demo)}
             onImport={openImport}
           />
-        ) : page === "map" && competitionMode && !preview ? (
+        ) : page === "map" && competitionMode && all && !preview ? (
           <CompetitionView
             records={records}
             today={today}
@@ -989,7 +955,7 @@ export function App() {
               <div className="single-run-heading">
                 <button className="inline-link" onClick={() => setAll(true)}>
                   <ArrowLeft size={18} />
-                  {t("backToMyMap")}
+                  {competitionMode ? t("simulationTitle") : t("backToMyMap")}
                 </button>
                 <span>
                   {cityName(activityCity(selected), locale)} · {name(selected)}{" "}
@@ -1013,13 +979,17 @@ export function App() {
                         <X size={18} />
                       </button>
                     </div>
-                    <ParticipantPicker
-                      locale={locale}
-                      value={activityUser(preview)}
-                      onChange={(id) => setPreview({ ...preview, userId: id })}
-                      disabled={busy}
-                      label={t("belongsTo")}
-                    />
+                    {importFromLab && (
+                      <ParticipantPicker
+                        locale={locale}
+                        value={activityUser(preview)}
+                        onChange={(id) =>
+                          setPreview({ ...preview, userId: id })
+                        }
+                        disabled={busy}
+                        label={t("belongsTo")}
+                      />
+                    )}
                     <label className="field-label">
                       {t("runName")}
                       <input
@@ -1286,7 +1256,13 @@ export function App() {
                 </button>
               </div>
             </div>
-            <p className="help-text">{t("allParticipantBackup")}</p>
+            <p className="help-text">
+              {competitionMode
+                ? t("allParticipantBackup")
+                : locale === "zh"
+                  ? "备份保留原始轨迹和所有已保存记录。"
+                  : "Backups preserve original tracks and all saved records."}
+            </p>
             {manageRuns && historyRecords.length > 0 && (
               <div className="selection-toolbar">
                 <label>
@@ -1346,7 +1322,6 @@ export function App() {
                         setSelectedId(activity.id);
                         setCityPreference(activityCity(activity).id);
                         storePreference("rc-city", activityCity(activity).id);
-                        setCompetitionMode(false);
                         setAll(false);
                         setPage("map");
                       }}
@@ -1399,7 +1374,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.7A.5</span>
+            <span>v0.7A.6</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}
@@ -1430,11 +1405,12 @@ export function App() {
           }}
         >
           <Flag size={22} />
-          {locale === "zh" ? "领地地图" : "Territory"}
+          {locale === "zh" ? "领地" : "Territory"}
         </button>
         <button
           className={page === "history" ? "active" : ""}
           onClick={() => {
+            setMapKind("personal");
             setPage("history");
             setPreview(null);
           }}
@@ -1464,13 +1440,15 @@ export function App() {
       />
       {modal === "upload" && (
         <Dialog title={t("import")} onClose={closeModal}>
-          <ParticipantPicker
-            locale={locale}
-            value={importUser}
-            onChange={setImportUser}
-            disabled={busy}
-            label={t("belongsTo")}
-          />
+          {importFromLab && (
+            <ParticipantPicker
+              locale={locale}
+              value={importUser}
+              onChange={setImportUser}
+              disabled={busy}
+              label={t("belongsTo")}
+            />
+          )}
           <p className="dialog-intro">{t("gpxHint")}</p>
           <button
             className={`drop-zone ${dragging ? "dragging" : ""}`}
@@ -1545,7 +1523,15 @@ export function App() {
                 {entry.activity ? (
                   <>
                     <span className="batch-meta">
-                      {participantName(activityUser(entry.activity), locale)} ·{" "}
+                      {importFromLab && (
+                        <>
+                          {participantName(
+                            activityUser(entry.activity),
+                            locale,
+                          )}{" "}
+                          ·{" "}
+                        </>
+                      )}
                       {entry.activity.source.toUpperCase()} ·{" "}
                       {number(entry.activity.distanceKm, 2)} km
                     </span>
@@ -1708,6 +1694,7 @@ export function App() {
             className="secondary"
             onClick={() => {
               setMapKind("lab");
+              setAll(true);
               setPage("map");
               setPreview(null);
               setModal(null);
@@ -1729,7 +1716,13 @@ export function App() {
               {t("restore")}
             </button>
           </div>
-          <p className="help-text">{t("allParticipantBackup")}</p>
+          <p className="help-text">
+            {competitionMode
+              ? t("allParticipantBackup")
+              : locale === "zh"
+                ? "备份保留原始轨迹和所有已保存记录。"
+                : "Backups preserve original tracks and all saved records."}
+          </p>
           <button
             className="inline-link"
             onClick={() => {
@@ -1958,7 +1951,13 @@ export function App() {
       {modal === "restore" && (
         <Dialog title={t("restorePreview")} onClose={closeModal}>
           <p className="dialog-intro">{t("backupMerge")}</p>
-          <p className="help-text">{t("allParticipantBackup")}</p>
+          <p className="help-text">
+            {competitionMode
+              ? t("allParticipantBackup")
+              : locale === "zh"
+                ? "备份保留原始轨迹和所有已保存记录。"
+                : "Backups preserve original tracks and all saved records."}
+          </p>
           <p className="restore-count">
             {backupPreview?.length ?? 0} {t("runs")}
           </p>

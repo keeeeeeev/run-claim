@@ -1,4 +1,4 @@
-# Design QA — v0.7.0-alpha.5
+# Design QA — v0.7.0-alpha.6
 
 Reviewed result: passed for Claim task 1. Further Lab presentation work remains task 2.
 
@@ -179,3 +179,10 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Browser verified English and Chinese territory navigation, Mine, Within reach, accessible spot inspection and a 44% / 56% conditional hint using the public Olympic example. The original low-share 4/20 example produced an empty Within reach view as expected.
 - 390 × 844 mobile view has no horizontal overflow. Dark-mode Chinese details show leader, shares and conditional hint within a scrollable card above bottom navigation. Desktop view keeps the map dominant and omits Lab controls.
 - Updated the English public Olympic territory screenshot. Individual and batch save handlers feed the tested before/after aggregator; no private records were uploaded, modified or removed during this UI QA.
+
+## v0.7A.6 UX cleanup verification — 2026-09-13
+
+- 89 automated tests pass, including App-level ordinary/Lab picker isolation, three feedback outcomes, repeated solo contribution at 100% share, ordinary details and the existing import/storage/geometry suites. Production build and four Sites packaging checks pass.
+- Browser verified 760px navigation with no in-page switch, ordinary import without participant selection, Lab B import retaining ownership selection, and return to ordinary import without that selector. No user records were uploaded or reassigned.
+- English Olympic location details show Jamie / You shares once, followed by the conditional hint and a subdued runner count. Updated the English screenshot; checked Chinese dark-mode mobile layout.
+- Ordinary identity remains the existing A data. B/C assignments stay intact and accessible through Lab record management. This release makes no claim that new users have passed the proposed ten-second comprehension test; that needs the external runner pilot.

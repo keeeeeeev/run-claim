@@ -48,16 +48,23 @@ export function territoryUpdate(
   const joined: string[] = [],
     increased: string[] = [],
     leading: string[] = [];
+  let strengthened = false;
   for (const [id, spot] of b.cells) {
     const own = spot.contributions[user];
     if (!own) continue;
     const old = a.cells.get(id);
+    if (
+      old?.contributions[user] &&
+      own.score > old.contributions[user]!.score + 1e-9
+    )
+      strengthened = true;
     if (!old?.contributions[user]) joined.push(id);
     else if (own.share > old.contributions[user]!.share + 1e-9)
       increased.push(id);
     if (spot.winner === user && old?.winner !== user) leading.push(id);
   }
   return {
+    strengthened,
     joined: areaKm2(joined),
     increased: areaKm2(increased),
     leading: areaKm2(leading),

@@ -54,14 +54,16 @@ describe("ordinary territory experience", () => {
     expect(update.increased).toBeGreaterThan(0);
     expect(update.leading).toBeGreaterThan(0);
     expect(territoryUpdate([a, b], [b], "b", today)).toEqual({
+      strengthened: false,
       joined: 0,
       increased: 0,
       leading: 0,
     });
     expect(
       territoryUpdate([a], [{ ...b, date: "2025-01-01" }], "b", today),
-    ).toEqual({ joined: 0, increased: 0, leading: 0 });
+    ).toEqual({ strengthened: false, joined: 0, increased: 0, leading: 0 });
     expect(territoryUpdate([a], [b], "c", today)).toEqual({
+      strengthened: false,
       joined: 0,
       increased: 0,
       leading: 0,
@@ -84,8 +86,9 @@ it("ordinary details keep participation visible without exposing Lab concepts", 
       onClose: () => {},
     }),
   );
-  expect(html).toContain("Your share here");
-  expect(html).toContain("Runner A");
+  expect(html).toContain("You");
+  expect(html).not.toContain("Your share here");
+  expect(html).toContain("Alex");
   expect(html).not.toMatch(
     /Control Score|Claim|H3|Face|Reference Area|one more run/,
   );
@@ -98,6 +101,49 @@ it("ordinary details keep participation visible without exposing Lab concepts", 
       onClose: () => {},
     }),
   );
-  expect(absent).toContain("你还没有参与这里");
+  expect(absent).toContain("你还没有跑过这里");
   expect(absent).not.toContain("预计可以领先");
+});
+
+import { RunFeedback, feedbackKind } from "../src/RunFeedback";
+it("repeated sole participation strengthens even when its share remains 100%", () => {
+  const before = run("one", "a", 3),
+    after = run("two", "a", 3);
+  const update = territoryUpdate([before], [after], "a", today);
+  expect(update.joined).toBe(0);
+  expect(update.leading).toBe(0);
+  expect(update.increased).toBe(0);
+  expect(feedbackKind(update)).toBe("strengthened");
+});
+it("feedback renders distinct expanded, strengthened and unchanged outcomes without share-area jargon", () => {
+  for (const [update, expected, action] of [
+    [
+      { joined: 0.38, leading: 0.12, increased: 1, strengthened: true },
+      "新参与",
+      "查看我的领地",
+    ],
+    [
+      { joined: 0, leading: 0, increased: 0, strengthened: true },
+      "参与更强了",
+      "查看我的领地",
+    ],
+    [
+      { joined: 0, leading: 0, increased: 0, strengthened: false },
+      "跑步记录已保存",
+      "返回我的地图",
+    ],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      createElement(RunFeedback, {
+        update,
+        locale: "zh",
+        onView: () => {},
+        onReturn: () => {},
+        onDismiss: () => {},
+      }),
+    );
+    expect(html).toContain(expected);
+    expect(html).toContain(action);
+    expect(html).not.toContain("份额提高");
+  }
 });

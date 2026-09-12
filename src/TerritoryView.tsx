@@ -13,7 +13,8 @@ export function runnerName(id: UserId, user: UserId, locale: Locale) {
     ? locale === "zh"
       ? "你"
       : "You"
-    : `${locale === "zh" ? "跑者" : "Runner"} ${id.toUpperCase()}`;
+    : ({ a: "Alex", b: "Jamie", c: "Robin" }[id] ??
+        (locale === "zh" ? "跑者" : "Runner"));
 }
 export function TerritoryDetails({
   spot,
@@ -30,6 +31,12 @@ export function TerritoryDetails({
 }) {
   const zh = locale === "zh",
     own = spot.contributions[user];
+  const ranked = Object.entries(spot.contributions).sort(
+    (a, b) => b[1]!.score - a[1]!.score,
+  );
+  const others = ranked
+    .slice(3)
+    .reduce((sum, [, c]) => sum + c!.sharePercent, 0);
   return (
     <section
       className="place-details territory-details"
@@ -55,38 +62,39 @@ export function TerritoryDetails({
           <X size={18} />
         </button>
       </header>
-      <p>
-        {own
-          ? `${zh ? "你也参与了这里 · 占领份额" : "Your share here"} ${own.sharePercent || "<1"}%`
-          : zh
-            ? "你还没有参与这里。"
-            : "You haven’t contributed here yet."}
-      </p>
-      <ul className="territory-runners">
-        {Object.entries(spot.contributions)
-          .sort((a, b) => b[1]!.score - a[1]!.score)
-          .slice(0, 3)
-          .map(([id, c]) => (
-            <li key={id}>
-              <span>
-                <i style={{ background: participantColors[id as UserId] }} />
-                {runnerName(id as UserId, user, locale)}
-              </span>
-              <b>{c!.sharePercent || "<1"}%</b>
-            </li>
-          ))}
-      </ul>
-      <p className="help-text">
-        {zh
-          ? `最近有 ${spot.participantCount} 位跑者参与这里。`
-          : `${spot.participantCount} ${spot.participantCount === 1 ? "runner has" : "runners have"} contributed here recently.`}
-      </p>
-      {canLead(spot, user, direct) && (
-        <p className="territory-hint">
-          {zh
-            ? "按当前情况，再经过这里 1 次预计可以领先。"
-            : "At current contributions, one more run through here could put you in the lead."}
-        </p>
+      {!own && <p>{zh ? "你还没有跑过这里。" : "You haven’t run here yet."}</p>}
+      {own && (
+        <>
+          <ul className="territory-runners">
+            {ranked.slice(0, 3).map(([id, c]) => (
+              <li key={id}>
+                <span>
+                  <i style={{ background: participantColors[id as UserId] }} />
+                  {runnerName(id as UserId, user, locale)}
+                </span>
+                <b>{c!.sharePercent || "<1"}%</b>
+              </li>
+            ))}
+            {ranked.length > 3 && (
+              <li>
+                <span>{zh ? "其他" : "Others"}</span>
+                <b>{others || "<1"}%</b>
+              </li>
+            )}
+          </ul>
+          {canLead(spot, user, direct) && (
+            <p className="territory-hint">
+              {zh
+                ? "按当前情况，再经过这里 1 次预计可以领先。"
+                : "At current contributions, one more run through here could put you in the lead."}
+            </p>
+          )}
+          <p className="help-text">
+            {zh
+              ? `最近有 ${spot.participantCount} 位跑者来过这里。`
+              : `${spot.participantCount} ${spot.participantCount === 1 ? "runner has" : "runners have"} been here recently.`}
+          </p>
+        </>
       )}
     </section>
   );

@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.7.0-alpha.5 (v0.7A.5) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
+**Status:** v0.7.0-alpha.6 (v0.7A.6) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
 
@@ -63,13 +63,13 @@ Open **Territory** from navigation. Choose a city and one of three filters: **Al
 
 Within reach only includes existing participation of at least 20% where one additional independent direct passage would produce a strict lead at current contributions. This conservative experimental hint assumes other contributions and the date window remain unchanged; it is not a guarantee or a route recommendation. Low shares get no chase target.
 
-Saving a run or batch shows a lightweight result: newly participated area, area with increased share and newly leading area. View my territory opens the Mine filter. Old records still save to history even when they do not change the current 30-day map. Figures describe area, not user-visible H3 counts.
+Saving a run or batch shows newly participated and newly leading area. Strengthening existing places uses a short sentence; unchanged recent territory shows a saved confirmation and Back to My Map. View my territory opens the Mine filter. Old records still save to history even when they do not change the current 30-day map. Figures describe area, not user-visible H3 counts.
 
 The ordinary public Olympic example uses four large-loop sessions and five small-loop sessions so visitors can try all three filters. It is transient and labeled as simulated. Lab keeps its original four-versus-twenty example and is accessible from Preferences. This remains browser-local; no online users, social roles, defensive reminders or additional scoring rules are introduced.
 
 ![Territory in English — Olympic Forest Park](docs/design/preview-territory.jpg)
 
-## Local competition lab — v0.7A.5
+## Local competition lab — v0.7A.6
 
 Switch from **My map** to **Local competition lab** to compare temporary influence.
 
@@ -158,3 +158,9 @@ The examples use public mapped paths and fictional activity times; they are **no
 - DM Sans and Noto Sans SC are served through Google Fonts with system fallbacks.
 
 Product documentation, release notes, and repository descriptions are maintained in English. The product interface is bilingual.
+
+### v0.7A.6 UX cleanup
+
+Ordinary navigation is My Map / Territory / Activities, with one responsive navigation surface and no in-page mode switch. Ordinary activity views and imports use the existing personal identity A without showing test identity controls. The persisted Lab selection is separate and never changes this identity. Lab retains participant imports and a clearly labeled participant activity-management entry; existing B/C records and backup assignments are preserved. Ordinary runner labels use display aliases, not A/B/C testing terminology.
+
+Territory cards avoid repeating your share above the participant list. Nonparticipation uses one sentence; conditional hints remain unchanged. This is UX cleanup before the first external runner pilot, not a new scoring or online multiplayer release.

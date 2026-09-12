@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0-alpha.6] — 2026-09-13
+
+### UX cleanup before first external runner pilot
+
+- Remove the duplicate in-page map-mode switch and unify primary navigation as My Map / Territory / Activities, including tablet widths.
+- Keep ordinary pages and imports on the existing personal identity. Restrict participant selection, ownership labels and participant record management to Lab flows without changing stored assignments.
+- Simplify territory cards: one share list, conditional hint, then a subdued runner count. Nonparticipants receive a single sentence. Keep the existing Mine and Within reach rules.
+- Replace share-increase area feedback with three clear outcomes: new participation/leads, strengthened familiar places, or saved with no recent territory change. Repeated solo contributions count as strengthened even while the share remains 100%.
+- Preserve geometry, scoring, import formats, backup/recovery and local simulation. No new game systems or online services.
+
 ## [0.7.0-alpha.5] — 2026-09-12
 
 ### Ordinary Territory experience — task 2
