@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-alpha.7 — Activity map visual cleanup
+
+- Preserve every recorded GPS route above a pale, dissolved enclosed-area fill.
+- Remove activity-only cell borders and route-footprint shading without changing coverage or Claim scoring.
+- Keep all recorded sections in view with responsive single-activity fit padding.
+
+
 ## [0.7.0-alpha.6] — 2026-09-13
 
 ### UX cleanup before first external runner pilot

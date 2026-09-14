@@ -18,6 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { cellsGeoJSON, tracksGeoJSON } from "./engine";
+import { activityAreaGeoJSON } from "./activityMap";
 import { latLngToCell, cellToLatLng } from "h3-js";
 import {
   frequencyGeoJSON,
@@ -92,7 +93,15 @@ export function MapView(props: Props) {
     const bounds = new maplibregl.LngLatBounds();
     points.forEach((p) => bounds.extend([p.lon, p.lat]));
     m.fitBounds(bounds, {
-      padding: { top: 90, right: 55, bottom: 55, left: 55 },
+      padding:
+        latest.current.familiarity || latest.current.competition
+          ? { top: 90, right: 55, bottom: 55, left: 55 }
+          : {
+              top: Math.min(90, m.getContainer().clientHeight * 0.22),
+              right: Math.min(55, m.getContainer().clientWidth * 0.12),
+              bottom: Math.min(55, m.getContainer().clientHeight * 0.15),
+              left: Math.min(55, m.getContainer().clientWidth * 0.12),
+            },
       maxZoom: 16,
       duration: animated ? 600 : 0,
     });
@@ -114,7 +123,7 @@ export function MapView(props: Props) {
         ? controlGeoJSON(p.competition)
         : p.familiarity
           ? frequencyGeoJSON(p.influenced, p.familiarity, "enclosure")
-          : cellsGeoJSON(p.influenced),
+          : activityAreaGeoJSON(p.influenced),
     );
     const colors = frequencyColors[p.dark ? "dark" : "light"];
     const fill = p.competition
@@ -156,7 +165,7 @@ export function MapView(props: Props) {
           : p.familiarity
             ? 0.78
             : id === "visited-fill"
-              ? 0.49
+              ? 0
               : p.dark
                 ? 0.16
                 : 0.18,
@@ -168,12 +177,12 @@ export function MapView(props: Props) {
     m.setPaintProperty(
       "influence-border",
       "line-opacity",
-      p.familiarity ? 0.12 : 0.38,
+      p.familiarity ? 0.12 : p.competition ? 0.38 : 0,
     );
     m.setPaintProperty(
       "visited-border",
       "line-opacity",
-      p.familiarity ? 0.25 : 0.8,
+      p.familiarity ? 0.25 : p.competition ? 0.8 : 0,
     );
     const start = p.familiarity ? undefined : p.tracks[0]?.[0];
     (m.getSource("run-start") as GeoJSONSource).setData({

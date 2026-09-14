@@ -186,3 +186,10 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Browser verified 760px navigation with no in-page switch, ordinary import without participant selection, Lab B import retaining ownership selection, and return to ordinary import without that selector. No user records were uploaded or reassigned.
 - English Olympic location details show Jamie / You shares once, followed by the conditional hint and a subdued runner count. Updated the English screenshot; checked Chinese dark-mode mobile layout.
 - Ordinary identity remains the existing A data. B/C assignments stay intact and accessible through Lab record management. This release makes no claim that new users have passed the proposed ten-second comprehension test; that needs the external runner pilot.
+
+## v0.7A.7-T1 — Activity map visual cleanup
+
+- Display-only change: dissolve enclosed H3 cells into a MultiPolygon, hide activity cell borders and footprint shading, retain all GPS sections above the fill. Claim faces and source activity data are unchanged.
+- Automated coverage: simple loop, real interior route, multiple faces, and out-and-back plus loop; verify original analysis remains unchanged and all GPS coordinates survive display conversion. Neighboring cells dissolve without internal rings.
+- Browser checks: public Olympic Forest south + north activity in Chinese/light/desktop and English/dark/390px mobile. Continuous pale fill, clear route and full activity fit verified. No private activity data used.
+- Validation: 94 tests passed; production build and 4 Sites packaging tests passed.
