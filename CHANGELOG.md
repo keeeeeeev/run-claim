@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0-alpha.7 — Integrated map visual language cleanup
+
+Map visual language cleanup before external pilot. Consolidates T1, T2 and T3; the earlier incremental tags below are preserved. The integrated source is tagged `v0.7.0-alpha.7-integration` because the original alpha.7 tag already identifies T1.
+
+- Verify Activity routes and pale enclosures, My Map frequency bands, and Territory leader/accumulation visuals together.
+- Restore visible route and area layers when switching map types, preventing a hidden My Map layer from carrying into an activity.
+- Keep Claim aggregation, geometry, shares and filtering unchanged.
+- Next step: a small external runner pilot, with no additional gameplay scope.
+
 ## 0.7.0-alpha.9 — Territory result map cleanup
 
 - Show current leader colors with local accumulation expressed through a bounded opacity curve.

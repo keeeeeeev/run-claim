@@ -60,6 +60,16 @@ export function MapView(props: Props) {
     route: true,
     influence: true,
   });
+  const mode = props.territory
+    ? "territory"
+    : props.competition
+      ? "lab"
+      : props.familiarity
+        ? "familiarity"
+        : "activity";
+  useEffect(() => {
+    setLayers({ route: true, influence: true });
+  }, [mode]);
   const [placeId, setPlaceId] = useState<string | null>(null);
   const place = placeId ? props.familiarity?.cells.get(placeId) : undefined;
   const controlSpot = placeId

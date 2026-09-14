@@ -1,7 +1,15 @@
 import { it, expect, vi } from "vitest";
 import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
-vi.mock("../src/MapView", () => ({ MapView: () => null }));
+const { mapProps } = vi.hoisted(() => ({
+  mapProps: { current: {} as Record<string, any> },
+}));
+vi.mock("../src/MapView", () => ({
+  MapView: (props: Record<string, any>) => {
+    mapProps.current = props;
+    return null;
+  },
+}));
 vi.mock("../src/storage", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/storage")>()),
   loadActivities: async () => [],
@@ -50,6 +58,28 @@ it("keeps persisted Lab identity and ownership pickers out of ordinary navigatio
     });
     expect(host.querySelector(".map-kind-switch")).toBeNull();
     expect(host.querySelector("main")!.textContent).not.toContain("Viewing as");
+    expect(mapProps.current.familiarity).toBeTruthy();
+    const activity = [...host.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Olympic Forest · South + North"),
+    );
+    expect(activity).toBeTruthy();
+    act(() => activity!.click());
+    expect(mapProps.current.familiarity).toBeUndefined();
+    expect(mapProps.current.competition).toBeUndefined();
+    expect(mapProps.current.tracks.length).toBeGreaterThan(0);
+    click("My Map");
+    expect(mapProps.current.familiarity).toBeTruthy();
+    click("Territory");
+    expect(mapProps.current.territory).toBeTruthy();
+    expect(mapProps.current.tracks).toEqual([]);
+    expect(mapProps.current.familiarity).toBeUndefined();
+    click("Mine");
+    expect(mapProps.current.territory.filter).toBe("mine");
+    click("Within reach");
+    expect(mapProps.current.territory.filter).toBe("near");
+    click("My Map");
+    expect(mapProps.current.territory).toBeUndefined();
+    expect(mapProps.current.familiarity).toBeTruthy();
     click("Import a run");
     expect(host.querySelector("dialog")!.textContent).not.toContain(
       "Run belongs to",

@@ -68,7 +68,7 @@ Colors use four bands: 1, 2–4, 5–9 and 10+. Higher counts use deeper blue in
 
 ## User-facing terminology
 
-The main UI shows Distance and Area explored. The Running route toggle controls the route and its footprint together; Enclosed area controls the loop fill. Explored area uses the unique union of both sets, expressed in square kilometers. H3 cells stay internal. Exact repeated vertices are decomposed before polygonization so a shared connector does not hide an outer loop or create area from a retraced edge.
+The main UI shows Distance and Area explored. In a single activity, Running route controls the recorded GPS line; the footprint grid is hidden. In My Map, route counts remain a separate optional layer; Enclosed area controls the loop fill. Explored area uses the unique union of both sets, expressed in square kilometers. H3 cells stay internal. Exact repeated vertices are decomposed before polygonization so a shared connector does not hide an outer loop or create area from a retraced edge.
 
 ## Recovery
 
@@ -79,3 +79,9 @@ Single and batch deletion move records to Recently deleted in the same browser. 
 Every effective contributor remains a participant. At each location, totalScore is the sum of participant scores, and each share is score / totalScore (a precise fraction from 0 to 1). Current leaders are all participants tied for the highest contribution under the existing 1e-9 comparison tolerance. The compatible winner field remains a participant ID or tie for map coloring. Non-leaders are never zeroed. Empty locations have no participant or ownership result.
 
 Whole display percentages use the largest-remainder method, with participant ID breaking equal remainder ties; this can display 34/33/33 for a true three-way tie. Leadership always follows exact scores. A positive share rounded to zero displays as <1%, while absent contributions display 0%. These are explanatory proportions, not permanent property rights. No additional laps multiplier, new contribution weights or cross-activity enclosure is introduced.
+
+## Integrated map visuals — v0.7.0-alpha.7
+
+Activity shows the recorded route above a pale enclosed fill, without face or cell boundaries. My Map uses 1 / 2–4 / 5–9 / 10+ frequency bands and a compact expandable legend. Territory shows only aggregate leader colors with bounded opacity from existing total contributions; it does not draw historical routes. Mine includes positive participation even without a lead. The opacity is a display choice, not a new score or rule. Switching map types restores visible route/area layers.
+
+Proceed to a small external runner pilot to evaluate comprehension, first import, enjoyment of the resulting map and willingness to import again.

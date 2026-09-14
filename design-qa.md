@@ -211,3 +211,21 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Browser checks: All/Mine/Within reach; near-lead details retain 56%/44% and the one-more-run hint. Light desktop and dark 390px mobile show clear continuous colored areas.
 - Screenshots: [Light desktop](docs/design/territory-result-light-alpha9.jpg), [Dark mobile](docs/design/territory-result-dark-mobile-alpha9.jpg).
 - Validation: 100 tests, production build and 4 Sites packaging tests passed.
+
+## v0.7.0-alpha.7 integration — before external pilot
+
+Scope: integration QA of T1/T2/T3; no new gameplay or Claim changes. Package version is consolidated to alpha.7. Historical alpha.7 (T1), alpha.8 (T2), alpha.9 (T3) tags remain unchanged; integrated source uses alpha.7-integration.
+
+| Requested cases | Verification and outcome |
+| --- | --- |
+| 1–4: simple loop, out/back + loop, real interior route, multiple faces | Activity display fixtures preserve every recorded coordinate and unchanged analysis; dissolved cell display has no internal shared-cell outline. Public Olympic activity visually checked in T1 and integration. Synthetic cases are automated geometry/display checks, not external runner observation. |
+| 5–8: 1, 2–4, 5–9, 10+ visits | All threshold values tested through the same GeoJSON band consumed by map color steps; exact counts retained. Compact legend verified in both languages. |
+| 9–10: same-user nested loops; A/B nested loops | Public synthetic contribution scenarios verify local opacity differences, correct hues and immutable aggregation. Public A/B map checked in browser. |
+| 11–12: Mine / Within reach | Non-leading participation retained; near-lead conditions and 56%/44% details verified. App-level transition regression checks all three map modes and both filters. |
+| 13–18: desktop, 390×844, light/dark, Chinese/English | T1–T3 browser screenshots cover desktop/mobile and both themes. Bilingual component tests plus Chinese integration spot-check. No primary-view technical score terminology introduced. |
+
+Integration finding: route/area toggles could carry from My Map into an Activity. Fixed by restoring default visible layers on map-type changes. Browser regression: turn off My Map route, open an activity, verify route toggle is pressed and the route is visible.
+
+Validation: 100 tests passed, production build passed, all 4 Sites packaging tests passed. Existing import/backup/recovery, geometry, period and city tests remain green. No changes to competition.ts or territory.ts.
+
+Engineering QA is complete; first-time comprehension is still a pilot hypothesis, not a usability-study result. Next run a small external runner pilot: observe unaided map explanation, first-file import, reaction to the resulting map and voluntary subsequent imports. Record confusion and failures before adding features. No further gameplay work is included.
