@@ -1,8 +1,13 @@
+import { cellsToMultiPolygon } from "h3-js";
 import { describe, it, expect } from "vitest";
 import { competition } from "../src/competition";
 import { competitionSamples } from "../src/competition-samples";
 import { territoryData } from "../src/territory";
-import { territoryGeoJSON, territoryOpacity } from "../src/territoryVisual";
+import {
+  territoryGeoJSON,
+  territoryOpacity,
+  territoryStrengthBand,
+} from "../src/territoryVisual";
 const day = "2026-09-14";
 describe("territory result rendering", () => {
   it("shows local accumulation for one runner's large and small loops", () => {
@@ -15,23 +20,41 @@ describe("territory result rendering", () => {
     const values = geo.features.map((f) => f.properties!.opacity as number);
     expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.2);
     expect(geo.features.every((f) => f.properties!.winner === "a")).toBe(true);
-    expect(geo.features.length).toBe(data.cells.size);
+    expect(geo.features.length).toBeLessThanOrEqual(3);
+    expect(geo.features.length).toBeLessThan(data.cells.size);
   });
   it("preserves winners, shares, ties and filters without emitting activity lines", () => {
     const data = competition(competitionSamples(day), day);
     const before = JSON.stringify([...data.cells]);
     const all = territoryGeoJSON(data, "a", "all");
+    for (const f of all.features) {
+      const ids = [...data.cells]
+        .filter(
+          ([, s]) =>
+            s.winner === f.properties!.winner &&
+            territoryStrengthBand(s.totalScore, data.parameters.direct) ===
+              f.properties!.band,
+        )
+        .map(([id]) => id);
+      expect(f.geometry.coordinates.flat(2).length).toBeGreaterThan(
+        cellsToMultiPolygon(ids, true).flat(2).length,
+      );
+    }
     expect(new Set(all.features.map((f) => f.properties!.winner))).toEqual(
       new Set(["a", "b"]),
     );
-    expect(all.features.every((f) => f.geometry.type === "Polygon")).toBe(true);
+    expect(all.features.every((f) => f.geometry.type === "MultiPolygon")).toBe(
+      true,
+    );
     for (const filter of ["mine", "near"] as const) {
       const filtered = territoryData(data, "a", filter);
       const geo = territoryGeoJSON(filtered, "a", filter);
-      expect(geo.features.length).toBe(filtered.cells.size);
+      expect(geo.features.length).toBeLessThanOrEqual(9);
       for (const f of geo.features) {
         const original = all.features.find(
-          (g) => g.properties!.id === f.properties!.id,
+          (g) =>
+            g.properties!.winner === f.properties!.winner &&
+            g.properties!.band === f.properties!.band,
         )!;
         const factor =
           filter === "mine" && f.properties!.winner !== "a" ? 0.55 : 1;
@@ -52,14 +75,17 @@ describe("territory result rendering", () => {
       ),
     ).toBe(true);
   });
-  it("uses a monotonic bounded scale independent of viewport or filtering", () => {
-    const values = [0, 0.1, 1, 3, 10, 30, 100, 1000].map((n) =>
-      territoryOpacity(n, 10),
-    );
-    expect(
-      values.every(
-        (v, i) => v >= 0.22 && v < 0.82 && (!i || v > values[i - 1]),
-      ),
-    ).toBe(true);
+  it("uses the requested fixed three-band thresholds", () => {
+    for (const [ratio, band, opacity] of [
+      [0, 0, 0.28],
+      [0.999, 0, 0.28],
+      [1, 1, 0.5],
+      [2.999, 1, 0.5],
+      [3, 2, 0.76],
+      [100, 2, 0.76],
+    ]) {
+      expect(territoryStrengthBand(ratio * 10, 10)).toBe(band);
+      expect(territoryOpacity(ratio * 10, 10)).toBe(opacity);
+    }
   });
 });

@@ -85,3 +85,7 @@ Whole display percentages use the largest-remainder method, with participant ID 
 Activity shows the recorded route above a pale enclosed fill, without face or cell boundaries. My Map uses 1 / 2–4 / 5–9 / 10+ frequency bands and a compact expandable legend. Territory shows only aggregate leader colors with bounded opacity from existing total contributions; it does not draw historical routes. Mine includes positive participation even without a lead. The opacity is a display choice, not a new score or rule. Switching map types restores visible route/area layers.
 
 Proceed to a small external runner pilot to evaluate comprehension, first import, enjoyment of the resulting map and willingness to import again.
+
+## Smooth Layered Territory — v0.7A.8
+
+Only the ordinary Territory display changes. Existing totalScore/direct selects one of three internal bands: below 1, from 1 up to 3, and 3 or more. Opacity is fixed at 0.28, 0.50 and 0.76; these are visual choices, not new scores or user levels. Shapes are dissolved by winner/band, then shared boundaries are smoothed with at most 8 m displacement per display vertex. Validity checks preserve holes and islands. No hex borders appear at any zoom. Clicking still queries the original H3 aggregate, so near a smoothed edge the visual contour is approximate. Mine retains its subdued non-leading participation. Claim and Lab are unchanged.

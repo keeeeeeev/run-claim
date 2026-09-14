@@ -4,7 +4,7 @@
 
 Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import GPX, FIT or TCX files from your watch, see your running routes and explored areas, and keep a local history of your runs.
 
-**Status:** v0.7.0-alpha.7 — Map visual language cleanup before external pilot. Personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
+**Status:** v0.7.0-alpha.8 — Smooth Layered Territory before external pilot. Personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
 
 ![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/my-map-light-desktop-alpha8.jpg)
 
@@ -20,11 +20,11 @@ _Public Olympic Forest Park path geometry with example activity data. [Route sou
 
 - **Activity:** the recorded GPS route over a pale enclosed area. Real internal routes remain visible; calculation boundaries do not.
 - **My Map:** deeper (light theme) or brighter (dark theme) blue means more runs, using 1 / 2–4 / 5–9 / 10+ bands.
-- **Territory:** hue identifies the current leader; opacity reflects local accumulated contributions. Filters and shares remain unchanged.
+- **Territory:** hue identifies the current leader; three fixed shades reflect local accumulated contributions; shared boundaries are dissolved and smoothed. Filters and shares remain unchanged.
 
 Next: a small external runner pilot focused on understanding the map, importing a first run, enjoying the result, and returning with more activities. No new gameplay is planned before this pilot.
 
-The package version is consolidated as requested. Earlier alpha.7, alpha.8 and alpha.9 tags remain historical; the integrated build is tagged `v0.7.0-alpha.7-integration`.
+Earlier incremental tags remain historical. The integrated alpha.7 build is tagged `v0.7.0-alpha.7-integration`; this Smooth Layered Territory build is tagged `v0.7.0-alpha.8-smooth`.
 
 ## First playable experience
 
@@ -77,7 +77,7 @@ Saving a run or batch shows newly participated and newly leading area. Strengthe
 
 The ordinary public Olympic example uses four large-loop sessions and five small-loop sessions so visitors can try all three filters. It is transient and labeled as simulated. Lab keeps its original four-versus-twenty example and is accessible from Preferences. This remains browser-local; no online users, social roles, defensive reminders or additional scoring rules are introduced.
 
-![Territory in English — Olympic Forest Park](docs/design/territory-result-light-alpha9.jpg)
+![Territory in English — Olympic Forest Park](docs/design/smooth-territory-light.jpg)
 
 ## Local competition lab — v0.7A.6
 

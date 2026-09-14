@@ -229,3 +229,13 @@ Integration finding: route/area toggles could carry from My Map into an Activity
 Validation: 100 tests passed, production build passed, all 4 Sites packaging tests passed. Existing import/backup/recovery, geometry, period and city tests remain green. No changes to competition.ts or territory.ts.
 
 Engineering QA is complete; first-time comprehension is still a pilot hypothesis, not a usability-study result. Next run a small external runner pilot: observe unaided map explanation, first-file import, reaction to the resulting map and voluntary subsequent imports. Record confusion and failures before adding features. No further gameplay work is included.
+
+## v0.7A.8 — Smooth Layered Territory
+
+- Display-only aggregation groups current winners and fixed totalScore/direct bands: <1, 1–<3, >=3. Opacity is 0.28/0.50/0.76 (Mine still subdues non-leading participation). Adjacent cells dissolve into MultiPolygons; disconnected islands and holes remain distinct geometry.
+- Shared boundary nodes are subdivided and relaxed together, with pinned junctions and an 8 m displacement cap. Geometry validation retains the last valid shared pass; narrow/degenerate geometry is not forcibly filled or deleted. Identical shared boundaries prevent independent smoothing cracks.
+- Ordinary Territory never draws cell outlines, at any zoom. The display layer is cached per aggregate snapshot. Raw H3 click lookup, current leaders, shares, canLead, Claim aggregation, H3 resolution, Activity and My Map remain unchanged.
+- Tests cover threshold edges (0.999/1/2.999/3), same-user large/small loops, A/B winners, ties, filtered bands, unchanged source aggregates, group reduction, shared hole boundaries, independent islands and input ordering. 102 tests passed, production build and all 4 Sites packaging checks passed.
+- Browser: Chinese desktop; English light desktop and 390×844 dark mobile; All/Mine/Within reach; a close zoom view and the original 56%/44% near-lead details. No hex boundaries reappear on zoom. Real first-time runner comprehension still needs the external pilot.
+- English screenshots: [Light](docs/design/smooth-territory-light.jpg), [Dark mobile](docs/design/smooth-territory-dark-mobile.jpg), [Close zoom](docs/design/smooth-closeup.jpg).
+- Boundary position is cartographically approximate (up to 8 m); exact interaction continues to use the original cells, not the displaced contour. No new user-facing strength labels or gameplay were added.

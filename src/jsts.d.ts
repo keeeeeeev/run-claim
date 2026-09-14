@@ -19,3 +19,8 @@ declare module "jsts/org/locationtech/jts/operation/polygonize/Polygonizer.js" {
     getPolygons(): { toArray(): unknown[] };
   }
 }
+declare module "jsts/org/locationtech/jts/operation/valid/IsValidOp.js" {
+  export default class IsValidOp {
+    static isValid(value: unknown): boolean;
+  }
+}

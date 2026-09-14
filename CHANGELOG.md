@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-alpha.8 — Smooth Layered Territory
+
+- Group existing aggregate results by leader and three fixed display bands (total/direct <1, 1–<3, >=3).
+- Dissolve adjacent cells into continuous polygons and smooth shared boundaries with bounded displacement, preserving holes and islands.
+- Remove all ordinary Territory cell outlines at every zoom. Keep raw H3 hit testing, shares, Claim, Lab and filters unchanged.
+- Publish as `v0.7.0-alpha.8-smooth` to preserve the earlier alpha.8 T2 release.
+
 ## 0.7.0-alpha.7 — Integrated map visual language cleanup
 
 Map visual language cleanup before external pilot. Consolidates T1, T2 and T3; the earlier incremental tags below are preserved. The integrated source is tagged `v0.7.0-alpha.7-integration` because the original alpha.7 tag already identifies T1.
