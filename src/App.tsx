@@ -1374,7 +1374,7 @@ export function App() {
           <div className="footer-right">
             <span>{t("local")}</span>
             <span className="footer-divider">/</span>
-            <span>v0.7A.7-T1</span>
+            <span>v0.7A.7-T2</span>
             <button
               className="install-button"
               onClick={() => setModal("install")}

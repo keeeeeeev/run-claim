@@ -78,7 +78,11 @@ export function frequencyGeoJSON(
   const geo = cellsGeoJSON(ids);
   for (const feature of geo.features) {
     const stats = data.cells.get(feature.properties!.id);
-    feature.properties = { ...feature.properties, count: stats?.[kind] ?? 0 };
+    feature.properties = {
+      ...feature.properties,
+      count: stats?.[kind] ?? 0,
+      band: frequencyBand(stats?.[kind] ?? 0),
+    };
   }
   return geo;
 }
@@ -86,3 +90,19 @@ export const frequencyColors = {
   light: ["#b9d3fb", "#80acf1", "#427fe0", "#174eaa"],
   dark: ["#304e78", "#4675ad", "#689cda", "#a7ceff"],
 };
+
+export const frequencyBands = [
+  { min: 1, label: "1" },
+  { min: 2, label: "2–4" },
+  { min: 5, label: "5–9" },
+  { min: 10, label: "10+" },
+] as const;
+export function frequencyBand(count: number) {
+  return count >= frequencyBands[3].min
+    ? 3
+    : count >= frequencyBands[2].min
+      ? 2
+      : count >= frequencyBands[1].min
+        ? 1
+        : 0;
+}

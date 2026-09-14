@@ -193,3 +193,12 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Automated coverage: simple loop, real interior route, multiple faces, and out-and-back plus loop; verify original analysis remains unchanged and all GPS coordinates survive display conversion. Neighboring cells dissolve without internal rings.
 - Browser checks: public Olympic Forest south + north activity in Chinese/light/desktop and English/dark/390px mobile. Continuous pale fill, clear route and full activity fit verified. No private activity data used.
 - Validation: 94 tests passed; production build and 4 Sites packaging tests passed.
+
+## v0.7A.7-T2 — My Map frequency cleanup
+
+- Shared band thresholds now map 1 / 2–4 / 5–9 / 10+ to all legend and map colors. Exact counts remain unchanged. The earlier v0.6 band screenshots and notes above are historical.
+- Default legend shows only the color message, scale and one closed Layers & details disclosure. Route/area checkboxes, the explanation and most-revisited action live inside it. Detailed route and enclosure counts remain in spot details.
+- Low-zoom outlines and fill antialias seams are hidden; faint outlines appear only on close inspection. Resolution, unique/revisited area and frequency aggregation are unchanged.
+- Browser verified layer off/on, most-revisited navigation, English light desktop and English dark mobile (390px). The compact legend stays inside the viewport. Bilingual legend/exact-detail rendering is covered by tests.
+- Screenshots: [Light desktop](docs/design/my-map-light-desktop-alpha8.jpg), [Dark mobile](docs/design/my-map-dark-mobile-alpha8.jpg).
+- Validation: 97 tests, production build and 4 Sites packaging tests passed.

@@ -27,9 +27,11 @@ export const messages = {
     labCalculation: "How these points add up",
     labCalculationHint:
       "Passage sessions × direct points + total enclosure points = total. Each run contributes once here; overlapping enclosures use the strongest face.",
-    shareRounding: "Whole percentages are rounded to total 100%; very small positive shares display as <1%. Ranking uses exact contributions, not rounded percentages.",
+    shareRounding:
+      "Whole percentages are rounded to total 100%; very small positive shares display as <1%. Ranking uses exact contributions, not rounded percentages.",
     territoryShare: "Share",
-    shareExplanation: "Each participant keeps their share, even when someone else leads.",
+    shareExplanation:
+      "Each participant keeps their share, even when someone else leads.",
     claimParameters: "Claim parameters (experimental)",
     claim_direct: "Direct passage",
     claim_interiorMax: "Interior maximum",
@@ -102,6 +104,9 @@ export const messages = {
     noRecentRuns: "No runs in this period. Try All time or import a run.",
     revisitedArea: "Revisited area",
     uniqueAreaHint: "overlapping area counts once",
+    frequencyCompact: "Deeper color, more runs",
+    frequencyCompactDark: "Brighter color, more runs",
+    mapLayers: "Layers & details",
     frequency: "Runs at this spot",
     frequencyHint: "Light to strong · one count per run",
     frequencyDarkHint: "Dim to bright · one count per run",
@@ -348,9 +353,11 @@ export const messages = {
     labCalculation: "这些贡献分怎么算",
     labCalculationHint:
       "跑过的独立记录数 × 直接贡献 + 圈内贡献合计 = 总分。每条记录在此只贡献一次，重叠闭环取最高贡献。",
-    shareRounding: "整数百分比按合计 100% 取整，极小正份额显示为 <1%。领先关系按精确贡献计算，不受取整影响。",
+    shareRounding:
+      "整数百分比按合计 100% 取整，极小正份额显示为 <1%。领先关系按精确贡献计算，不受取整影响。",
     territoryShare: "占领份额",
-    shareExplanation: "每位参与者都保留自己的贡献份额，不会因为别人领先而归零。",
+    shareExplanation:
+      "每位参与者都保留自己的贡献份额，不会因为别人领先而归零。",
     claimParameters: "Claim 实验参数",
     claim_direct: "直接跑过贡献",
     claim_interiorMax: "圈内贡献上限",
@@ -420,6 +427,9 @@ export const messages = {
     noRecentRuns: "这个时间范围内没有记录，可以查看全部时间或导入跑步。",
     revisitedArea: "再次跑到或圈到",
     uniqueAreaHint: "重叠面积只算一次",
+    frequencyCompact: "颜色越深，跑得越多",
+    frequencyCompactDark: "颜色越亮，跑得越多",
+    mapLayers: "图层与说明",
     frequency: "这个位置的跑步次数",
     frequencyHint: "由浅到深 · 每条记录计一次",
     frequencyDarkHint: "由暗到亮 · 每条记录计一次",

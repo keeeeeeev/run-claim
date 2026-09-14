@@ -6,13 +6,13 @@ Run & Claim (跑马圈地) turns running GPS tracks into a personal map. Import 
 
 **Status:** v0.7.0-alpha.6 (v0.7A.6) — personal Web/PWA with a local competition lab. Three simulated participants share this browser; there are no accounts or cross-device synchronization.
 
-![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/preview-light.jpg)
+![Run & Claim in English — Olympic Forest Park South and North loop, light theme](docs/design/my-map-light-desktop-alpha8.jpg)
 
 _Public Olympic Forest Park path geometry with example activity data. [Route sources and attribution](docs/sample-route.md)._
 
 <details><summary>Dark theme</summary>
 
-![Run & Claim in English — dark theme](docs/design/preview-dark.jpg)
+![Run & Claim in English — dark theme](docs/design/my-map-dark-mobile-alpha8.jpg)
 
 </details>
 
@@ -51,7 +51,7 @@ The map opens in a frequency view for the last 30 local calendar dates: today an
 
 - Each saved run contributes once per location. Repeated laps within one recording do not multiply the count, and recognized duplicate imports add nothing.
 - Routes count runs that passed through a location; enclosed areas count runs that surrounded it. Actual passage takes visual precedence where these overlap. Tap the map to see both exact counts and the latest included date; the legend also offers a keyboard-accessible most-revisited spot.
-- The four bands are **1**, **2–3**, **4–7**, and **8+** runs. Light mode uses increasingly deep blues; dark mode uses increasingly bright blues. Exact counts remain visible above eight.
+- The four bands are **1**, **2–4**, **5–9**, and **10+** runs. Light mode uses increasingly deep blues; dark mode uses increasingly bright blues. Exact counts remain visible above ten.
 - Unique explored area never multiplies with repeated runs. Revisited area is the union of locations covered by at least two included activities, whether passed through or enclosed.
 - Deletion, recovery, imports and backup restore automatically rebuild counts. The app refreshes its date window on focus and once per minute. Future-dated records are excluded until their activity date arrives.
 

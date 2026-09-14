@@ -64,7 +64,7 @@ Count the distinct included activities at each location, separately for route pa
 
 Last 30 days means today and 29 previous local calendar dates, based on the stored activity date. All time includes history through today. Future-dated, deleted and invalid-date records are excluded. Sample data uses its labeled reference date. Counts update on import, deletion, recovery, backup restore and date rollover; they are derived rather than persisted. Unique explored area still counts each location only once.
 
-Colors use four bands: 1, 2–3, 4–7 and 8+. Higher counts use deeper blue in light mode and brighter blue in dark mode, with exact counts in location details. This measures frequency, not competitive strength. A large enclosing loop and a smaller frequent loop can create different local counts, but no area-diluted score or owner is assigned.
+Colors use four bands: 1, 2–4, 5–9 and 10+. Higher counts use deeper blue in light mode and brighter blue in dark mode, with exact counts in location details. This measures frequency, not competitive strength. A large enclosing loop and a smaller frequent loop can create different local counts, but no area-diluted score or owner is assigned.
 
 ## User-facing terminology
 

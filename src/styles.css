@@ -2384,14 +2384,75 @@ legend {
     font-size: 13px;
   }
 }
-@media(min-width:821px), (max-width:640px) {
- .map-kind-switch { display:none; }
- .is-territory .mode-toolbar { display:none; }
+@media (min-width: 821px), (max-width: 640px) {
+  .map-kind-switch {
+    display: none;
+  }
+  .is-territory .mode-toolbar {
+    display: none;
+  }
 }
 /* Keep one primary navigation available at tablet widths too. */
-@media (min-width:641px) and (max-width:820px) {
- .mobile-nav { display:flex; position:fixed; z-index:15; bottom:0; left:0; right:0; min-height:65px; padding:9px 16px calc(9px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--bg); justify-content:space-around; }
- .mobile-nav button { flex-direction:column; gap:5px; color:var(--muted); font-size:11px; min-width:80px; }
- .mobile-nav button.active { color:var(--blue); }
- .app-main { padding-bottom:85px; }
+@media (min-width: 641px) and (max-width: 820px) {
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    z-index: 15;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: 65px;
+    padding: 9px 16px calc(9px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    justify-content: space-around;
+  }
+  .mobile-nav button {
+    flex-direction: column;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    min-width: 80px;
+  }
+  .mobile-nav button.active {
+    color: var(--blue);
+  }
+  .app-main {
+    padding-bottom: 85px;
+  }
+}
+
+/* My Map keeps the legend compact; optional controls stay in one disclosure. */
+.frequency-legend {
+  border-top: 0;
+  padding-top: 0;
+  gap: 6px;
+  width: 190px;
+  max-width: 100%;
+}
+.frequency-options summary {
+  cursor: pointer;
+  color: var(--blue);
+  min-height: 28px;
+  display: list-item;
+  align-content: center;
+}
+.frequency-options[open] summary {
+  margin-bottom: 6px;
+}
+.frequency-layer-options {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.frequency-layer-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--text);
+}
+.frequency-options > .inline-link {
+  display: block;
+  margin-top: 6px;
 }

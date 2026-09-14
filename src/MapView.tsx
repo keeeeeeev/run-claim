@@ -141,13 +141,13 @@ export function MapView(props: Props) {
       : p.familiarity
         ? [
             "step",
-            ["get", "count"],
+            ["get", "band"],
             colors[0],
-            2,
+            1,
             colors[1],
-            4,
+            2,
             colors[2],
-            8,
+            3,
             colors[3],
           ]
         : p.dark
@@ -171,18 +171,28 @@ export function MapView(props: Props) {
                 : 0.18,
       );
     }
+    for (const id of ["influence-fill", "visited-fill"])
+      m.setPaintProperty(id, "fill-antialias", !p.familiarity);
     m.setPaintProperty("route-halo", "line-opacity", p.familiarity ? 0 : 0.8);
     m.setPaintProperty("route-line", "line-opacity", p.familiarity ? 0.35 : 1);
     m.setPaintProperty("route-line", "line-width", p.familiarity ? 1.5 : 3.2);
     m.setPaintProperty(
       "influence-border",
       "line-opacity",
-      p.familiarity ? 0.12 : p.competition ? 0.38 : 0,
+      p.familiarity
+        ? ["interpolate", ["linear"], ["zoom"], 14, 0, 18, 0.06]
+        : p.competition
+          ? 0.38
+          : 0,
     );
     m.setPaintProperty(
       "visited-border",
       "line-opacity",
-      p.familiarity ? 0.25 : p.competition ? 0.8 : 0,
+      p.familiarity
+        ? ["interpolate", ["linear"], ["zoom"], 14, 0, 18, 0.08]
+        : p.competition
+          ? 0.8
+          : 0,
     );
     const start = p.familiarity ? undefined : p.tracks[0]?.[0];
     (m.getSource("run-start") as GeoJSONSource).setData({
@@ -506,7 +516,7 @@ export function MapView(props: Props) {
               ) : (
                 <CompetitionLegend locale={props.locale} />
               )
-            ) : (
+            ) : props.familiarity ? null : (
               (
                 [
                   ["route", "line", Path],
@@ -563,6 +573,13 @@ export function MapView(props: Props) {
               <FrequencyLegend
                 locale={props.locale}
                 dark={props.dark}
+                layers={layers}
+                onToggle={(key) =>
+                  setLayers((previous) => ({
+                    ...previous,
+                    [key]: !previous[key],
+                  }))
+                }
                 hasPlaces={!!props.familiarity.peak}
                 onPeak={() => {
                   const id = props.familiarity?.peak;

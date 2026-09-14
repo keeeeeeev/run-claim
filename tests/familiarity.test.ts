@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { latLngToCell } from "h3-js";
 import {
   familiarity,
+  frequencyBand,
   periodActivities,
   frequencyGeoJSON,
   localToday,
@@ -31,6 +32,34 @@ const run = (id: string, date = "2026-09-11"): Activity => ({
   source: "gpx",
 });
 describe("familiarity map", () => {
+  it("maps exact counts to the four shared display bands", () => {
+    for (const [count, band] of [
+      [1, 0],
+      [2, 1],
+      [3, 1],
+      [4, 1],
+      [5, 2],
+      [6, 2],
+      [7, 2],
+      [8, 2],
+      [9, 2],
+      [10, 3],
+      [25, 3],
+    ]) {
+      expect(frequencyBand(count)).toBe(band);
+      const heat = familiarity(
+        Array.from({ length: count }, (_, i) => run(String(i))),
+      );
+      for (const [ids, kind] of [
+        [heat.visited, "route"],
+        [heat.influenced, "enclosure"],
+      ] as const) {
+        expect(
+          frequencyGeoJSON(ids, heat, kind).features[0].properties,
+        ).toMatchObject({ count, band });
+      }
+    }
+  });
   it("counts each route and enclosure once per activity, with separate overlapping meanings", () => {
     const first = run("first"),
       second = { ...run("second"), visited: [b], influenced: [c] };

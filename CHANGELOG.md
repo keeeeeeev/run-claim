@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-alpha.8 — My Map legend and frequency cleanup
+
+- Use shared frequency bands of 1, 2–4, 5–9 and 10+ with exact counts retained in spot details.
+- Keep a compact scale on the map; put layer checkboxes, explanations and the most-revisited action in one disclosure.
+- Hide low-zoom cell outlines and retain faint outlines at close zoom.
+- Preserve activity rendering, Claim rules and personal aggregation.
+
 ## 0.7.0-alpha.7 — Activity map visual cleanup
 
 - Preserve every recorded GPS route above a pale, dissolved enclosed-area fill.

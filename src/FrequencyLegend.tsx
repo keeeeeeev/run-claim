@@ -1,24 +1,32 @@
 import { X } from "@phosphor-icons/react";
 import { copy } from "./i18n";
-import { frequencyColors, type PlaceVisits } from "./familiarity";
+import {
+  frequencyColors,
+  frequencyBands,
+  type PlaceVisits,
+} from "./familiarity";
 import type { Locale } from "./types";
 export function FrequencyLegend({
   locale,
   dark,
   onPeak,
   hasPlaces,
+  layers,
+  onToggle,
 }: {
   locale: Locale;
   dark: boolean;
   onPeak: () => void;
   hasPlaces: boolean;
+  layers: { route: boolean; influence: boolean };
+  onToggle: (key: "route" | "influence") => void;
 }) {
   const t = (key: string) => copy(locale, key);
   return (
     <div className="frequency-legend">
-      <strong>{t("frequency")}</strong>
+      <strong>{t(dark ? "frequencyCompactDark" : "frequencyCompact")}</strong>
       <div className="frequency-scale">
-        {["1", "2–3", "4–7", "8+"].map((label, i) => (
+        {frequencyBands.map(({ label }, i) => (
           <span key={label}>
             <i
               style={{
@@ -29,10 +37,26 @@ export function FrequencyLegend({
           </span>
         ))}
       </div>
-      <span>{t(dark ? "frequencyDarkHint" : "frequencyHint")}</span>
-      <button className="inline-link" onClick={onPeak} disabled={!hasPlaces}>
-        {t("peakPlace")}
-      </button>
+      <details className="frequency-options">
+        <summary>{t("mapLayers")}</summary>
+        <div className="frequency-layer-options">
+          {(["route", "influence"] as const).map((key) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                checked={layers[key]}
+                onChange={() => onToggle(key)}
+              />
+              {t(key === "route" ? "line" : "influenceLayer")}
+            </label>
+          ))}
+        </div>
+        <p>{t("familiarHint")}</p>
+        <span>{t(dark ? "frequencyDarkHint" : "frequencyHint")}</span>
+        <button className="inline-link" onClick={onPeak} disabled={!hasPlaces}>
+          {t("peakPlace")}
+        </button>
+      </details>
     </div>
   );
 }

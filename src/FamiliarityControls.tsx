@@ -37,7 +37,7 @@ export function FamiliarityControls({
           </button>
         ))}
       </div>
-      <p>{count ? t("familiarHint") : t("noRecentRuns")}</p>
+      {!count && <p>{t("noRecentRuns")}</p>}
     </div>
   );
 }
