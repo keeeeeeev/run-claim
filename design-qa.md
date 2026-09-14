@@ -202,3 +202,12 @@ The reference's exact lake outline, route silhouette, map labels, and cell count
 - Browser verified layer off/on, most-revisited navigation, English light desktop and English dark mobile (390px). The compact legend stays inside the viewport. Bilingual legend/exact-detail rendering is covered by tests.
 - Screenshots: [Light desktop](docs/design/my-map-light-desktop-alpha8.jpg), [Dark mobile](docs/design/my-map-dark-mobile-alpha8.jpg).
 - Validation: 97 tests, production build and 4 Sites packaging tests passed.
+
+## v0.7A.7-T3 — Territory aggregate result visuals
+
+- Existing totalScore drives a fixed bounded opacity curve; existing winner determines hue. This consumes aggregation without modifying competition.ts, Claim rules, shares or canLead. Mine keeps non-leading participation at reduced opacity; filtering does not rescale accumulation.
+- No GPS/start overlays in ordinary Territory. Adjacent cells have no low-zoom antialias seams or borders, with faint borders only at high zoom. Lab and Activity styles retain their previous behavior.
+- Automated scenarios cover the same runner's large/frequent small loops, A/B leaders, ties, filtering, immutable source contributions and bounded opacity. Aggregate feature count depends on locations, not historical activity count.
+- Browser checks: All/Mine/Within reach; near-lead details retain 56%/44% and the one-more-run hint. Light desktop and dark 390px mobile show clear continuous colored areas.
+- Screenshots: [Light desktop](docs/design/territory-result-light-alpha9.jpg), [Dark mobile](docs/design/territory-result-dark-mobile-alpha9.jpg).
+- Validation: 100 tests, production build and 4 Sites packaging tests passed.

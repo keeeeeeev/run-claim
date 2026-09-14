@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-alpha.9 — Territory result map cleanup
+
+- Show current leader colors with local accumulation expressed through a bounded opacity curve.
+- Render aggregate cells without historical GPS overlays or low-zoom grid seams.
+- Preserve participating locations in Mine, existing Within reach logic, shares and Claim Lab.
+- Consume existing aggregate values without changing Claim data structures or scoring.
+
 ## 0.7.0-alpha.8 — My Map legend and frequency cleanup
 
 - Use shared frequency bands of 1, 2–4, 5–9 and 10+ with exact counts retained in spot details.

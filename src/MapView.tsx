@@ -18,6 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { cellsGeoJSON, tracksGeoJSON } from "./engine";
+import { territoryGeoJSON } from "./territoryVisual";
 import { activityAreaGeoJSON } from "./activityMap";
 import { latLngToCell, cellToLatLng } from "h3-js";
 import {
@@ -111,7 +112,7 @@ export function MapView(props: Props) {
       p = latest.current;
     if (!m || !m.getSource("run-track")) return;
     (m.getSource("run-track") as GeoJSONSource).setData(
-      tracksGeoJSON(p.tracks),
+      tracksGeoJSON(p.territory ? [] : p.tracks),
     );
     (m.getSource("run-visited") as GeoJSONSource).setData(
       p.familiarity
@@ -120,7 +121,13 @@ export function MapView(props: Props) {
     );
     (m.getSource("run-influence") as GeoJSONSource).setData(
       p.competition
-        ? controlGeoJSON(p.competition)
+        ? p.territory
+          ? territoryGeoJSON(
+              p.competition,
+              p.territory.user,
+              p.territory.filter,
+            )
+          : controlGeoJSON(p.competition)
         : p.familiarity
           ? frequencyGeoJSON(p.influenced, p.familiarity, "enclosure")
           : activityAreaGeoJSON(p.influenced),
@@ -159,8 +166,8 @@ export function MapView(props: Props) {
         id,
         "fill-opacity",
         p.competition
-          ? p.territory?.filter === "mine"
-            ? ["case", ["==", ["get", "winner"], p.territory.user], 0.78, 0.23]
+          ? p.territory
+            ? ["get", "opacity"]
             : 0.68
           : p.familiarity
             ? 0.78
@@ -172,14 +179,14 @@ export function MapView(props: Props) {
       );
     }
     for (const id of ["influence-fill", "visited-fill"])
-      m.setPaintProperty(id, "fill-antialias", !p.familiarity);
+      m.setPaintProperty(id, "fill-antialias", !p.familiarity && !p.territory);
     m.setPaintProperty("route-halo", "line-opacity", p.familiarity ? 0 : 0.8);
     m.setPaintProperty("route-line", "line-opacity", p.familiarity ? 0.35 : 1);
     m.setPaintProperty("route-line", "line-width", p.familiarity ? 1.5 : 3.2);
     m.setPaintProperty(
       "influence-border",
       "line-opacity",
-      p.familiarity
+      p.familiarity || p.territory
         ? ["interpolate", ["linear"], ["zoom"], 14, 0, 18, 0.06]
         : p.competition
           ? 0.38
@@ -188,13 +195,13 @@ export function MapView(props: Props) {
     m.setPaintProperty(
       "visited-border",
       "line-opacity",
-      p.familiarity
+      p.familiarity || p.territory
         ? ["interpolate", ["linear"], ["zoom"], 14, 0, 18, 0.08]
         : p.competition
           ? 0.8
           : 0,
     );
-    const start = p.familiarity ? undefined : p.tracks[0]?.[0];
+    const start = p.familiarity || p.territory ? undefined : p.tracks[0]?.[0];
     (m.getSource("run-start") as GeoJSONSource).setData({
       type: "FeatureCollection",
       features: start

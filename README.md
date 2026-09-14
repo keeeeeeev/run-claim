@@ -67,7 +67,7 @@ Saving a run or batch shows newly participated and newly leading area. Strengthe
 
 The ordinary public Olympic example uses four large-loop sessions and five small-loop sessions so visitors can try all three filters. It is transient and labeled as simulated. Lab keeps its original four-versus-twenty example and is accessible from Preferences. This remains browser-local; no online users, social roles, defensive reminders or additional scoring rules are introduced.
 
-![Territory in English — Olympic Forest Park](docs/design/preview-territory.jpg)
+![Territory in English — Olympic Forest Park](docs/design/territory-result-light-alpha9.jpg)
 
 ## Local competition lab — v0.7A.6
 
