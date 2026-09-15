@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7A.8 — Rounded contour refinement
+
+- Remove remaining hex-scale stair steps with stronger shared contour smoothing and rounded joins.
+- Preserve small isolated rings, shared boundaries, holes and three-band fills.
+- Add a corner-angle regression and verify the ordinary 4/5 Olympic example. Claim scoring and source coverage remain unchanged.
+
 ## 0.7.0-alpha.8 — Smooth Layered Territory
 
 - Group existing aggregate results by leader and three fixed display bands (total/direct <1, 1–<3, >=3).

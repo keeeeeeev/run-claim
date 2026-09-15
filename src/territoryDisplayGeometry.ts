@@ -46,34 +46,57 @@ export function smoothTerritoryBoundaries(
   let positions = new Map([...nodes].map(([id, n]) => [id, n.point]));
   const reader = new GeoJSONReader();
   let valid = geometries;
-  for (let pass = 0; pass < 48; pass++) {
+  // Keep tiny isolated rings at their original scale; their corners are rounded below.
+  const tiny = new Set<string>(),
+    seen = new Set<string>();
+  for (const id of nodes.keys()) {
+    if (seen.has(id)) continue;
+    const component: string[] = [],
+      pending = [id];
+    while (pending.length) {
+      const next = pending.pop()!;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      component.push(next);
+      pending.push(...nodes.get(next)!.neighbors);
+    }
+    if (component.length <= 48) component.forEach((k) => tiny.add(k));
+  }
+  // Smooth cell-scale zigzags without pointwise clipping, which creates new corners.
+  const relax = (weight: number) => {
     positions = new Map(
       [...nodes].map(([id, n]) => {
         const p = positions.get(id)!;
-        if (n.neighbors.size !== 2) return [id, p]; // Pin shared junctions.
+        if (n.neighbors.size !== 2 || tiny.has(id)) return [id, p];
         const [a, b] = [...n.neighbors].map((k) => positions.get(k)!);
-        const next = [
-          p[0] * 0.5 + (a[0] + b[0]) * 0.25,
-          p[1] * 0.5 + (a[1] + b[1]) * 0.25,
-        ];
-        const dx =
-          (next[0] - n.point[0]) *
-          111320 *
-          Math.cos((n.point[1] * Math.PI) / 180);
-        const dy = (next[1] - n.point[1]) * 111320;
-        const distance = Math.hypot(dx, dy);
-        // Limit displacement to eight metres, including small holes and narrow routes.
-        const scale = distance > 8 ? 8 / distance : 1;
         return [
           id,
           [
-            n.point[0] + (next[0] - n.point[0]) * scale,
-            n.point[1] + (next[1] - n.point[1]) * scale,
+            p[0] + weight * ((a[0] + b[0]) / 2 - p[0]),
+            p[1] + weight * ((a[1] + b[1]) / 2 - p[1]),
           ],
         ];
       }),
     );
-    if ((pass + 1) % 4 !== 0) continue;
+  };
+  for (let pass = 0; pass < 128; pass++) {
+    relax(0.5);
+    if ((pass + 1) % 8 !== 0) continue;
+    // Stop the whole shared pass rather than clipping individual points into angles.
+    if (
+      [...nodes].some(([id, n]) => {
+        const p = positions.get(id)!;
+        return (
+          Math.hypot(
+            (p[0] - n.point[0]) *
+              111320 *
+              Math.cos((n.point[1] * Math.PI) / 180),
+            (p[1] - n.point[1]) * 111320,
+          ) > 30
+        );
+      })
+    )
+      break;
     const candidate: MultiPolygon[] = rings.map((polygons) => ({
       type: "MultiPolygon",
       coordinates: polygons.map((polygon) =>
@@ -81,6 +104,37 @@ export function smoothTerritoryBoundaries(
       ),
     }));
     // Keep the last valid shared pass; never repair/destroy holes or islands to smooth them.
+    if (!candidate.every((g) => IsValidOp.isValid(reader.read(g)))) break;
+    valid = candidate;
+  }
+  // Round residual straight joins on the shared graph; pin multi-way junctions.
+  const junctions = new Set(
+    [...nodes]
+      .filter(([, n]) => n.neighbors.size !== 2)
+      .map(([id]) => key(positions.get(id)!)),
+  );
+  for (let pass = 0; pass < 3; pass++) {
+    const candidate: MultiPolygon[] = valid.map((g) => ({
+      type: "MultiPolygon",
+      coordinates: g.coordinates.map((polygon) =>
+        polygon.map((ring) => {
+          const points = ring.slice(0, -1);
+          const rounded = points.flatMap((p, i) => {
+            if (junctions.has(key(p))) return [p];
+            const previous = points[(i + points.length - 1) % points.length],
+              next = points[(i + 1) % points.length];
+            return [
+              [
+                p[0] * 0.75 + previous[0] * 0.25,
+                p[1] * 0.75 + previous[1] * 0.25,
+              ],
+              [p[0] * 0.75 + next[0] * 0.25, p[1] * 0.75 + next[1] * 0.25],
+            ];
+          });
+          return [...rounded, rounded[0]];
+        }),
+      ),
+    }));
     if (!candidate.every((g) => IsValidOp.isValid(reader.read(g)))) break;
     valid = candidate;
   }

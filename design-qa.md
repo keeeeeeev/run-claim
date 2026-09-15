@@ -239,3 +239,10 @@ Engineering QA is complete; first-time comprehension is still a pilot hypothesis
 - Browser: Chinese desktop; English light desktop and 390×844 dark mobile; All/Mine/Within reach; a close zoom view and the original 56%/44% near-lead details. No hex boundaries reappear on zoom. Real first-time runner comprehension still needs the external pilot.
 - English screenshots: [Light](docs/design/smooth-territory-light.jpg), [Dark mobile](docs/design/smooth-territory-dark-mobile.jpg), [Close zoom](docs/design/smooth-closeup.jpg).
 - Boundary position is cartographically approximate (up to 8 m); exact interaction continues to use the original cells, not the displaced contour. No new user-facing strength labels or gameplay were added.
+
+## Rounded contour refinement
+
+- Replaced pointwise displacement clipping (which retained angular joins) with stronger shared relaxation and final corner rounding. Stop a shared relaxation pass before displacement exceeds 30 m; preserve small isolated rings before rounding. Validity checks and pinned junctions remain.
+- Added a corner-angle regression (largest contour turn below one quarter of the raw outline) and verified the ordinary 4-large/5-small-session demo, in addition to same-user repeated loops and hole/shared-edge tests.
+- Desktop browser comparison confirms the outer contour is now curved rather than stair-stepped. Three-band fill and current-leader colors remain. [Updated English screenshot](docs/design/rounded-territory-contours.jpg).
+- This supersedes the earlier 8 m display cap. Computation, coverage, shares and original H3 hit testing remain unchanged.

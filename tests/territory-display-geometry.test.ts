@@ -45,3 +45,25 @@ describe("shared smooth display boundaries", () => {
     expect(smoothTerritoryBoundaries([])).toEqual([]);
   });
 });
+
+it("removes hex-scale corners rather than merely hiding outlines", () => {
+  const source = shape(gridDisk(center, 4));
+  const result = smoothTerritoryBoundaries([source])[0];
+  const maxTurn = (ring: number[][]) => {
+    const points = ring.slice(0, -1);
+    return Math.max(
+      ...points.map((p, i) => {
+        const a = points[(i + points.length - 1) % points.length],
+          b = points[(i + 1) % points.length];
+        const u = [p[0] - a[0], p[1] - a[1]],
+          v = [b[0] - p[0], b[1] - p[1]];
+        return Math.abs(
+          Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]),
+        );
+      }),
+    );
+  };
+  expect(maxTurn(result.coordinates[0][0])).toBeLessThan(
+    maxTurn(source.coordinates[0][0]) * 0.25,
+  );
+});

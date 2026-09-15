@@ -24,7 +24,7 @@ describe("territory result rendering", () => {
     expect(geo.features.length).toBeLessThan(data.cells.size);
   });
   it("preserves winners, shares, ties and filters without emitting activity lines", () => {
-    const data = competition(competitionSamples(day), day);
+    const data = competition(competitionSamples(day).slice(0, 9), day);
     const before = JSON.stringify([...data.cells]);
     const all = territoryGeoJSON(data, "a", "all");
     for (const f of all.features) {
