@@ -1,6 +1,6 @@
 import type { Activity } from "./types";
 import { cellsToMultiPolygon } from "h3-js";
-import { smoothTerritoryBoundaries } from "./territoryDisplayGeometry";
+import { smoothDisplayBoundaries } from "./displayGeometry";
 import type { FeatureCollection, MultiPolygon } from "geojson";
 export type Period = "30d" | "all";
 export type PlaceVisits = {
@@ -72,47 +72,75 @@ export function familiarity(activities: Activity[]) {
     runCount: activities.length,
   };
 }
-// Cache only display geometry; exact counts remain in the original cells map.
+type FrequencyLayers = Record<
+  "route" | "enclosure",
+  FeatureCollection<MultiPolygon>
+>;
 const displayCache = new WeakMap<
   Familiarity,
-  Map<string, FeatureCollection<MultiPolygon>>
+  { key: string; layers: FrequencyLayers }
 >();
-export function frequencyGeoJSON(
-  ids: string[],
+// Prepare both semantic layers together, regardless of which layer is visible.
+export function frequencyDisplayLayers(
+  routeIds: string[],
+  enclosureIds: string[],
   data: Familiarity,
-  kind: "route" | "enclosure",
-): FeatureCollection<MultiPolygon> {
-  const sorted = [...new Set(ids)].sort();
-  const key = kind + ":" + sorted.join(",");
-  const cache = displayCache.get(data) ?? new Map();
-  if (cache.has(key)) return cache.get(key)!;
-  const groups = new Map<number, string[]>();
-  for (const id of sorted) {
-    const count = data.cells.get(id)?.[kind] ?? 0;
-    if (!count) continue;
-    const band = frequencyBand(count);
-    const group = groups.get(band) ?? [];
-    group.push(id);
-    groups.set(band, group);
+): FrequencyLayers {
+  const selections = {
+    route: [...new Set(routeIds)].sort(),
+    enclosure: [...new Set(enclosureIds)].sort(),
+  };
+  const key = JSON.stringify(selections);
+  const cached = displayCache.get(data);
+  if (cached?.key === key) return cached.layers;
+  const entries: {
+    kind: "route" | "enclosure";
+    band: number;
+    cells: string[];
+  }[] = [];
+  for (const kind of ["route", "enclosure"] as const) {
+    const groups = new Map<number, string[]>();
+    for (const id of selections[kind]) {
+      const count = data.cells.get(id)?.[kind] ?? 0;
+      if (!count) continue;
+      const band = frequencyBand(count);
+      const group = groups.get(band) ?? [];
+      group.push(id);
+      groups.set(band, group);
+    }
+    for (const [band, cells] of [...groups].sort(([a], [b]) => a - b))
+      entries.push({ kind, band, cells });
   }
-  const entries = [...groups].sort(([a], [b]) => a - b);
-  const shapes = smoothTerritoryBoundaries(
-    entries.map(([, cells]) => ({
+  const shapes = smoothDisplayBoundaries(
+    entries.map(({ cells }) => ({
       type: "MultiPolygon",
       coordinates: cellsToMultiPolygon(cells, true),
     })),
   );
-  const geo: FeatureCollection<MultiPolygon> = {
-    type: "FeatureCollection",
-    features: entries.map(([band], i) => ({
+  const layers: FrequencyLayers = {
+    route: { type: "FeatureCollection", features: [] },
+    enclosure: { type: "FeatureCollection", features: [] },
+  };
+  entries.forEach(({ kind, band }, i) =>
+    layers[kind].features.push({
       type: "Feature",
       properties: { kind, band },
       geometry: shapes[i],
-    })),
-  };
-  cache.set(key, geo);
-  displayCache.set(data, cache);
-  return geo;
+    }),
+  );
+  displayCache.set(data, { key, layers });
+  return layers;
+}
+export function frequencyGeoJSON(
+  ids: string[],
+  data: Familiarity,
+  kind: "route" | "enclosure",
+) {
+  return frequencyDisplayLayers(
+    kind === "route" ? ids : data.visited,
+    kind === "enclosure" ? ids : data.influenced,
+    data,
+  )[kind];
 }
 export const frequencyColors = {
   light: ["#b9d3fb", "#80acf1", "#427fe0", "#174eaa"],

@@ -68,3 +68,5 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - Activity fill refinement: render accepted exact GPS enclosures continuously to their route boundaries, including beneath internal real tracks. Dissolve adjacent faces without outlines; do not use the scoring interior cell inset as the visual boundary. Preserve accepted near-return fallback coverage, raw GPS and all area/Claim calculations.
 
 - v0.7A.8.2 My Map: group route and enclosure separately by unchanged frequency bands, dissolve cells and reuse shared boundary smoothing per layer. Use uniform 0.90 fill opacity and existing frequency colors; never show grid/band outlines or historical route strokes on the frequency map. Original cells remain authoritative for exact lookup, counts and coverage.
+
+- v0.7A.8.3-T1: prepare all My Map route/enclosure bands jointly in one shared display graph before splitting output into independently toggleable layers. Reuse displayGeometry.ts for Territory and My Map; toggles never change preparation. Preserve raw counts, real holes and islands. Do not add small-hole cleanup or masking strokes.

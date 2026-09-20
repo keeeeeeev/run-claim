@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7A.8.3-T1 — My Map shared display topology
+
+- Prepare route and enclosure frequency bands together in one shared node graph, then return separate toggleable layers.
+- Extract the unchanged Territory smoothing helper into displayGeometry.ts; no new overlay engine or scoring changes.
+- Add shared-coordinate and union-area regressions for adjacent bands, cross-layer seams and overlapping layers. Preserve holes, islands and exact data; no small-hole cleanup.
+
 ## 0.7A.8.2 — My Map smooth solid fill
 
 - Dissolve each route/enclosure frequency band into continuous display polygons and smooth shared band boundaries together using the existing Territory display helper.

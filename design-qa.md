@@ -258,3 +258,9 @@ Engineering QA is complete; first-time comprehension is still a pilot hypothesis
 - Automated fixtures cover all four adjacent bands, one feature per band, separate route/enclosure output, retained holes and disconnected islands, and unchanged exact source counts. Existing period/city/recovery and shared geometry regressions remain in the suite.
 - The display uses the existing bounded cartographic approximation; it does not add recorded coverage or alter click lookup. Polygon edges may differ slightly from raw query cells.
 - Browser checks: English light desktop and dark 390 × 844 layouts, All time switching, enclosure toggle and most-revisited shortcut. Multi-city isolation is covered by the existing automated fixture; the public browser sample has one city.
+
+## Shared My Map topology (0.7A.8.3-T1)
+
+- Root cause: route and enclosure previously invoked the smoother separately. Both now share a single preparation pass, independent of layer visibility.
+- Regressions compare shared ring coordinates and validate a single hole-free union with no extra overlap area for two/four-band partitions and a route/enclosure partition. Partially overlapping semantic layers retain a solid union. Existing hole/island and immutable-source tests remain active.
+- No buffering, strokes, blur or small-hole filling is used. Territory keeps the same helper implementation through a compatibility re-export.

@@ -22,7 +22,7 @@ import { territoryGeoJSON } from "./territoryVisual";
 import { activityAreaGeoJSON } from "./activityMap";
 import { latLngToCell, cellToLatLng } from "h3-js";
 import {
-  frequencyGeoJSON,
+  frequencyDisplayLayers,
   frequencyColors,
   type Familiarity,
 } from "./familiarity";
@@ -124,10 +124,11 @@ export function MapView(props: Props) {
     (m.getSource("run-track") as GeoJSONSource).setData(
       tracksGeoJSON(p.territory ? [] : p.tracks),
     );
+    const frequency = p.familiarity
+      ? frequencyDisplayLayers(p.visited, p.influenced, p.familiarity)
+      : undefined;
     (m.getSource("run-visited") as GeoJSONSource).setData(
-      p.familiarity
-        ? frequencyGeoJSON(p.visited, p.familiarity, "route")
-        : cellsGeoJSON(p.visited),
+      p.familiarity ? frequency!.route : cellsGeoJSON(p.visited),
     );
     (m.getSource("run-influence") as GeoJSONSource).setData(
       p.competition
@@ -139,7 +140,7 @@ export function MapView(props: Props) {
             )
           : controlGeoJSON(p.competition)
         : p.familiarity
-          ? frequencyGeoJSON(p.influenced, p.familiarity, "enclosure")
+          ? frequency!.enclosure
           : activityAreaGeoJSON(p.influenced, p.tracks, p.visited),
     );
     const colors = frequencyColors[p.dark ? "dark" : "light"];
