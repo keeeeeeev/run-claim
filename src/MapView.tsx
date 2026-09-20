@@ -180,7 +180,7 @@ export function MapView(props: Props) {
             ? ["get", "opacity"]
             : 0.68
           : p.familiarity
-            ? 0.78
+            ? 0.9
             : id === "visited-fill"
               ? 0
               : p.dark
@@ -191,34 +191,27 @@ export function MapView(props: Props) {
     for (const id of ["influence-fill", "visited-fill"])
       m.setPaintProperty(id, "fill-antialias", !p.familiarity);
     m.setPaintProperty(
+      "visited-fill",
+      "fill-outline-color",
+      p.familiarity ? "rgba(0,0,0,0)" : null,
+    );
+    m.setPaintProperty(
       "influence-fill",
       "fill-outline-color",
-      p.territory ? "rgba(0,0,0,0)" : null,
+      p.territory || p.familiarity ? "rgba(0,0,0,0)" : null,
     );
     m.setPaintProperty("route-halo", "line-opacity", p.familiarity ? 0 : 0.8);
-    m.setPaintProperty("route-line", "line-opacity", p.familiarity ? 0.35 : 1);
+    m.setPaintProperty("route-line", "line-opacity", p.familiarity ? 0 : 1);
     m.setPaintProperty("route-line", "line-width", p.familiarity ? 1.5 : 3.2);
     m.setPaintProperty(
       "influence-border",
       "line-opacity",
-      p.territory
-        ? 0
-        : p.familiarity
-          ? ["interpolate", ["linear"], ["zoom"], 14, 0, 18, 0.06]
-          : p.competition
-            ? 0.38
-            : 0,
+      p.territory ? 0 : p.familiarity ? 0 : p.competition ? 0.38 : 0,
     );
     m.setPaintProperty(
       "visited-border",
       "line-opacity",
-      p.territory
-        ? 0
-        : p.familiarity
-          ? ["interpolate", ["linear"], ["zoom"], 14, 0, 18, 0.08]
-          : p.competition
-            ? 0.8
-            : 0,
+      p.territory ? 0 : p.familiarity ? 0 : p.competition ? 0.8 : 0,
     );
     const start = p.familiarity || p.territory ? undefined : p.tracks[0]?.[0];
     (m.getSource("run-start") as GeoJSONSource).setData({
@@ -298,7 +291,7 @@ export function MapView(props: Props) {
         m.addSource(id, {
           type: "geojson",
           data: empty,
-          ...(id === "run-influence" && latest.current.territory
+          ...(id === "run-influence" || id === "run-visited"
             ? { tolerance: 0 }
             : {}),
         });

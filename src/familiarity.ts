@@ -1,5 +1,7 @@
 import type { Activity } from "./types";
-import { cellsGeoJSON } from "./engine";
+import { cellsToMultiPolygon } from "h3-js";
+import { smoothTerritoryBoundaries } from "./territoryDisplayGeometry";
+import type { FeatureCollection, MultiPolygon } from "geojson";
 export type Period = "30d" | "all";
 export type PlaceVisits = {
   route: number;
@@ -70,20 +72,46 @@ export function familiarity(activities: Activity[]) {
     runCount: activities.length,
   };
 }
+// Cache only display geometry; exact counts remain in the original cells map.
+const displayCache = new WeakMap<
+  Familiarity,
+  Map<string, FeatureCollection<MultiPolygon>>
+>();
 export function frequencyGeoJSON(
   ids: string[],
   data: Familiarity,
   kind: "route" | "enclosure",
-) {
-  const geo = cellsGeoJSON(ids);
-  for (const feature of geo.features) {
-    const stats = data.cells.get(feature.properties!.id);
-    feature.properties = {
-      ...feature.properties,
-      count: stats?.[kind] ?? 0,
-      band: frequencyBand(stats?.[kind] ?? 0),
-    };
+): FeatureCollection<MultiPolygon> {
+  const sorted = [...new Set(ids)].sort();
+  const key = kind + ":" + sorted.join(",");
+  const cache = displayCache.get(data) ?? new Map();
+  if (cache.has(key)) return cache.get(key)!;
+  const groups = new Map<number, string[]>();
+  for (const id of sorted) {
+    const count = data.cells.get(id)?.[kind] ?? 0;
+    if (!count) continue;
+    const band = frequencyBand(count);
+    const group = groups.get(band) ?? [];
+    group.push(id);
+    groups.set(band, group);
   }
+  const entries = [...groups].sort(([a], [b]) => a - b);
+  const shapes = smoothTerritoryBoundaries(
+    entries.map(([, cells]) => ({
+      type: "MultiPolygon",
+      coordinates: cellsToMultiPolygon(cells, true),
+    })),
+  );
+  const geo: FeatureCollection<MultiPolygon> = {
+    type: "FeatureCollection",
+    features: entries.map(([band], i) => ({
+      type: "Feature",
+      properties: { kind, band },
+      geometry: shapes[i],
+    })),
+  };
+  cache.set(key, geo);
+  displayCache.set(data, cache);
   return geo;
 }
 export const frequencyColors = {

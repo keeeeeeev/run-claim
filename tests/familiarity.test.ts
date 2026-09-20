@@ -56,7 +56,7 @@ describe("familiarity map", () => {
       ] as const) {
         expect(
           frequencyGeoJSON(ids, heat, kind).features[0].properties,
-        ).toMatchObject({ count, band });
+        ).toMatchObject({ band });
       }
     }
   });
@@ -87,10 +87,7 @@ describe("familiarity map", () => {
         ...union([activities[0]]).influenced,
       ]),
     );
-    expect(
-      frequencyGeoJSON(heat.influenced, heat, "enclosure").features[0]
-        .properties?.count,
-    ).toBe(20);
+    expect(heat.cells.get(heat.influenced[0])?.enclosure).toBe(20);
   });
   it("includes today and 29 earlier calendar dates, excluding old, future, deleted and duplicate IDs", () => {
     const activities = [

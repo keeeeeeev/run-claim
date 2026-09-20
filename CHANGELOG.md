@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7A.8.2 — My Map smooth solid fill
+
+- Dissolve each route/enclosure frequency band into continuous display polygons and smooth shared band boundaries together using the existing Territory display helper.
+- Use uniform 90% fill opacity with the existing four frequency colors. Remove grid outlines and historical GPS strokes from My Map.
+- Keep exact H3 lookup, frequency thresholds, periods, layer controls and all Claim calculations unchanged.
+
 ## 0.7A.8 — Continuous activity enclosure fill
 
 - Fill accepted exact GPS enclosures to their actual route boundaries, removing cell-shaped insets and gaps along internal tracks.

@@ -252,3 +252,9 @@ Engineering QA is complete; first-time comprehension is still a pilot hypothesis
 - Exact simple loops, internal GPS crossings, multiple faces and out-and-back plus loop fixtures must fill to their actual outer boundary without internal holes or grid insets. Original analysis and GPS sections remain unchanged.
 - A GPS loop without accepted enclosure coverage must not create a display enclosure. Accepted near-return coverage retains the existing cell fallback when exact faces cannot be reconstructed; this fallback can still have cell-shaped edges.
 - Visually checked the English dark Olympic south + north example in the production preview: continuous pale fill meets the GPS route. The screenshot supplied by the user was not replayed from its private source track.
+
+## My Map smooth solid fill (0.7A.8.2)
+
+- Automated fixtures cover all four adjacent bands, one feature per band, separate route/enclosure output, retained holes and disconnected islands, and unchanged exact source counts. Existing period/city/recovery and shared geometry regressions remain in the suite.
+- The display uses the existing bounded cartographic approximation; it does not add recorded coverage or alter click lookup. Polygon edges may differ slightly from raw query cells.
+- Browser checks: English light desktop and dark 390 × 844 layouts, All time switching, enclosure toggle and most-revisited shortcut. Multi-city isolation is covered by the existing automated fixture; the public browser sample has one city.
