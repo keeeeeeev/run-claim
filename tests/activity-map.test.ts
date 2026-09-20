@@ -29,13 +29,37 @@ describe("activity display geometry", () => {
     expect(geometry.features[0].geometry.coordinates[0]).toHaveLength(1);
     expect(activityAreaGeoJSON([]).features).toEqual([]);
   });
+  it("does not fill a GPS loop without accepted enclosure coverage", () => {
+    expect(
+      activityAreaGeoJSON([], [outer], analyze([outer]).visited).features,
+    ).toEqual([]);
+  });
+  it("retains accepted coverage when exact GPS faces are unavailable", () => {
+    const analysis = analyze([outer]);
+    expect(
+      activityAreaGeoJSON(analysis.influenced, [], analysis.visited),
+    ).toEqual(activityAreaGeoJSON(analysis.influenced));
+  });
   for (const [name, tracks] of Object.entries(cases)) {
     it(`preserves every GPS section and original analysis: ${name}`, () => {
       const analysis = analyze(tracks);
       const before = JSON.stringify(analysis);
       expect(analysis.influenced.length).toBeGreaterThan(0);
-      const area = activityAreaGeoJSON(analysis.influenced);
+      const area = activityAreaGeoJSON(
+        analysis.influenced,
+        tracks,
+        analysis.visited,
+      );
       expect(area.features).toHaveLength(1);
+      // All internal faces dissolve into the real outer square, with no route gaps.
+      expect(area.features[0].geometry.coordinates).toHaveLength(1);
+      expect(area.features[0].geometry.coordinates[0]).toHaveLength(1);
+      const outline = area.features[0].geometry.coordinates[0][0];
+      for (const [lon, lat] of outline) {
+        expect(
+          lon === 116 || lon === 116.008 || lat === 40 || lat === 40.008,
+        ).toBe(true);
+      }
       expect(area.features[0].properties).toEqual({});
       expect(tracksGeoJSON(tracks).features[0].geometry.coordinates).toEqual(
         tracks.map((track) => track.map((p) => [p.lon, p.lat])),

@@ -140,7 +140,7 @@ export function MapView(props: Props) {
           : controlGeoJSON(p.competition)
         : p.familiarity
           ? frequencyGeoJSON(p.influenced, p.familiarity, "enclosure")
-          : activityAreaGeoJSON(p.influenced),
+          : activityAreaGeoJSON(p.influenced, p.tracks, p.visited),
     );
     const colors = frequencyColors[p.dark ? "dark" : "light"];
     const fill = p.competition

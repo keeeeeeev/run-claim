@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7A.8 — Continuous activity enclosure fill
+
+- Fill accepted exact GPS enclosures to their actual route boundaries, removing cell-shaped insets and gaps along internal tracks.
+- Dissolve adjacent display faces into a uniform pale fill while retaining every real GPS section above it.
+- Preserve accepted near-return fallback coverage, recorded distance, explored area and Claim scoring.
+
 ## 0.7A.8 — Rounded contour refinement
 
 - Remove remaining hex-scale stair steps with stronger shared contour smoothing and rounded joins.

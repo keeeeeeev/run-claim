@@ -246,3 +246,9 @@ Engineering QA is complete; first-time comprehension is still a pilot hypothesis
 - Added a corner-angle regression (largest contour turn below one quarter of the raw outline) and verified the ordinary 4-large/5-small-session demo, in addition to same-user repeated loops and hole/shared-edge tests.
 - Desktop browser comparison confirms the outer contour is now curved rather than stair-stepped. Three-band fill and current-leader colors remain. [Updated English screenshot](docs/design/rounded-territory-contours.jpg).
 - This supersedes the earlier 8 m display cap. Computation, coverage, shares and original H3 hit testing remain unchanged.
+
+## Activity enclosure fill regression
+
+- Exact simple loops, internal GPS crossings, multiple faces and out-and-back plus loop fixtures must fill to their actual outer boundary without internal holes or grid insets. Original analysis and GPS sections remain unchanged.
+- A GPS loop without accepted enclosure coverage must not create a display enclosure. Accepted near-return coverage retains the existing cell fallback when exact faces cannot be reconstructed; this fallback can still have cell-shaped edges.
+- Visually checked the English dark Olympic south + north example in the production preview: continuous pale fill meets the GPS route. The screenshot supplied by the user was not replayed from its private source track.
