@@ -1,14 +1,9 @@
 import { X } from "@phosphor-icons/react";
 import { copy } from "./i18n";
-import {
-  frequencyColors,
-  frequencyBands,
-  type PlaceVisits,
-} from "./familiarity";
+import type { PlaceVisits } from "./familiarity";
 import type { Locale } from "./types";
 export function FrequencyLegend({
   locale,
-  dark,
   onPeak,
   hasPlaces,
   layers,
@@ -24,19 +19,6 @@ export function FrequencyLegend({
   const t = (key: string) => copy(locale, key);
   return (
     <div className="frequency-legend">
-      <strong>{t(dark ? "frequencyCompactDark" : "frequencyCompact")}</strong>
-      <div className="frequency-scale">
-        {frequencyBands.map(({ label }, i) => (
-          <span key={label}>
-            <i
-              style={{
-                background: frequencyColors[dark ? "dark" : "light"][i],
-              }}
-            />
-            {label}
-          </span>
-        ))}
-      </div>
       <details className="frequency-options">
         <summary>{t("mapLayers")}</summary>
         <div className="frequency-layer-options">
@@ -51,8 +33,6 @@ export function FrequencyLegend({
             </label>
           ))}
         </div>
-        <p>{t("familiarHint")}</p>
-        <span>{t(dark ? "frequencyDarkHint" : "frequencyHint")}</span>
         <button className="inline-link" onClick={onPeak} disabled={!hasPlaces}>
           {t("peakPlace")}
         </button>

@@ -277,3 +277,10 @@ Engineering QA is complete; first-time comprehension is still a pilot hypothesis
 - The base is derived once per visible combination from raw coverage, rather than unioning already approximated bands and inheriting their seams. Cache lifetime follows the Familiarity object; theme, viewport and repeat toggles reuse geometry.
 - Automated: four toggle combinations, cache identity, unchanged exact data, genuine hole and disconnected island preservation. Private FIT regression now includes three and six runs.
 - Browser: three and six FIT records, light/dark desktop, 390×844, both periods, Route only, Enclosure only, both and neither. Both off leaves only basemap; single-layer views do not reveal hidden coverage. Frequency seams reveal the lowest-band blue. Private screenshots stay outside committed assets.
+
+## Simplified map semantics (0.7A.9)
+
+- My Map now renders only uniform blue visible coverage; no frequency overlays, scale or frequency explanation appear in the default controls. Exact route/enclosure counts remain in PlaceDetails.
+- Real private FIT browser checks: three and six records, light/dark desktop, 390×844, 30-day/all-time and route/enclosure switches. The peak shortcut still displayed six route visits and zero enclosure visits for the inspected location.
+- Territory groups only by winner with fixed opacity. Browser checks exercised Mine, Within reach and the Olympic example; Jamie 56% / You 44% and the one-more-run hint remained visible. Automated tests cover single-winner uniformity, A/B, ties and unchanged contribution/share data.
+- Activity and Claim Lab rendering remain unchanged. Private screenshots stay in ignored local output. Earlier frequency/strength QA sections document historical behavior superseded by this iteration.

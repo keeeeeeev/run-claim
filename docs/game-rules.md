@@ -64,7 +64,7 @@ Count the distinct included activities at each location, separately for route pa
 
 Last 30 days means today and 29 previous local calendar dates, based on the stored activity date. All time includes history through today. Future-dated, deleted and invalid-date records are excluded. Sample data uses its labeled reference date. Counts update on import, deletion, recovery, backup restore and date rollover; they are derived rather than persisted. Unique explored area still counts each location only once.
 
-Colors use four bands: 1, 2–4, 5–9 and 10+. Higher counts use deeper blue in light mode and brighter blue in dark mode, with exact counts in location details. This measures frequency, not competitive strength. A large enclosing loop and a smaller frequent loop can create different local counts, but no area-diluted score or owner is assigned.
+My Map shows visible coverage in one blue color. Route and enclosure counts remain independent and available in place details. Frequency thresholds remain internal data definitions; the default map has no frequency scale.
 
 ## User-facing terminology
 
@@ -82,12 +82,12 @@ Whole display percentages use the largest-remainder method, with participant ID 
 
 ## Integrated map visuals — v0.7.0-alpha.7
 
-Activity shows the recorded route above a pale enclosed fill, without face or cell boundaries. My Map uses 1 / 2–4 / 5–9 / 10+ frequency bands and a compact expandable legend. Territory shows only aggregate leader colors with bounded opacity from existing total contributions; it does not draw historical routes. Mine includes positive participation even without a lead. The opacity is a display choice, not a new score or rule. Switching map types restores visible route/area layers.
+Activity shows recorded GPS above a pale enclosed fill. My Map shows uniform blue coverage with independent route/area controls. Territory uses only the current leader’s color at uniform opacity; Mine includes every location with positive participation. Exact counts, shares and eligible near-lead hints remain in details. Lab retains its algorithm observations.
 
 Proceed to a small external runner pilot to evaluate comprehension, first import, enjoyment of the resulting map and willingness to import again.
 
 ## Smooth Layered Territory — v0.7A.8
 
-Only the ordinary Territory display changes. Existing totalScore/direct selects one of three internal bands: below 1, from 1 up to 3, and 3 or more. Opacity is fixed at 0.28, 0.50 and 0.76; these are visual choices, not new scores or user levels. Shapes are dissolved by winner/band, then shared boundaries are smoothed with shared relaxation bounded to 30 m followed by corner rounding. Validity checks preserve holes and islands. No hex borders appear at any zoom. Clicking still queries the original H3 aggregate, so near a smoothed edge the visual contour is approximate. Mine retains its subdued non-leading participation. Claim and Lab are unchanged.
+Superseded by v0.7A.9: ordinary Territory dissolves cells by winner only, preserving shared smoothing, holes and islands. It no longer groups by strength or varies opacity with contributions. Raw H3 click lookup, Claim and Lab remain unchanged.
 
 Contour refinement removes residual stair-step joins. Small isolated rings skip the shrinking relaxation and receive corner rounding only. The contours are display approximations; scores, ownership and area statistics use the original cells.

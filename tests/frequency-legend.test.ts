@@ -23,9 +23,7 @@ describe("compact frequency legend", () => {
         root.querySelectorAll('details input[type="checkbox"]'),
       ).toHaveLength(2);
       expect(root.querySelector("details button")).not.toBeNull();
-      expect(root.querySelector(".frequency-scale")?.textContent).toBe(
-        "12–45–910+",
-      );
+      expect(root.querySelector(".frequency-scale")).toBeNull();
       const detail = renderToStaticMarkup(
         createElement(PlaceDetails, {
           locale,

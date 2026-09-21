@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7A.9 — Simplify map visual language
+
+- My Map uses a single blue coverage fill and compact layer controls. Remove frequency overlays and the default frequency legend; exact place counts remain available.
+- Ordinary Territory dissolves by winner only with uniform opacity. Preserve shares, ties, Mine, Within reach and Claim Lab.
+- Keep Activity rendering, underlying frequency bands, statistics and all Claim rules unchanged.
+
 ## 0.7A.8.4 — My Map coverage underlay
 
 - Add a lowest-band coverage base beneath frequency overlays, following all four route/enclosure visibility combinations.

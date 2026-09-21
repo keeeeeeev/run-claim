@@ -19,7 +19,7 @@ _Public Olympic Forest Park path geometry with example activity data. [Route sou
 ## Three maps, three questions
 
 - **Activity:** the recorded GPS route over a pale enclosed area. Real internal routes remain visible; calculation boundaries do not.
-- **My Map:** deeper (light theme) or brighter (dark theme) blue means more runs, using 1 / 2–4 / 5–9 / 10+ bands.
+- **My Map:** one continuous blue map shows where you have run. Select a place for exact counts.
 - **Territory:** hue identifies the current leader; three fixed shades reflect local accumulated contributions; shared boundaries are dissolved and smoothed. Filters and shares remain unchanged.
 
 Next: a small external runner pilot focused on understanding the map, importing a first run, enjoying the result, and returning with more activities. No new gameplay is planned before this pilot.
@@ -38,7 +38,7 @@ The interface supports Simplified Chinese and English, selected from the browser
 ## What this version includes
 
 - Responsive map and activity history for desktop and mobile browsers.
-- My map with separate route/area frequencies, 30-day and all-time views, numerical color bands and exact place counts.
+- My Map with uniform blue coverage, independent route/area switches, 30-day and all-time views, and exact place counts on demand.
 - City selection defaults to the latest run’s city, remembers your selection, and shows one city at a time. Activities retains a separate All cities filter. City suggestions are calculated locally and can be corrected before or after saving.
 - Shared-boundary and crossing loops use the full route network of each activity. Small endpoint gaps up to about 30 m are repaired automatically; larger missing stretches are preserved.
 - MapLibre vector basemap, pan/zoom, fit-to-track, and running-route and enclosed-area layers.
@@ -57,15 +57,15 @@ The game does not record runs, read Apple Health, or automatically synchronize a
 
 ## Repeated runs on My map
 
-The map opens in a frequency view for the last 30 local calendar dates: today and the preceding 29 days. Switch to All time for history through today. City filtering applies before counting; individual run selection and import previews retain their original route/area view.
+The map opens in a uniform coverage view for the last 30 local calendar dates: today and the preceding 29 days. Switch to All time for history through today. City filtering applies before counting; individual run selection and import previews retain their original route/area view.
 
 - Each saved run contributes once per location. Repeated laps within one recording do not multiply the count, and recognized duplicate imports add nothing.
 - Routes count runs that passed through a location; enclosed areas count runs that surrounded it. Actual passage takes visual precedence where these overlap. Tap the map to see both exact counts and the latest included date; the legend also offers a keyboard-accessible most-revisited spot.
-- The four bands are **1**, **2–4**, **5–9**, and **10+** runs. Light mode uses increasingly deep blues; dark mode uses increasingly bright blues. Exact counts remain visible above ten.
+- The underlying frequency bands remain **1**, **2–4**, **5–9**, and **10+** for internal use. Ordinary My Map uses one blue color; select a location for exact counts.
 - Unique explored area never multiplies with repeated runs. Revisited area is the union of locations covered by at least two included activities, whether passed through or enclosed.
 - Deletion, recovery, imports and backup restore automatically rebuild counts. The app refreshes its date window on focus and once per minute. Future-dated records are excluded until their activity date arrives.
 
-The English screenshots use ten fictional sessions on the public Olympic Forest Park routes. Nine fall inside the labeled sample period; repeated South Park loops make the south stronger than the north. This is personal running frequency, not a control score or ownership claim. Named shared routes and automatic route matching remain future work; the separate competition lab uses explicitly experimental weights.
+The English screenshots use ten fictional sessions on the public Olympic Forest Park routes. Nine fall inside the labeled sample period; repeated South Park loops remain available in exact place counts. The default personal map shows coverage, not frequency or ownership. Named shared routes and automatic route matching remain future work; the separate competition lab uses explicitly experimental weights.
 
 ## Territory — a lighter map experience
 

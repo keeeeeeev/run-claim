@@ -5,30 +5,18 @@ import { cellsToMultiPolygon } from "h3-js";
 import type { FeatureCollection, MultiPolygon } from "geojson";
 import { smoothTerritoryBoundaries } from "./territoryDisplayGeometry";
 
-export function territoryStrengthBand(score: number, direct: number) {
-  const ratio = score / direct;
-  return ratio < 1 ? 0 : ratio < 3 ? 1 : 2;
-}
-export function territoryOpacity(score: number, direct: number) {
-  return [0.28, 0.5, 0.76][territoryStrengthBand(score, direct)];
-}
 const cache = new WeakMap<Competition, FeatureCollection<MultiPolygon>>();
 function aggregateDisplay(data: Competition) {
   const cached = cache.get(data);
   if (cached) return cached;
-  const groups = new Map<
-    string,
-    { winner: string; band: number; cells: string[] }
-  >();
+  const groups = new Map<string, { winner: string; cells: string[] }>();
   for (const [id, spot] of data.cells) {
-    const band = territoryStrengthBand(spot.totalScore, data.parameters.direct);
-    const key = `${spot.winner}:${band}`;
-    if (!groups.has(key))
-      groups.set(key, { winner: spot.winner, band, cells: [] });
+    const key = spot.winner;
+    if (!groups.has(key)) groups.set(key, { winner: spot.winner, cells: [] });
     groups.get(key)!.cells.push(id);
   }
-  const entries = [...groups.values()].sort(
-    (a, b) => a.winner.localeCompare(b.winner) || a.band - b.band,
+  const entries = [...groups.values()].sort((a, b) =>
+    a.winner.localeCompare(b.winner),
   );
   const shapes = smoothTerritoryBoundaries(
     entries.map((g) => ({
@@ -42,8 +30,7 @@ function aggregateDisplay(data: Competition) {
       type: "Feature",
       properties: {
         winner: g.winner,
-        band: g.band,
-        opacity: [0.28, 0.5, 0.76][g.band],
+        opacity: 0.68,
       },
       geometry: shapes[i],
     })),
@@ -56,17 +43,8 @@ export function territoryGeoJSON(
   user: UserId,
   filter: TerritoryFilter,
 ) {
-  const geo = aggregateDisplay(data);
-  return {
-    ...geo,
-    features: geo.features.map((f) => ({
-      ...f,
-      properties: {
-        ...f.properties,
-        opacity:
-          f.properties!.opacity *
-          (filter === "mine" && f.properties!.winner !== user ? 0.55 : 1),
-      },
-    })),
-  };
+  // Identity and filter affect upstream cell selection, never strength shading.
+  void user;
+  void filter;
+  return aggregateDisplay(data);
 }

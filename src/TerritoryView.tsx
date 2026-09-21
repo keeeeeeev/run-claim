@@ -240,8 +240,8 @@ export function TerritoryView({
             : "Colors show who currently leads. Select a spot to see who else runs here."
           : filter === "mine"
             ? zh
-              ? "这里都有你的参与。颜色更实的地方，你目前领先。"
-              : "You contribute to every spot shown. Stronger color marks where you lead."
+              ? "这里都有你的参与。颜色表示当前领先者。"
+              : "You contribute to every spot shown. Colors show the current leader."
             : zh
               ? "这些地方你已参与，再跑一次可能就能领先。"
               : "You already contribute here. Another run could put you in the lead."}

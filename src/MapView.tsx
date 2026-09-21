@@ -22,11 +22,7 @@ import { cellsGeoJSON, tracksGeoJSON } from "./engine";
 import { territoryGeoJSON } from "./territoryVisual";
 import { activityAreaGeoJSON } from "./activityMap";
 import { latLngToCell, cellToLatLng } from "h3-js";
-import {
-  frequencyDisplayLayers,
-  frequencyColors,
-  type Familiarity,
-} from "./familiarity";
+import type { Familiarity } from "./familiarity";
 import { FrequencyLegend, PlaceDetails } from "./FrequencyLegend";
 import { copy } from "./i18n";
 import type { Locale, Track } from "./types";
@@ -125,11 +121,9 @@ export function MapView(props: Props) {
     (m.getSource("run-track") as GeoJSONSource).setData(
       tracksGeoJSON(p.territory ? [] : p.tracks),
     );
-    const frequency = p.familiarity
-      ? frequencyDisplayLayers(p.visited, p.influenced, p.familiarity)
-      : undefined;
+    const emptyFrequency = { type: "FeatureCollection" as const, features: [] };
     (m.getSource("run-visited") as GeoJSONSource).setData(
-      p.familiarity ? frequency!.route : cellsGeoJSON(p.visited),
+      p.familiarity ? emptyFrequency : cellsGeoJSON(p.visited),
     );
     (m.getSource("run-influence") as GeoJSONSource).setData(
       p.competition
@@ -141,13 +135,16 @@ export function MapView(props: Props) {
             )
           : controlGeoJSON(p.competition)
         : p.familiarity
-          ? frequency!.enclosure
+          ? emptyFrequency
           : activityAreaGeoJSON(p.influenced, p.tracks, p.visited),
     );
-    const colors = frequencyColors[p.dark ? "dark" : "light"];
-    m.setPaintProperty("coverage-base", "fill-color", colors[0]);
+    m.setPaintProperty(
+      "coverage-base",
+      "fill-color",
+      p.dark ? "#6398ed" : "#397ee6",
+    );
     for (const id of ["influence-fill", "visited-fill"])
-      m.setFilter(id, p.familiarity ? [">", ["get", "band"], 0] : null);
+      m.setFilter(id, null);
     const fill = p.competition
       ? [
           "match",
@@ -160,21 +157,9 @@ export function MapView(props: Props) {
           participantColors.c,
           participantColors.tie,
         ]
-      : p.familiarity
-        ? [
-            "step",
-            ["get", "band"],
-            colors[0],
-            1,
-            colors[1],
-            2,
-            colors[2],
-            3,
-            colors[3],
-          ]
-        : p.dark
-          ? "#6b9cff"
-          : "#2870ef";
+      : p.dark
+        ? "#6b9cff"
+        : "#2870ef";
     for (const id of ["influence-fill", "visited-fill"]) {
       m.setPaintProperty(id, "fill-color", fill);
       m.setPaintProperty(
