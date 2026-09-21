@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7A.8.4 — My Map coverage underlay
+
+- Add a lowest-band coverage base beneath frequency overlays, following all four route/enclosure visibility combinations.
+- Cache dissolved raw coverage per visibility combination to avoid carrying band-composition seams into the base. No per-cell display features or per-render union.
+- Omit band-0 overlays and use solid higher-band colors. Preserve raw counts, real coverage holes and existing cleanup thresholds.
+
 ## 0.7A.8.3-T2 — Small gap cleanup and FIT regression
 
 - Clean only small enclosed display holes/slivers, bounded by geographic area and span; preserve open gaps and large holes. Use the lowest neighboring frequency band.

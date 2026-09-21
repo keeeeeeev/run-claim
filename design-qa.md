@@ -271,3 +271,9 @@ Engineering QA is complete; first-time comprehension is still a pilot hypothesis
 - All six specified FIT files were found locally and parsed successfully. Browser imports used 2, then 4, then 6 records; light/dark desktop, 390×844, both periods and route/enclosure toggles were exercised. Private screenshots remain under ignored output/playwright and are not repository assets.
 - The real six-run map triggered excessive tessellation vertex warnings with zero GeoJSON tolerance. A 0.1 rendering tolerance removed those warnings in the checked view. Remaining open gaps or above-threshold holes are intentionally preserved; the cleanup is not a blanket promise of a hole-free map.
 - Optional private check: set FIT_REGRESSION_DIR to the directory holding the six filenames and run npm test -- tests/real-fit-display.test.ts. Without that variable it is skipped.
+
+## Coverage underlay (0.7A.8.4)
+
+- The base is derived once per visible combination from raw coverage, rather than unioning already approximated bands and inheriting their seams. Cache lifetime follows the Familiarity object; theme, viewport and repeat toggles reuse geometry.
+- Automated: four toggle combinations, cache identity, unchanged exact data, genuine hole and disconnected island preservation. Private FIT regression now includes three and six runs.
+- Browser: three and six FIT records, light/dark desktop, 390×844, both periods, Route only, Enclosure only, both and neither. Both off leaves only basemap; single-layer views do not reveal hidden coverage. Frequency seams reveal the lowest-band blue. Private screenshots stay outside committed assets.

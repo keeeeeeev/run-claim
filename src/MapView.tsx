@@ -1,3 +1,4 @@
+import { frequencyUnderlay } from "./frequencyUnderlay";
 import { controlGeoJSON, type Competition } from "./competition";
 import { TerritoryDetails } from "./TerritoryView";
 import type { TerritoryFilter } from "./territory";
@@ -144,6 +145,9 @@ export function MapView(props: Props) {
           : activityAreaGeoJSON(p.influenced, p.tracks, p.visited),
     );
     const colors = frequencyColors[p.dark ? "dark" : "light"];
+    m.setPaintProperty("coverage-base", "fill-color", colors[0]);
+    for (const id of ["influence-fill", "visited-fill"])
+      m.setFilter(id, p.familiarity ? [">", ["get", "band"], 0] : null);
     const fill = p.competition
       ? [
           "match",
@@ -181,7 +185,7 @@ export function MapView(props: Props) {
             ? ["get", "opacity"]
             : 0.68
           : p.familiarity
-            ? 0.9
+            ? 1
             : id === "visited-fill"
               ? 0
               : p.dark
@@ -228,6 +232,16 @@ export function MapView(props: Props) {
         : [],
     });
   }
+  useEffect(() => {
+    const source = map.current?.getSource("run-coverage") as
+      GeoJSONSource | undefined;
+    if (!source) return;
+    source.setData(
+      props.familiarity
+        ? frequencyUnderlay(props.familiarity, layers.route, layers.influence)
+        : { type: "FeatureCollection", features: [] },
+    );
+  }, [ready, props.familiarity, layers, props.dark, props.locale]);
   useEffect(() => {
     if (!container.current) return;
     let cancelled = false;
@@ -288,6 +302,7 @@ export function MapView(props: Props) {
         "run-influence",
         "run-start",
         "run-picked",
+        "run-coverage",
       ])
         m.addSource(id, {
           type: "geojson",
@@ -296,6 +311,17 @@ export function MapView(props: Props) {
             ? { tolerance: latest.current.familiarity ? 0.1 : 0 }
             : {}),
         });
+      m.addLayer({
+        id: "coverage-base",
+        source: "run-coverage",
+        type: "fill",
+        paint: {
+          "fill-color": "#b9d3fb",
+          "fill-opacity": 0.9,
+          "fill-antialias": false,
+          "fill-outline-color": "rgba(0,0,0,0)",
+        },
+      });
       const blue = latest.current.dark ? "#6b9cff" : "#2870ef";
       m.addLayer({
         id: "influence-fill",

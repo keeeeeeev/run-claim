@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { it, expect } from "vitest";
+import { frequencyUnderlay } from "../src/frequencyUnderlay";
 import { parseFIT } from "../src/importer";
 import { familiarity, frequencyDisplayLayers } from "../src/familiarity";
 const names = [
@@ -23,7 +24,7 @@ it.skipIf(!process.env.FIT_REGRESSION_DIR)(
           `${name}.fit`,
         ),
       );
-    for (const count of [2, 4, 6]) {
+    for (const count of [2, 3, 4, 6]) {
       const model = familiarity(runs.slice(0, count)),
         before = JSON.stringify([...model.cells]);
       const display = frequencyDisplayLayers(
@@ -31,6 +32,15 @@ it.skipIf(!process.env.FIT_REGRESSION_DIR)(
         model.influenced,
         model,
       );
+      for (const [route, enclosure] of [
+        [true, false],
+        [false, true],
+        [true, true],
+        [false, false],
+      ]) {
+        const base = frequencyUnderlay(model, route, enclosure);
+        expect(base.features.length).toBe(route || enclosure ? 1 : 0);
+      }
       expect(display.route.features.length).toBeGreaterThan(0);
       expect(JSON.stringify([...model.cells])).toBe(before);
       console.log(
