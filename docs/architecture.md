@@ -1,107 +1,73 @@
-# Architecture and data model
+# Architecture
 
 ## Application boundary
 
-A React/TypeScript application runs in the browser, built with Vite. MapLibre renders the online vector basemap and local GeoJSON layers. H3 indexes the grid; JSTS extracts planar faces; Turf supplies polygon area and candidate polygon decomposition. IndexedDB stores personal activities through `idb`.
+Run & Claim is a React/TypeScript browser application built with Vite. MapLibre renders an online basemap and local display layers. No activity API, login or application backend is present. The optional Sites worker serves the static build.
 
-No application server, activity API, login, or automatic third-party integration is present. An optional Sites worker serves the static bundle only.
+## Data flow
 
-## Modules
+Running file → local parsing and validation → import review → saved activity → city/period selection → derived personal or territory results → display geometry → map.
 
-- `src/App.tsx`: primary flows, view state, theme/language preferences, import preview, and history.
-- `src/MapView.tsx`: map lifecycle, online style loading, GeoJSON sources, fitting, and layer controls.
-- `src/importer.ts`: GPX/TCX XML parsing, FIT SDK decoding, metadata, normalization, and activity identity.
-- `src/batch-import.ts`: combined-size validation, sequential processing/progress, isolated errors and duplicate review.
-- `src/engine.ts`: segmentation, distance, sampling, loop recognition, cell unions, and geometry conversion.
-- `src/route-geometry.ts`: derived endpoint repair across activity sections, with a 30 m bound and preserved raw points.
-- `src/planar-areas.ts`: route intersection noding, repeated-edge union and bounded face extraction.
-- `src/cities.ts` and `src/CityField.tsx`: local city suggestions, city grouping/defaults and editable labels.
-- `src/storage.ts`: IndexedDB, atomic rename/delete/recovery transactions, backup validation, reconstruction, and merge writes.
-- `src/familiarity.ts`: calendar filtering and per-location route/enclosure/run counts derived from active records.
-- `src/FamiliarityControls.tsx` and `src/FrequencyLegend.tsx`: period controls, numerical color legend and accessible location details.
-- `src/activity-names.ts`: time-of-day categories, localized display names and custom-name validation.
-- `src/i18n.ts`: complete English/Chinese message dictionaries and browser language matching.
-- `src/samples.ts`: public-path example activity fixtures. Their statistics are calculated by the same engine.
+The original activity is the source of truth. Derived statistics and display polygons are separate; display approximations never write back into activities or contribution results.
 
-- `src/competition.ts`: temporary per-participant contributions, ties, calendar replay and aggregate-only map GeoJSON.
-- `src/CompetitionView.tsx` and `src/CompetitionLegend.tsx`: local experiment controls, summaries and contribution details.
-- `src/participants.ts` and `src/ParticipantPicker.tsx`: three local profile identities and selection.
-- `src/competition-samples.ts`: transient public-path 4-versus-20 scenario.
+## Major modules
 
-## Activity record
+| Responsibility | Modules |
+| --- | --- |
+| Application flows and preferences | `App.tsx`, `i18n.ts` |
+| Map lifecycle and sources | `MapView.tsx` |
+| File decoding and batch review | `importer.ts`, `batch-import.ts` |
+| Activity analysis | `engine.ts`, `route-geometry.ts`, `planar-areas.ts` |
+| Local storage and backups | `storage.ts` |
+| Names and cities | `activity-names.ts`, `cities.ts`, `CityField.tsx` |
+| Personal statistics and controls | `familiarity.ts`, `FamiliarityControls.tsx`, `FrequencyLegend.tsx` |
+| Claim contribution and participation | `competition.ts`, `participants.ts` |
+| Territory display | `territoryVisual.ts` |
+| Personal coverage display | `frequencyUnderlay.ts` |
+| Shared display geometry | `displayGeometry.ts` |
+| Activity display | `activityMap.ts` |
+| Internal experiments | `CompetitionView.tsx`, `CompetitionLegend.tsx`, `claim-scenarios.ts` |
 
-| Field                   | Meaning                                                                  |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `userId`                | Optional `a`, `b` or `c`; legacy missing values resolve to `a`           |
-| `id`                    | Local UUID                                                               |
-| `fingerprint`           | Normalized geometry/time identity                                        |
-| `name`, `date`          | User-visible metadata                                                    |
-| `automaticName`         | Optional persisted time-of-day category; absent for legacy/custom titles |
-| `nameEn`                | Optional English translation for curated sample or legacy titles         |
-| `source`                | `gpx`, `fit`, `tcx` or transient `sample`                                |
-| `activityType`          | `running` in v0.7A                                                       |
-| `tracks`                | Separate arrays of WGS84 points and optional original timestamps         |
-| `distanceKm`            | Calculated distance along retained segments                              |
-| `visited`, `influenced` | Disjoint H3 cell ID sets                                                 |
-| `loops`                 | Diagnostic loop/face count, not a territory score                        |
-| `warnings`              | Data-quality and geometry messages                                       |
-| `createdAt`             | Local import timestamp                                                   |
-| `rulesVersion`          | `0.4`                                                                    |
+Module paths are relative to `src/`. The historical `FrequencyLegend` component name does not imply a default frequency scale.
 
-The aggregate is derived from activity cell sets and is not stored as a second source of truth. Deleting an activity immediately changes derived coverage. A restore recalculates all geometry and fingerprints rather than trusting cell IDs or metrics in uploaded JSON.
+## Import and persistence
 
-City metadata stores a stable catalog/custom ID and bilingual display names. The initial default is the most recent run’s city (run date, then track time), with a remembered manual selection and an All cities option. A newly saved import opens its newest run’s city. See [city data](city-data.md) for attribution and inference limits.
+GPX/TCX XML and FIT records are decoded locally, normalized and checked before review. Batch processing isolates failures and duplicates. The selected participant is assigned before duplicate detection. Ordinary flows use the personal identity; Lab selection is separate.
 
-## Familiarity aggregation
+IndexedDB stores activities with original tracks, metadata, naming mode, city, participant assignment and derived geometry caches. Soft deletion excludes records from active results and backups while allowing recovery. Rename, delete and recovery operations preserve activity identity.
 
-Filter the selected city’s active records by the stored activity date before aggregation. The default window includes today and the preceding 29 local calendar dates; All time includes dates through today. Date arithmetic uses UTC calendar boundaries to avoid DST duration errors, with the reference day derived from the device’s local calendar. Samples use the explicit sample reference date. Duplicate IDs and deleted/invalid/future-dated records are excluded by the period selector.
+Backups contain active original records across local participants. Restore validates inputs, reconstructs geometry and merges unique activities. Derived face caches and aggregate results are not trusted backup inputs. Obsolete caches rebuild on load/recovery without changing raw data or recorded distance.
 
-Each activity contributes at most one route visit and one enclosure visit per location. The original per-activity visited/interior sets remain disjoint. Across activities, a location can have both independent counters; the route footprint takes display precedence. A third run counter counts the union of both contributions once per activity and supplies revisited area. Last date is the latest included activity date. Counts are derived in memory and are never stored in backups as another source of truth.
+Small localStorage preferences retain theme, language, city and Lab selection. Samples and personal records/preferences remain separate. Local storage is scoped to the browser and origin; concurrent multi-tab editing is not a validated synchronization mechanism.
 
-Map GeoJSON carries a count property for numerical color steps at 2, 4 and 8. React renders spot details as text, with a visible selected-location marker. The feature does not infer named route identities, assign competitive weights, or form new enclosures across activities. Face caches now use geometry rules version 0.7A.2; the footprint/closure thresholds remain unchanged.
+## Computation boundaries
 
-## Persistence and backup
+- **Activity analysis** produces route coverage, accepted enclosures and independently scored face metadata from one activity. It does not join different activities into new enclosures.
+- **Familiarity** selects active records and derives exact passage, enclosure and run counts. It does not calculate competitive leadership.
+- **Claim** derives per-activity contributions and aggregates participant totals, shares, leaders and ties within the current window.
+- **Territory interaction** consumes those results for Mine/Within reach and conditional hints.
+- **Display preparation** produces map geometry from existing results. It owns no statistical or scoring decisions.
 
-Database: `run-claim`, schema version 1, `activities` object store with `id` as primary key. A `deletedAt` timestamp excludes soft-deleted records from active queries, map unions and backup export. Batch deletion and recovery use atomic transactions; recovery skips duplicate active records. Recently deleted remains available after reload and has no automatic purge.
+See [game rules](game-rules.md) for current parameters and behavioral invariants.
 
-Renaming reads and writes only the selected active record in one transaction, preserving its activity identity and geometry. Custom names clear automatic-name and translated-name metadata. Automatic categories are selected at import using the first valid track timestamp in the device timezone; display localization never recomputes that category. Backup validation accepts only known categories, and legacy names remain unchanged.
+## Map rendering
 
-Theme/language/city selection use small localStorage values and remain usable if preference persistence fails.
+Activity draws actual GPS routes above a pale enclosed fill. My Map renders cached visible route/enclosure coverage in one blue color. Territory combines adjacent locations by current leader and uses a uniform participant color. Ordinary maps hide grid and calculation boundaries; Lab retains technical inspection.
 
-A JSON backup has `format: "run-claim"`, `version: 1`, an export timestamp, and an activity array. Restore is limited to 50 MB and 1,000,000 points in total, without an activity-count cap. Valid records are shown for confirmation and merged in one database transaction. Exact identities are skipped.
+Place selection queries original spatial cells. Display smoothing, holes, islands and approximation do not change exact counts or area. Internal frequency display utilities remain available for tests but are not the ordinary My Map rendering path.
 
-Existing v0.1/v0.2/v0.3 records have derived geometry refreshed on load, preserving IDs, metadata and fingerprints. Missing cities are inferred locally; corrected cities survive backup and restore.
+All stored coordinates remain WGS84. A future provider requiring another coordinate system must use an explicit display adapter rather than rewriting stored data.
 
-The first version is intended for one active app tab. Simultaneous imports in multiple tabs, database migrations across future rule versions, and large-history indexing need further work.
+## PWA and hosting
 
-## Coordinate discipline
+The production service worker caches the application shell; basemap tiles are not bulk-cached. Installation depends on browser support and a secure origin. The Sites-compatible static worker is separate from the PWA service worker. See [deployment](deployment.md).
 
-All stored points and game calculations stay in WGS84. MapLibre's basemap uses compatible geographic input. No GCJ-02 conversion is applied. If a later provider requires GCJ-02, implement a separate display adapter and never silently rewrite stored coordinates or H3 identities. GPX files exported in another coordinate system require explicit normalization before being supported.
+## Privacy and limits
 
-## PWA
+No workout upload or analytics service is included. Basemap and font requests leave the browser. Local simulated participants are not a security boundary. Imported XML rejects external entities/doctypes; file, point and geometry limits are prototype guardrails, not anti-cheat guarantees.
 
-`vite-plugin-pwa` generates install metadata and a service worker for production. Application assets are precached; map tiles are not bulk-downloaded. Installation requires a supported browser and a secure origin (localhost is suitable for local testing). A LAN HTTP address is useful for layout review but should not be presented as a complete phone installation test.
+Browser clearing or eviction can remove records. Backups are the recovery path. Physical-device behavior, large histories and future multi-user privacy require separate validation.
 
-## Security and scope
+## Dependencies and attribution
 
-XML external entities and doctypes are rejected. Imported text is rendered by React rather than injected as HTML. Combined batch sizes, point counts, and geometry bounds are checked. These are prototype guardrails, not a competitive anti-cheat or a complete untrusted-geospatial-processing sandbox.
-
-Browser clearing, storage eviction, or use of another origin can make local records unavailable. Backup export is the recovery path. Production hosting needs provider access review, device testing, and a decision about future private location storage before multiplayer is introduced.
-
-## Local participant boundaries
-
-The original IndexedDB store stays at version 1. Derived geometry is marked 0.7A.2. Profile selection filters personal history and maps before any aggregation; city filtering precedes period filtering. The map resolves an old All cities preference to the latest activity city, while history keeps its independent All cities preference. Imports assign a participant before batch duplicate checks. Backup reconstruction validates assignments, generates new record IDs and preserves identity, raw tracks, names and city metadata. Backups contain active records for all profiles; competition aggregates are never stored.
-
-Competition maps receive no raw tracks. Fit bounds derive from aggregate polygon centers. Scores, session/day totals and leading areas rebuild on data/city/date changes. Replay dates are intentionally explicit; scenario dates move with the current local date. This is a local rule experiment, not a security boundary between real users. No backend or authentication dependency was added.
-
-## Independent face scoring — v0.7A.2
-
-`Analysis.faces` is a required array of `{ id, areaKm2, cells }`. `Activity.faces` is optional only to represent legacy persisted records. IDs are local deterministic labels, not global route identities. Geodesic polygon area is computed with holes before removing route cells; `visited` and `influenced` remain the same union representation for personal maps. Exact planar faces take priority. Near-return candidates contribute only newly covered cells, using their own polygon area, so approximate candidates cannot override exact faces. The legacy `loops` counter is retained and is not the number of unique face identities.
-
-`activityContributions` derives one contribution per activity/location: maximum covering-face influence, then direct-passage override. Missing or old caches are analyzed from raw tracks, never converted into one union-sized face. `competition` accepts validated Claim parameters and returns the effective parameter values. `claim-scenarios.ts` provides deterministic synthetic track fixtures reused by the Lab and regression tests; synthetic activities never enter storage automatically.
-
-Loads and recovery upgrade face caches while preserving v0.4 metadata and recorded distance. Backup JSON omits face caches and restores them from cleaned original tracks; supplied caches are ignored. No new database, authentication, backend or remote sharing is introduced.
-
-### Shared contribution output — v0.7A.4
-
-ControlSpot adds totalScore, participantCount and leaders. Each Contribution adds share (full-precision 0–1 fraction) and sharePercent (apportioned whole percentage). The winner field remains compatible with aggregate map coloring. All fields are derived after the existing date filtering and activity contribution pass, so imports, deletion, recovery, parameters and replay recompute them together. They never enter IndexedDB or backups. Personal familiarity, geometry caches and imported raw data are unchanged.
+Geometry processing uses [H3](https://h3geo.org/) (Apache-2.0), [JSTS](https://github.com/bjornharrtell/jsts) (EDL-1.0/EPL-1.0) and [Turf](https://turfjs.org/) (MIT). Preserve their upstream license notices. Other map, city, route, icon, font and FIT SDK sources are listed in the [README](../README.md#sources-and-licenses).

@@ -1,93 +1,77 @@
-# Game rules — v0.7A.2 local competition / geometry 0.7A.2
+# Current game rules
 
-## Meaning of the layers
+## Activity
 
-1. **GPS track:** the imported path, shown as a continuous line within each valid segment.
-2. **Visited cells:** H3 cells traversed by the sampled path, shown with a stronger fill.
-3. **Loop influence:** cells inside a recognized loop, shown with a weaker fill. These are not permanent ownership or a competitive score.
+An activity shows every recorded GPS section over a pale fill for the area enclosed by that activity. Real internal routes remain visible. Calculation boundaries and recording-break markers are not ordinary map content.
 
-Visited and influenced sets are disjoint within both an activity and the personal aggregate. Actual passage takes visual precedence over indirect influence. Area uses the actual H3 cell area, not a hard-coded area-per-cell approximation.
+All sections within one activity may jointly enclose an area. Endpoint gaps up to approximately 30 m may be repaired in derived geometry. Longer gaps and separate activities must not create new enclosures. Preserve original cleaned tracks, identity and recorded distance. Accepted exact enclosures fill to their route boundaries; accepted near-return coverage remains available.
 
-## Current algorithm
+Geometry uses WGS84 and H3 resolution 11. Route sampling is at most 15 m apart. Minimum loop travel is 400 m, minimum area is 10,000 m² and maximum processed face area is 25 km². Interior membership uses cell centers; route cells are excluded from the per-activity interior set. Invalid or oversized geometry produces warnings rather than invented coverage.
 
-- Internal coordinates are WGS84 longitude/latitude.
-- Grid resolution: H3 11.
-- Segments are densified to intervals no greater than 15 m for footprint approximation.
-- Loop return tolerance: 30 m.
-- Minimum loop travel distance: 400 m.
-- Minimum loop area: 10,000 m² (0.01 km²).
-- Maximum processed face area: 25 km²; oversized faces are skipped with a warning.
-- Loop interior membership uses H3 cell centers.
-- Visited cells are removed from the interior set.
-- Repeated loops are recognized separately but their cell sets are unioned.
-- All sections within one activity are noded at intersections and retraced edges are dissolved before all bounded faces are extracted. Shared boundaries remain available to adjacent loops.
-- A supplementary near-return pass allows GPS closure gaps up to 30 m; its traversal chain resets after an accepted loop.
+## My Map
 
-JSTS UnaryUnionOp and Polygonizer extract exact planar faces from the complete recorded line network of one activity. A spatial-bucket near-return heuristic supplements this for imperfect GPS closure, with Turf decomposing candidate rings. File sections may jointly enclose an area. Endpoint gaps up to approximately 30 m may connect to another recorded section; existing edges supply the remaining boundary. Different activities are never combined to invent a new enclosure. Tiny, oversized or numerically invalid faces remain excluded. Noisy hairpins and nearly collinear GPS drift still need real-world validation; a visible shape in a screenshot alone does not establish a continuous recorded boundary.
+My Map answers “Where have I run?” with uniform blue coverage. Route and enclosure layers can be switched independently; both together show their coverage union, and neither shows no coverage. Genuine uncovered areas and separate islands remain distinguishable.
 
-In a single-run view, the user-facing rule is: **areas surrounded by the routes within one activity receive a lighter fill**. Small gaps are handled automatically, and the primary map has no recording-break markers. The route footprint can remain visible even when an interior cannot be filled. Existing saved activities are recalculated with these rules on load.
+Each included activity counts once per location for route passage, enclosure and their combined run count. Repeated laps within one recording do not multiply visits. Across activities, route and enclosure counts remain independent; route coverage takes display precedence where both occur. Exact details show both counters.
 
-## Data quality limits
+Unique explored area uses the actual area of the covered cells, counted once. Revisited area and the most-revisited-place action use distinct run counts. Frequency bands remain 1 / 2–4 / 5–9 / 10+ internally; they are not a default color encoding or legend.
 
-- GPX/FIT/TCX imports: no file-count cap, 50 MB combined per batch, 50,000 points per activity.
-- Usable distance: 30 m to 150 km.
-- Supported latitude range: −85° to +85°.
-- Original file segments remain unchanged in storage. Display and enclosure geometry may add endpoint connectors up to approximately 30 m within one activity; recorded distance and identity still use original cleaned points.
-- Missing/invalid coordinates split a segment.
-- Jumps greater than 500 m split a segment.
-- A time gap greater than 120 seconds with displacement over 100 m splits a segment.
-- A timed jump over 50 m at more than 15 m/s splits a segment.
+Counts and area rebuild after import, deletion, recovery, restore, city/period changes and date rollover. Display geometry never becomes a source of statistics; location clicks query original cells and do not invent counts for visually approximated positions.
 
-These thresholds prevent common false polygons. They are not proof that an activity is authentic running. Sparse valid tracks can lose sections under these conservative rules and must display a warning. GPX dates use the importing device's local calendar date; original timestamps remain in the track.
+## Territory
 
-## Identity and repeat runs
+Territory answers “Who leads here now?” Color identifies the current leader. A/B/C use blue/orange/purple; ties use neutral gray. Each participant's color has uniform appearance, with no strength bands. The map shows current aggregate results rather than historical tracks or enclosure outlines.
 
-A SHA-256 fingerprint uses normalized cleaned track coordinates (five decimal places) and the first valid track timestamp. Renaming the file does not change its identity. Running the same route at another time yields another activity. When timestamps are absent, the user-entered date becomes the identity's time component.
+Every effective contributor retains a score and share, even when not leading. Share is participant contribution divided by total contribution. Leaders are the highest contributors; ties use the existing comparison tolerance of 1e-9. Empty locations have no ownership result.
 
-This detects exact normalized duplicates, not every cross-platform re-export or every adversarial file edit. There is no public competitive outcome in this version.
+Display percentages use largest-remainder rounding, with participant ID resolving equal remainders. Leadership follows precise contributions, not rounded percentages. Positive shares that round to zero display as <1%.
 
-## Local competition experiment — v0.7A.2
+## Claim contribution
 
-This separate view uses one city and one observation date. It includes the observation date and its previous 29 calendar dates. Future, expired and deleted records are excluded. Contributions are recomputed from active activities, never persisted as ownership.
+Current experimental defaults are direct passage 10, enclosure maximum 3 and reference area 1 km². Inputs must be finite and positive; direct passage must exceed enclosure maximum.
 
-At each H3 location, an activity contributes either 10 points for direct passage or `min(3, 3 / A)` for enclosure, where A is the individual face's geodesic polygon area in square kilometres, including hole subtraction and measured before removing route-footprint cells. Each exact noded face has its own local ID, area and cells. Short-gap recovery adds only cells not already explained by exact faces. Multiple covering faces contribute their maximum once per activity; direct passage takes precedence within an activity. Unique sets prevent repeated laps from adding points. Summed points determine the leading participant; equal maxima produce a neutral tie. Parameters can be applied/reset in the Lab; finite positive inputs and direct > interior maximum are required. The window remains fixed at 30 calendar dates. There is no within-window age multiplier or active-day multiplier. Distance, sessions and active days remain separate observations.
+For each independent face, enclosure contribution is:
 
-The public scenario contains four full South + North Park sessions for A and twenty South Park sessions for B, on fictional dates relative to today. More frequent local sessions can lead inside the overlapping region while A retains its exclusive exterior. Advancing 30 days removes all of these sessions.
+`min(interiorMaximum, interiorMaximum * referenceAreaKm2 / faceAreaKm2)`
 
-Participants A/B/C are local testing identities, not accounts. Legacy records belong to A. Duplicate identity is checked within each participant, including imports, backup merges and recovery. A shared file can be used under different participants for simulation. Competitive map layers expose aggregate polygons and winners only; no raw route lines or precise activity start timestamps are displayed there. This UI boundary is not database access control.
+Face area is geodesic polygon area including hole subtraction, measured before removing route cells. Exact noded faces are authoritative. Near-return recovery adds only uncovered cells. Local face IDs are not route identities, and loop counts are not face identities.
 
-Weights are provisional, not validated competitive balance. Budget caps, anti-cheat, continuous decay, accounts and 90-day route titles require later work. Separate activities still never create a new enclosure together.
+Within one activity, overlapping faces contribute their maximum once per location; direct passage takes precedence. Separate activities accumulate. Never dilute all faces using one activity-wide area. There is no lap multiplier, active-day multiplier or within-window age multiplier.
 
-## Familiar map in v0.6
+## Time window
 
-Count the distinct included activities at each location, separately for route passage and enclosure. A repeated lap within one recording still contributes once; a separate valid run contributes again. The most-revisited location and revisited area use the union of these contributions, counted once per activity. Counts follow the selected city and time period. Actual passage takes visual precedence if both counters exist at a location, but spot details show both.
+The default personal window includes today and 29 preceding local calendar dates. All time includes history through today. Samples use their labeled reference date. Future, invalid-date and deleted records are excluded.
 
-Last 30 days means today and 29 previous local calendar dates, based on the stored activity date. All time includes history through today. Future-dated, deleted and invalid-date records are excluded. Sample data uses its labeled reference date. Counts update on import, deletion, recovery, backup restore and date rollover; they are derived rather than persisted. Unique explored area still counts each location only once.
+Territory and Lab use the observation date and 29 preceding local calendar dates. Contributions expire outside that window. Claim parameters do not change the window.
 
-My Map shows visible coverage in one blue color. Route and enclosure counts remain independent and available in place details. Frequency thresholds remain internal data definitions; the default map has no frequency scale.
+## Filters
 
-## User-facing terminology
+Maps show one city. Default to the most recent run's city and remember manual selection; resolve legacy all-city map preferences to that city. Activities has an independent All cities filter. Filter records by city before aggregation and keep sample/personal preferences separate.
 
-The main UI shows Distance and Area explored. In a single activity, Running route controls the recorded GPS line; the footprint grid is hidden. In My Map, route counts remain a separate optional layer; Enclosed area controls the loop fill. Explored area uses the unique union of both sets, expressed in square kilometers. H3 cells stay internal. Exact repeated vertices are decomposed before polygonization so a shared connector does not hide an outer loop or create area from a retraced edge.
+Territory supports All, Mine and Within reach. Mine includes all locations with positive personal participation. Within reach requires at least 20% share and a strict projected lead after one new direct passage, holding other contributions fixed. Already-leading locations do not receive this hint.
 
-## Recovery
+Ordinary personal flows use identity A. Lab supports A/B/C with a separately persisted selection; legacy records resolve to A. Duplicate detection, history and recovery remain participant-scoped. Profiles are local simulation identities, not accounts.
 
-Single and batch deletion move records to Recently deleted in the same browser. They stop contributing to map coverage and active backups immediately. Recovery preserves raw tracks and skips activities already present. There is no automatic purge; clearing site data removes both active and deleted records.
+## Interaction and details
 
-## Shared contribution model — v0.7A.4
+Place details show real passage/enclosure counts and the latest included date. Territory details show current leadership, shares, participation and a conditional one-more-run hint. Hide scores, weights, face IDs and grid terminology from ordinary views.
 
-Every effective contributor remains a participant. At each location, totalScore is the sum of participant scores, and each share is score / totalScore (a precise fraction from 0 to 1). Current leaders are all participants tied for the highest contribution under the existing 1e-9 comparison tolerance. The compatible winner field remains a participant ID or tie for map coloring. Non-leaders are never zeroed. Empty locations have no participant or ownership result.
+Successful imports report new participation/new lead areas or strengthened existing contribution. A saved/no-recent-change result links back to My Map. Do not present share-increase area or cell counts as named regions.
 
-Whole display percentages use the largest-remainder method, with participant ID breaking equal remainder ties; this can display 34/33/33 for a true three-way tie. Leadership always follows exact scores. A positive share rounded to zero displays as <1%, while absent contributions display 0%. These are explanatory proportions, not permanent property rights. No additional laps multiplier, new contribution weights or cross-activity enclosure is introduced.
+Single and batch deletion require a name/count review and move records to Recently deleted. Deleted records stop contributing immediately; recovery skips active duplicates. There is no automatic purge.
 
-## Integrated map visuals — v0.7.0-alpha.7
+New imports receive a localized time-of-day title using the first valid track timestamp in the importing device's timezone: morning 05:00–11:59, afternoon 12:00–16:59, evening 17:00–21:59, otherwise night. Missing time falls back to Run. Preserve existing/custom names and automatic naming mode through backup and recovery.
 
-Activity shows recorded GPS above a pale enclosed fill. My Map shows uniform blue coverage with independent route/area controls. Territory uses only the current leader’s color at uniform opacity; Mine includes every location with positive participation. Exact counts, shares and eligible near-lead hints remain in details. Lab retains its algorithm observations.
+## Import, storage and identity
 
-Proceed to a small external runner pilot to evaluate comprehension, first import, enjoyment of the resulting map and willingness to import again.
+GPX/FIT/TCX imports allow unlimited file count within a combined 50 MiB batch limit and 50,000 points per activity. Usable distance is 30 m–150 km; supported latitude is −85° to +85°. Invalid coordinates split sections; quality guards also split implausible spatial/time jumps. Format-specific errors and duplicates are reviewed before saving.
 
-## Smooth Layered Territory — v0.7A.8
+A fingerprint uses cleaned coordinates rounded to five decimal places and the first valid timestamp; without timestamps it uses the entered activity date. Renaming a file does not create a new identity. This detects normalized duplicates, not all re-exports or adversarial changes.
 
-Superseded by v0.7A.9: ordinary Territory dissolves cells by winner only, preserving shared smoothing, holes and islands. It no longer groups by strength or varies opacity with contributions. Raw H3 click lookup, Claim and Lab remain unchanged.
+Active records stay in browser storage. Backups preserve original activity data and assignments, omit derived face caches and recompute geometry on restore. Restore accepts up to 50 MiB and 1,000,000 points without an activity-count cap. Clearing site data removes active and deleted records.
 
-Contour refinement removes residual stair-step joins. Small isolated rings skip the shrinking relaxation and receive corner rounding only. The contours are display approximations; scores, ownership and area statistics use the original cells.
+## Current boundaries and deferred features
+
+Lab retains scenario selection, parameter apply/reset, date replay and exact contribution inspection. Guides explain what to inspect rather than declaring gameplay balance validated. Its public example uses four large-loop and twenty small-loop sessions; the ordinary Territory example uses four and five.
+
+No online accounts, multiplayer backend, automatic watch sync, navigation, anti-cheat, permanent ownership, levels, defensive tasks or rankings are provided. The next step is a small external runner pilot focused on comprehension and willingness to import more runs.

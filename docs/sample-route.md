@@ -17,4 +17,4 @@ OSM way IDs used: 93467809, 119980751, 119980755, 119980763, 120416878, 12116340
 
 The v0.6 Familiar map includes seven additional fictional repeats of the South Park loop. With the sample reference date 2026-09-10, nine total sessions fall in the last 30 days; a tenth session on 2026-08-01 appears in All time. South Park interiors reach eight enclosures in the recent view while North Park remains at one. Downloadable sample files still contain one activity each.
 
-The v0.7A competition lab reuses these public paths for a transient simulation: A has four full South + North loops and B has twenty South loops. Dates are generated relative to the current local date, with explicit scenario labeling. These sessions are never saved automatically or represented as real runners.
+The competition Lab reuses these public paths for a transient simulation: A has four full South + North loops and B has twenty South loops. Dates are generated relative to the current local date, with explicit scenario labeling. These sessions are never saved automatically or represented as real runners.

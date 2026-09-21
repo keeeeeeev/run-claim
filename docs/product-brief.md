@@ -1,72 +1,42 @@
-# Product brief — v0.2
+# Product brief
 
 ## Product promise
 
-Make a familiar run feel meaningful on a personal map. A runner should understand what their normal training contributed without being asked to fill every blank street or change their training plan.
+Running is input; map change is the product. A runner should see what their normal activity added without learning algorithms or changing their training plan to satisfy tasks.
 
-The target is a small first-playable pilot for the creator and a few runners who can export watch GPX files. This version validates the value of the post-run map, not a competitive network or a watch integration.
+Run & Claim is a browser-local Web/PWA prototype for runners who can export GPX, FIT or TCX files. The next audience is a small external runner pilot.
 
-## Accepted design direction
+## Three maps
 
-The selected concept is the light blue, editorial **Familiar routes** layout: activity list and impact summary on the left, a dominant map on the right. A matching dark theme keeps the same hierarchy. The supplied reference images are in `docs/design/`.
+- **Activity:** How did I run this time? Actual GPS routes and a pale enclosed area.
+- **My Map:** Where have I run? Continuous personal coverage in one blue color, with visit counts on demand.
+- **Territory:** Who leads here now? Participant colors, with shares and eligible next-run hints on demand.
 
-The app supports:
+A runner who contributes without leading still appears in Mine. Do not introduce levels, ranks or defensive chores to explain this participation.
 
-- Simplified Chinese and English. The first supported browser language wins; unsupported preferences fall back to English. A saved manual selection overrides automatic detection.
-- Light, dark, and system themes. System is the default; manual choices persist.
-- Desktop and mobile Web/PWA. On mobile, the map comes first, followed by the activity list and impact details, with persistent bottom navigation.
+## Primary experience
 
-All repository descriptions, product documents, and version notes use English.
+1. Explore clearly labeled public-path examples or the personal map.
+2. Import one or more files and review valid activities, duplicates and errors.
+3. Save and see the map change.
+4. Select a place for details or open a recorded activity.
+5. Rename, delete/recover or export a backup when needed.
 
-## Primary flow
+Samples remain separate from saved personal records. Ordinary flows use one personal identity. The local Claim Lab is available in Preferences for internal experiments; it is not an account system.
 
-### Explore
+## Interface
 
-A new visitor sees labeled public-path example runs and a working map. The visitor can select a run, change layers, view the aggregate, or return to an empty personal map. Sample data is never saved as personal activity unless the user explicitly downloads and imports its GPX.
-
-### Import and preview
-
-The import dialog accepts GPX, FIT and TCX files from a multi-file picker or drag/drop. There is no file-count cap; combined file size is limited to 50 MB. A batch review isolates unreadable files and duplicates and saves valid activities together. The app validates it, separates broken segments, calculates geometry, and opens a map preview. A user can edit the run name and date. Missing timestamps require an actual run date. The preview displays distance, explored area and newly explored area relative to personal data. Primary UI does not require understanding cells.
-
-Saving adds the activity to the personal map. Cancelling makes no persistence change. Importing a matching activity again reports a duplicate.
-
-### Revisit and manage
-
-The map remembers saved activity records. History opens a run on the map. Deleting a run requires a clear in-app confirmation and recomputes coverage from the remaining records. Backups export all personal activity data. Restore validates and recalculates input, previews the count, and merges unique activities without overwriting existing records.
-
-## Core acceptance criteria
-
-1. A synthetic out-and-back track produces visited cells and zero loop influence.
-2. A simple loop and a loop with a stem produce route and loop layers.
-3. Repeating a loop or importing overlapping runs never multiplies unique area.
-4. GPX track segment boundaries and detected GPS gaps cannot create artificial rings.
-5. A renamed copy of the same timestamped GPX is detected as a duplicate.
-6. The same route on separate dates remains separate activity history.
-7. Saved records survive a refresh and can be exported/restored.
-8. Deleting one activity preserves coverage supplied by another activity.
-9. English and Chinese cover the complete primary flow, errors, and rules.
-10. Both themes keep the track, footprint, and loop influence visually distinguishable.
-11. Mobile controls remain reachable without horizontal page overflow.
-12. The production build has a manifest, icons, service worker, and an offline app shell.
-
-## Out of scope
-
-No sign-in, server-side storage, live run recording, private messaging, public sharing, leaderboard, watch authorization, competitive anti-cheat, routing/navigation, or commercial reward system.
-
-The default scene illustrates Beijing Olympic Forest Park, but imported GPX data is not restricted to this park. A basemap outage must be visible to the user.
+Use one responsive My Map / Territory / Activities navigation. Keep the map dominant and controls compact, with a clear route back from a single activity. Support Chinese/English and light/dark/system themes, remembering manual choices. Maps show one city; Activities can show all cities.
 
 ## Pilot questions
 
-Ask the creator and 5–10 invited runners to import three normal runs. Record feedback manually; no analytics are installed.
+- Can users understand each map without reading rules?
+- Can they upload a first run without assistance?
+- Does the map match their expectation and feel interesting?
+- Do they choose to return with more runs?
 
-- Can a runner understand the running route, enclosed area and explored-area total without learning grid terminology?
-- Does repeating a familiar route still feel worthwhile?
-- Does the result match what happened on their actual run?
-- Do users voluntarily reopen the map after another run?
-- Is GPX export the main source of friction, or is the map itself uninteresting?
+Observe normal use and collect feedback manually with consent. No analytics service is installed. Do not treat sample interaction as retention evidence.
 
-Use these observations to choose the next milestone. Do not treat sample activity or interface engagement as proof of retention.
+## Boundaries
 
-## v0.7A iteration
-
-Keep the personal map and add a clearly labeled local competition lab. Users can select A/B/C, assign imported runs, compare aggregate influence in one city and replay the 30-day window. Existing records remain under A; profiles do not imply login or privacy isolation. The personal map retains frequency intensity; the competition lab uses participant colors and exact contribution details. A prominent Back to my map action resolves the single-run navigation trap. Maps no longer offer All cities, while Activities keeps a separate all-city filter. Real online participants belong to the subsequent v0.7B pilot.
+There are no online accounts, shared storage, live recording, automatic watch sync, navigation, public rankings or social features. Territory currently uses local records and simulated examples. Validate the current experience before committing to online multiplayer.
