@@ -293,7 +293,7 @@ export function MapView(props: Props) {
           type: "geojson",
           data: empty,
           ...(id === "run-influence" || id === "run-visited"
-            ? { tolerance: 0 }
+            ? { tolerance: latest.current.familiarity ? 0.1 : 0 }
             : {}),
         });
       const blue = latest.current.dark ? "#6b9cff" : "#2870ef";

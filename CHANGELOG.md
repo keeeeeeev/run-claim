@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7A.8.3-T2 — Small gap cleanup and FIT regression
+
+- Clean only small enclosed display holes/slivers, bounded by geographic area and span; preserve open gaps and large holes. Use the lowest neighboring frequency band.
+- Retain raw H3 counts, coverage and click lookup. Limit excessive render tessellation with a small GeoJSON tolerance.
+- Validate the six user-specified private FIT files in 2/4/6-run batches; fixtures remain local and the regression is opt-in via FIT_REGRESSION_DIR.
+
 ## 0.7A.8.3-T1 — My Map shared display topology
 
 - Prepare route and enclosure frequency bands together in one shared node graph, then return separate toggleable layers.

@@ -1,3 +1,4 @@
+import { cleanupFrequencyGaps } from "./frequencyGapCleanup";
 import type { Activity } from "./types";
 import { cellsToMultiPolygon } from "h3-js";
 import { smoothDisplayBoundaries } from "./displayGeometry";
@@ -121,12 +122,17 @@ export function frequencyDisplayLayers(
     route: { type: "FeatureCollection", features: [] },
     enclosure: { type: "FeatureCollection", features: [] },
   };
-  entries.forEach(({ kind, band }, i) =>
-    layers[kind].features.push({
+  const cleaned = cleanupFrequencyGaps(
+    entries.map(({ kind, band }, i) => ({
       type: "Feature",
       properties: { kind, band },
       geometry: shapes[i],
-    }),
+    })),
+  );
+  cleaned.forEach((feature) =>
+    layers[feature.properties!.kind as "route" | "enclosure"].features.push(
+      feature,
+    ),
   );
   displayCache.set(data, { key, layers });
   return layers;

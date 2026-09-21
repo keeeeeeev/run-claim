@@ -140,3 +140,11 @@ it("keeps partially overlapping semantic layers free of transparent cracks", () 
   expect(layers.route.features.length).toBeGreaterThan(0);
   expect(layers.enclosure.features.length).toBeGreaterThan(0);
 });
+it("display cleanup never invents exact counts for a missing cell", () => {
+  const ids = gridDisk(center, 3).filter((id) => id !== center);
+  const model = data(ids, () => 1);
+  const before = JSON.stringify([...model.cells]);
+  frequencyDisplayLayers(ids, [], model);
+  expect(model.cells.get(center)).toBeUndefined();
+  expect(JSON.stringify([...model.cells])).toBe(before);
+});

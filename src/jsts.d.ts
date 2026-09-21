@@ -24,3 +24,8 @@ declare module "jsts/org/locationtech/jts/operation/valid/IsValidOp.js" {
     static isValid(value: unknown): boolean;
   }
 }
+declare module "jsts/org/locationtech/jts/operation/overlay/OverlayOp.js" {
+  export default class OverlayOp {
+    static intersection(a: unknown, b: unknown): { isEmpty(): boolean };
+  }
+}

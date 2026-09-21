@@ -264,3 +264,10 @@ Engineering QA is complete; first-time comprehension is still a pilot hypothesis
 - Root cause: route and enclosure previously invoked the smoother separately. Both now share a single preparation pass, independent of layer visibility.
 - Regressions compare shared ring coordinates and validate a single hole-free union with no extra overlap area for two/four-band partitions and a route/enclosure partition. Partially overlapping semantic layers retain a solid union. Existing hole/island and immutable-source tests remain active.
 - No buffering, strokes, blur or small-hole filling is used. Territory keeps the same helper implementation through a compatibility re-export.
+
+## Small gaps and real FIT (0.7A.8.3-T2)
+
+- Automated: tiny closed holes, narrow closed slivers, above-threshold holes, exterior-connected gaps, conservative lower-band patches, immutable input and missing-cell exact lookup. Existing disconnected-island tests retained.
+- All six specified FIT files were found locally and parsed successfully. Browser imports used 2, then 4, then 6 records; light/dark desktop, 390×844, both periods and route/enclosure toggles were exercised. Private screenshots remain under ignored output/playwright and are not repository assets.
+- The real six-run map triggered excessive tessellation vertex warnings with zero GeoJSON tolerance. A 0.1 rendering tolerance removed those warnings in the checked view. Remaining open gaps or above-threshold holes are intentionally preserved; the cleanup is not a blanket promise of a hole-free map.
+- Optional private check: set FIT_REGRESSION_DIR to the directory holding the six filenames and run npm test -- tests/real-fit-display.test.ts. Without that variable it is skipped.
