@@ -8,6 +8,10 @@ surround. This is a bilingual Web/PWA prototype.
 
 Current version: **v0.7.0-alpha.9**.
 
+![Run & Claim — English My Map with Olympic Forest Park South and North Park sample coverage](docs/design/product-overview.png)
+
+_Public Beijing Olympic Forest Park paths with example running records. [Route sources and attribution](docs/sample-route.md)._
+
 ## Core experience
 
 - **Activity — How did I run this time?** See the recorded route and the area it enclosed.
