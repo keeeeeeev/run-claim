@@ -54,6 +54,8 @@ Ordinary personal flows use identity A. Lab supports A/B/C with a separately per
 
 ## Interaction and details
 
+Selecting Territory shows one circular current-leader badge at the clicked position alongside the existing details; clearing the selection removes both.
+
 Place details show real passage/enclosure counts and the latest included date. Territory details show current leadership, shares, participation and a conditional one-more-run hint. Hide scores, weights, face IDs and grid terminology from ordinary views.
 
 Successful imports report new participation/new lead areas or strengthened existing contribution. A saved/no-recent-change result links back to My Map. Do not present share-increase area or cell counts as named regions.

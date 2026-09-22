@@ -13,7 +13,7 @@ These results summarize the implementation checks completed before this document
 - Activity routes, including internal recorded sections, above continuous enclosed fills.
 - My Map uniform coverage, exact place counts and independent route/enclosure switches.
 - Last 30 days, All time and city-scoped personal results.
-- Territory leader colors, Mine, Within reach, ties and contribution details.
+- Territory leader colors, Mine, Within reach and contribution details; clicked leader badges checked on light/dark desktop and mobile, with automated tie and selection-lifecycle regression.
 - GPX/FIT/TCX import and duplicate review, including local private FIT regression with three and six records.
 - Automated coverage for geometry, contribution rules, naming, deletion/recovery and backup reconstruction.
 - Production build and Sites packaging checks.

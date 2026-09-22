@@ -15,6 +15,7 @@
 - Activity: actual GPS route, including internal sections, above a pale continuous enclosed fill. No scoring-face or grid boundaries. Fit every recorded section with mobile-safe padding.
 - My Map: one blue continuous coverage map. Route and enclosure switches remain independent; both off means no fill. Counts are available in place details, without a default frequency scale or mode button.
 - Territory: color identifies the current leader, with uniform appearance for each participant across filters. No strength bands, historical routes or grid outlines.
+- Territory shows a single non-interactive leader badge only at the actual clicked position; it shares selection and dismissal with details, without moving the camera.
 - Territory filters are All, Mine and Within reach. Mine includes every positive contribution; details retain shares and eligible near-lead hints.
 - Provide one responsive My Map / Territory / Activities navigation and a clear Back to my map action.
 - Ordinary views/imports use personal identity A. Lab identity and participant controls remain separate. Lab is experimental, not an online multiplayer product.

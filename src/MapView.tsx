@@ -1,6 +1,6 @@
 import { frequencyUnderlay } from "./frequencyUnderlay";
 import { controlGeoJSON, type Competition } from "./competition";
-import { TerritoryDetails } from "./TerritoryView";
+import { TerritoryDetails, runnerName } from "./TerritoryView";
 import type { TerritoryFilter } from "./territory";
 import type { UserId } from "./participants";
 import { participantColors } from "./participants";
@@ -67,14 +67,21 @@ export function MapView(props: Props) {
   useEffect(() => {
     setLayers({ route: true, influence: true });
   }, [mode]);
-  const [placeId, setPlaceId] = useState<string | null>(null);
+  const [selection, setSelection] = useState<{
+    id: string;
+    coordinates?: [number, number];
+  } | null>(null);
+  const placeId = selection?.id ?? null;
+  function setPlaceId(id: string | null) {
+    setSelection(id ? { id } : null);
+  }
   const place = placeId ? props.familiarity?.cells.get(placeId) : undefined;
   const controlSpot = placeId
     ? props.competition?.cells.get(placeId)
     : undefined;
   useEffect(() => {
-    setPlaceId((previous) =>
-      props.competition && previous && props.competition.cells.has(previous)
+    setSelection((previous) =>
+      props.competition && previous && props.competition.cells.has(previous.id)
         ? previous
         : null,
     );
@@ -93,6 +100,57 @@ export function MapView(props: Props) {
       block: "center",
     });
   }, [props.inspection, ready]);
+  useEffect(() => {
+    if (
+      !ready ||
+      !map.current ||
+      !props.territory ||
+      !controlSpot ||
+      !selection?.coordinates
+    )
+      return;
+    const winner = controlSpot.winner;
+    const self = winner === props.territory.user;
+    const name =
+      winner === "tie"
+        ? ""
+        : runnerName(winner, props.territory.user, props.locale);
+    const element = document.createElement("div");
+    element.className = "territory-leader-marker";
+    element.setAttribute("role", "img");
+    element.setAttribute(
+      "aria-label",
+      winner === "tie"
+        ? props.locale === "zh"
+          ? "这里目前并列领先"
+          : "Shared lead here"
+        : props.locale === "zh"
+          ? `${name}目前在这里领先`
+          : `${name} currently ${self ? "lead" : "leads"} here`,
+    );
+    element.textContent =
+      winner === "tie"
+        ? "="
+        : self
+          ? props.locale === "zh"
+            ? "你"
+            : "You"
+          : name.slice(0, 1);
+    element.style.backgroundColor = participantColors[winner];
+    const marker = new maplibregl.Marker({ element, anchor: "center" })
+      .setLngLat(selection.coordinates)
+      .addTo(map.current);
+    return () => {
+      marker.remove();
+    };
+  }, [
+    selection,
+    controlSpot,
+    props.territory,
+    props.locale,
+    props.dark,
+    ready,
+  ]);
   const t = (k: string) => copy(props.locale, k);
   function fit(animated = true) {
     const m = map.current,
@@ -143,8 +201,7 @@ export function MapView(props: Props) {
       "fill-color",
       p.dark ? "#6398ed" : "#397ee6",
     );
-    for (const id of ["influence-fill", "visited-fill"])
-      m.setFilter(id, null);
+    for (const id of ["influence-fill", "visited-fill"]) m.setFilter(id, null);
     const fill = p.competition
       ? [
           "match",
@@ -270,10 +327,10 @@ export function MapView(props: Props) {
     m.on("click", (event) => {
       if (!latest.current.familiarity && !latest.current.competition) return;
       const id = latLngToCell(event.lngLat.lat, event.lngLat.lng, 11);
-      setPlaceId(
+      setSelection(
         latest.current.familiarity?.cells.has(id) ||
           latest.current.competition?.cells.has(id)
-          ? id
+          ? { id, coordinates: [event.lngLat.lng, event.lngLat.lat] }
           : null,
       );
     });
@@ -511,6 +568,7 @@ export function MapView(props: Props) {
     const m = map.current;
     if (!ready || !m?.getSource("run-picked")) return;
     const point =
+      !props.territory &&
       placeId &&
       (props.familiarity?.cells.has(placeId) ||
         props.competition?.cells.has(placeId))
@@ -528,8 +586,8 @@ export function MapView(props: Props) {
           ]
         : [],
     });
-  }, [placeId, props.familiarity, props.competition, ready]);
-  return (
+  }, [placeId, props.familiarity, props.competition, props.territory, ready]);
+  const content = (
     <section
       className={`map-surface ${props.familiarity || props.competition ? "frequency-map" : ""}`}
       aria-label={props.locale === "zh" ? "跑步轨迹地图" : "Running track map"}
@@ -632,23 +690,14 @@ export function MapView(props: Props) {
               />
             )}
           </div>
-          {controlSpot &&
-            (props.territory ? (
-              <TerritoryDetails
-                spot={controlSpot}
-                user={props.territory.user}
-                locale={props.locale}
-                direct={props.competition!.parameters.direct}
-                onClose={() => setPlaceId(null)}
-              />
-            ) : (
-              <ControlDetails
-                parameters={props.competition!.parameters}
-                spot={controlSpot}
-                locale={props.locale}
-                onClose={() => setPlaceId(null)}
-              />
-            ))}
+          {controlSpot && !props.territory && (
+            <ControlDetails
+              parameters={props.competition!.parameters}
+              spot={controlSpot}
+              locale={props.locale}
+              onClose={() => setPlaceId(null)}
+            />
+          )}
           {place && (
             <PlaceDetails
               locale={props.locale}
@@ -715,5 +764,21 @@ export function MapView(props: Props) {
         </>
       )}
     </section>
+  );
+  return props.territory ? (
+    <div className="territory-map-wrapper">
+      {content}
+      {controlSpot && (
+        <TerritoryDetails
+          spot={controlSpot}
+          user={props.territory.user}
+          locale={props.locale}
+          direct={props.competition!.parameters.direct}
+          onClose={() => setPlaceId(null)}
+        />
+      )}
+    </div>
+  ) : (
+    content
   );
 }
