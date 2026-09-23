@@ -74,6 +74,6 @@ Active records stay in browser storage. Backups preserve original activity data 
 
 ## Current boundaries and deferred features
 
-Lab retains scenario selection, parameter apply/reset, date replay and exact contribution inspection. Guides explain what to inspect rather than declaring gameplay balance validated. Its public example uses four large-loop and twenty small-loop sessions; the ordinary Territory example uses four and five.
+Lab retains scenario selection, parameter apply/reset, date replay and exact contribution inspection. Guides explain what to inspect rather than declaring gameplay balance validated. Its public example uses four large-loop and twenty small-loop sessions; the ordinary Beijing Territory example adds two schematic park loops to the Olympic four/five-session example, using three participants and 22 sessions overall.
 
 No online accounts, multiplayer backend, automatic watch sync, navigation, anti-cheat, permanent ownership, levels, defensive tasks or rankings are provided. The next step is a small external runner pilot focused on comprehension and willingness to import more runs.

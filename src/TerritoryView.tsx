@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { cellToLatLng } from "h3-js";
 import { X } from "@phosphor-icons/react";
 import { competition, type ControlSpot } from "./competition";
-import { competitionSamples } from "./competition-samples";
+import { territorySamples } from "./territory-samples";
 import { activityCity, cityChoices, cityName, mapCity } from "./cities";
 import { participantColors, type UserId } from "./participants";
 import { canLead, territoryData, type TerritoryFilter } from "./territory";
@@ -141,7 +141,7 @@ export function TerritoryView({
     }
   });
   const source = useMemo(
-    () => (demo ? competitionSamples(today).slice(0, 9) : records),
+    () => (demo ? territorySamples(today) : records),
     [demo, today, records],
   );
   const city = mapCity(source, cities[key] || "");
@@ -217,8 +217,8 @@ export function TerritoryView({
       <p className="help-text">
         {demo
           ? zh
-            ? "奥森示例 · 模拟跑者，仅供体验"
-            : "Olympic Forest example · simulated runners"
+            ? "北京示例 · 你和两位模拟跑者 · 示意路线"
+            : "Beijing example · you + two simulated runners · illustrative routes"
           : zh
             ? "当前浏览器的记录 · 尚未与其他设备共享"
             : "Runs in this browser · not shared with other devices"}{" "}
