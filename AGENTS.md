@@ -42,7 +42,7 @@
 ## Engineering
 
 - Build UI in `src/` with React, TypeScript, Vite and MapLibre.
-- Run the local server and open the available browser preview yourself when previewing changes.
+- Run the local server and open the available browser preview yourself when previewing changes. Include a working prototype preview link in the final response after every modification.
 - Preserve `.openai/hosting.json`, `worker/index.js`, `scripts/prepare-sites-build.mjs` and `tests/sites-worker.test.mjs`.
 - Run checks appropriate to changes. Core data changes require geometry, duplicate, persistence and backup regressions. Before Sites handoff, run build and Sites tests; preserve `dist/client/index.html`, `dist/server/index.js` and `dist/.openai/hosting.json`.
 - Repository documentation, descriptions, release notes and commits use English.
