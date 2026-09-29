@@ -841,7 +841,7 @@ export function App() {
                     setAll(true);
                   }}
                 >
-                  {t("yourMap")}
+                  {t("exitSample")}
                   <ArrowRight size={14} />
                 </button>
               )}
@@ -955,7 +955,9 @@ export function App() {
               <div className="single-run-heading">
                 <button className="inline-link" onClick={() => setAll(true)}>
                   <ArrowLeft size={18} />
-                  {competitionMode ? t("simulationTitle") : t("backToMyMap")}
+                  {competitionMode
+                    ? t("simulationTitle")
+                    : t(demo ? "backToSampleMap" : "backToMyMap")}
                 </button>
                 <span>
                   {cityName(activityCity(selected), locale)} · {name(selected)}{" "}

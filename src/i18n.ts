@@ -51,6 +51,8 @@ export const messages = {
     belongsTo: "Run belongs to",
     mapMode: "Map mode",
     backToMyMap: "Back to my map",
+    backToSampleMap: "Back to sample map",
+    exitSample: "Exit sample",
     noCity: "No city yet",
     simulationTitle: "Local competition lab",
     simulationLocal:
@@ -376,6 +378,8 @@ export const messages = {
     belongsTo: "记录归属",
     mapMode: "地图模式",
     backToMyMap: "返回我的地图",
+    backToSampleMap: "返回示例地图",
+    exitSample: "退出示例",
     noCity: "暂无城市",
     simulationTitle: "本地竞争实验",
     simulationLocal:
