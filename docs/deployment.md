@@ -1,6 +1,6 @@
 # Deployment
 
-The repository is private. Repository visibility and website visibility are separate decisions. No public deployment is performed by creating or pushing this repository.
+GitHub Pages serves the sample route explorer from the docs directory. It does not include the application bundle, FIT SDK or workout storage. Before deploying the full app, review [third-party terms](../THIRD_PARTY.md).
 
 ## Build
 
@@ -19,7 +19,7 @@ For a subdirectory host, set the Vite base at build time:
 BASE_PATH=/run-claim/ npm run build
 ```
 
-Do not assume a private repository can use a particular free hosting plan. Choose a host and verify current plan/access requirements when publication is requested.
+Choose a host and verify current plan/access requirements when publication is requested.
 
 ## PWA release checks
 

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Run &amp; Claim · Olympic Forest Park</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 4vh 6vw;
+      max-width: 1250px;
+      background: #f5f8fc;
+      color: #142747;
+      font: 16px/1.5 system-ui;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      font-size: 20px;
+      font-weight: 750;
+    }
+    a {
+      color: #1557cb;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6vw;
+      align-items: center;
+      margin: 5vh auto;
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 70px);
+      letter-spacing: -0.055em;
+      line-height: 1.02;
+      margin: 16px 0;
+    }
+    p,
+    footer {
+      color: #51627c;
+    }
+    small {
+      color: #1557cb;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+    button {
+      cursor: pointer;
+      background: white;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 10px 0;
+      border: 1px solid #cfdaec;
+      border-radius: 14px;
+      padding: 15px 20px;
+    }
+    button[aria-pressed="true"] {
+      background: #185cdd;
+      color: white;
+    }
+    button span {
+      float: right;
+      font-weight: 400;
+    }
+    svg {
+      width: 100%;
+      background: white;
+      border-radius: 24px;
+      border: 1px solid #d8e2f3;
+    }
+    footer,
+    header a {
+      font-size: 14px;
+    }
+    @media (max-width: 720px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin: 3vh auto;
+      }
+      svg {
+        max-height: 47vh;
+      }
+      button {
+        padding: 9px 14px;
+      }
+      body {
+        padding: 20px;
+      }
+    }
+  </style>
+  <header>
+    Run &amp; Claim
+    <a href="https://github.com/keeeeeeev/run-claim">View on GitHub ↗</a>
+  </header>
+  <main>
+    <section>
+      <small>BEIJING · OLYMPIC FOREST PARK</small>
+      <h1>Trace a run.<br />See what it covers.</h1>
+      <p>
+        Choose a sample route. Blue shading shows the area inside a loop. An
+        out-and-back follows the same path home.
+      </p>
+      <div id="routes"></div>
+      <p>
+        Illustrative distances and outlines. For GPS imports and detailed
+        coverage,
+        <a href="https://github.com/keeeeeeev/run-claim#development"
+          >run the full app locally</a
+        >.
+      </p>
+    </section>
+    <svg viewBox="0 0 500 520" role="img" aria-label="Sample park route">
+      <defs>
+        <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+          <path d="M25 0H0V25" fill="none" stroke="#dae5f6" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)" />
+      <g
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        fill="none"
+        stroke="#c2cfe3"
+        stroke-width="3"
+        id="paths"
+      ></g>
+      <path
+        id="active"
+        stroke="#185cdd"
+        stroke-width="5"
+        stroke-linejoin="round"
+        fill-rule="evenodd"
+      />
+      <circle id="start" r="8" fill="#142747" stroke="white" stroke-width="3" />
+      <text x="25" y="36" font-weight="bold">↑ N</text>
+    </svg>
+  </main>
+  <footer>
+    <span
+      >Route data ©
+      <a href="https://www.openstreetmap.org/copyright"
+        >OpenStreetMap contributors</a
+      >
+      ·
+      <a
+        href="https://github.com/keeeeeeev/run-claim/blob/main/docs/sample-route.md"
+        >Sources &amp; ODbL</a
+      ></span
+    >Sample routes only · No personal GPS data
+  </footer>
+  <script src="routes.js"></script>
+  <script>
+    const paths = document.querySelector("#paths"),
+      active = document.querySelector("#active"),
+      start = document.querySelector("#start");
+    for (const [key, name] of Object.entries({
+      full: "South + North",
+      south: "South loop",
+      outback: "Easy out & back",
+    })) {
+      const points = parkRoutes[key].map(([lon, lat]) => [
+        250 + (lon - 116.383) * 16200,
+        260 - (lat - 40.0193) * 21100,
+      ]);
+      const d =
+        "M" + points.map((p) => p.map((x) => x.toFixed(2)).join(",")).join("L");
+      const line = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path",
+      );
+      line.setAttribute("d", d);
+      paths.append(line);
+      const km =
+        (points
+          .slice(1)
+          .reduce(
+            (s, [x, y], i) =>
+              s + Math.hypot(x - points[i][0], y - points[i][1]),
+            0,
+          ) *
+          111.2) /
+        21100;
+      const button = document.createElement("button");
+      button.innerHTML = "<span>" + km.toFixed(2) + " km</span>" + name;
+      button.onclick = () => {
+        for (const item of document.querySelectorAll("button"))
+          item.setAttribute("aria-pressed", item === button);
+        active.setAttribute("d", d);
+        active.setAttribute("fill", key === "outback" ? "none" : "#236cff40");
+        start.setAttribute("cx", points[0][0]);
+        start.setAttribute("cy", points[0][1]);
+        document
+          .querySelector("svg")
+          .setAttribute("aria-label", name + " sample route");
+      };
+      document.querySelector("#routes").append(button);
+    }
+    document.querySelector("button").click();
+  </script>
+</html>

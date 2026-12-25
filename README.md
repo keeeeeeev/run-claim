@@ -1,6 +1,8 @@
 # Run & Claim
 
-**Your runs become your map.**
+**Your runs become your map.** · 跑马圈地
+
+[Explore three sample routes](https://keeeeeeev.github.io/run-claim/) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 Run & Claim turns running records into a map you can return to after each run.
 Import GPX, FIT or TCX files to see where you have run and the areas your routes
@@ -19,6 +21,8 @@ _Public Beijing Olympic Forest Park paths with example running records. [Route s
 - **Territory — Who leads here now?** Different colors identify current leaders. Select a place for participation shares and relevant next-run hints.
 
 ## Try it
+
+The online route explorer uses public geometry only. To import files or try the full app, follow [Development](#development), then:
 
 1. Explore the labeled sample map or open your personal map.
 2. Choose one or more running files and review the import.
@@ -64,12 +68,33 @@ Basemap and font requests use external services. The production PWA caches the a
 shell, but the online basemap may be unavailable offline. Example routes illustrate
 the product and are not navigation guidance.
 
+## How the map works
+
+- [Import](src/importer.ts) normalizes GPS tracks while preserving separate recorded sections.
+- [Geometry](src/planar-areas.ts) identifies enclosed areas. [Coverage](src/engine.ts) uses H3 resolution 11 to count visits without counting a single run twice in the same cell.
+- [Display geometry](src/displayGeometry.ts) smooths the visible boundaries independently of coverage statistics. The [rules](docs/game-rules.md) explain how gaps, overlaps and separate loops are handled.
+
 ## Development
+
+Use Node.js 24 and npm. Review the [third-party terms](THIRD_PARTY.md), including the Garmin FIT SDK license, before installing.
+
+Clone the project and start the app. Open the local URL printed by Vite.
+
+```bash
+git clone https://github.com/keeeeeeev/run-claim.git
+cd run-claim
+```
 
 ```bash
 npm ci
-npm run dev
+npm run dev -- --host 127.0.0.1
+```
+
+Run the checks in a second terminal from the repository root.
+
+```bash
 npm test
+npm run test:sites
 npm run build
 ```
 
@@ -83,7 +108,13 @@ npm run build
 - [Current QA](design-qa.md) — verified behavior and current limitations.
 - [Deployment](docs/deployment.md) — hosting and PWA requirements.
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for reporting issues with synthetic routes, adding tests and submitting pull requests.
+
 ## Sources and licenses
+
+Original application code is available under the [MIT License](LICENSE). Data, maps, icons and dependencies retain their [separate terms](THIRD_PARTY.md).
 
 - [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) renders the map.
 - [CARTO basemaps](https://docs.carto.com/faqs/carto-basemaps) use OpenStreetMap data; map attribution remains visible. Review provider access requirements before broader distribution.
